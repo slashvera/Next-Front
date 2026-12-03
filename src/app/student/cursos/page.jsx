@@ -18,7 +18,7 @@ export default function CursosPage() {
       }
     };
     loadMatriculas();
-  }, []);
+  }, [notify]);
 
   return (
     <div className="flex min-h-screen">

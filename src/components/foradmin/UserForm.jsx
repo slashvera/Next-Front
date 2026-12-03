@@ -52,7 +52,7 @@ export default function UserForm({ userId, onSuccess }) {
             }
         };
         loadUser();
-    }, [userId, reset]);
+    }, [userId, reset, notify]);
 
 
     {/* Enviar el Formulario */}
