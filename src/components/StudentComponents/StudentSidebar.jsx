@@ -16,7 +16,7 @@ import { FaRegUser } from "react-icons/fa"; // Icono para Mis datos
 const menuItems = [
   { icons: <MdOutlineHome size={22} />, label: "Inicio", path: "/student/dashboard" },
   { icons: <LuBookOpenCheck size={22} />, label: "Mis Cursos", path: "/student/cursos" },
-  { icons: <RiCalendarScheduleLine size={22} />, label: "Mi Horario", path: "/student/horarios" },
+  { icons: <RiCalendarScheduleLine size={22} />, label: "Mi Horario", path: "/student/schedule" },
   { icons: <FaRegUser size={22} />, label: "Mis Datos", path: "/student/datas" },
 ];
 
