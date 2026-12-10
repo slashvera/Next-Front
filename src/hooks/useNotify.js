@@ -9,45 +9,44 @@ const baseStyle = {
   padding: "12px 16px",
 };
 
-export const useNotify = () => {
-  return useMemo(
-    () => ({
-      success: (message) =>
-        toast.success(message, {
-          style: {
-            ...baseStyle,
-            background: "#ECFDF5",
-            color: "#166534",
-          },
-          iconTheme: {
-            primary: "#16A34A",
-            secondary: "#FFFFFF",
-          },
-        }),
-
-      error: (message) =>
-        toast.error(message, {
-          style: {
-            ...baseStyle,
-            background: "#FEF3F2",
-            color: "#DC2626",
-          },
-          iconTheme: {
-            primary: "#DC2626",
-            secondary: "#FFFFFF",
-          },
-        }),
-
-      warning: (message) =>
-        toast(message, {
-          icon: "⚠️",
-          style: {
-            ...baseStyle,
-            background: "#FFFBEB",
-            color: "#B45309",
-          },
-        }),
+export const notify = {
+  success: (message) =>
+    toast.success(message, {
+      style: {
+        ...baseStyle,
+        background: "#ECFDF5",
+        color: "#166534",
+      },
+      iconTheme: {
+        primary: "#16A34A",
+        secondary: "#FFFFFF",
+      },
     }),
-    []
-  );
+
+  error: (message) =>
+    toast.error(message, {
+      style: {
+        ...baseStyle,
+        background: "#FEF3F2",
+        color: "#DC2626",
+      },
+      iconTheme: {
+        primary: "#DC2626",
+        secondary: "#FFFFFF",
+      },
+    }),
+
+  warning: (message) =>
+    toast(message, {
+      icon: "⚠️",
+      style: {
+        ...baseStyle,
+        background: "#FFFBEB",
+        color: "#B45309",
+      },
+    }),
+};
+
+export const useNotify = () => {
+  return useMemo(() => notify, []);
 };
