@@ -1,5 +1,5 @@
-"use client";
-import { useForm } from "react-hook-form";
+﻿"use client";
+import { useForm, useWatch } from "react-hook-form";
 import { createUser } from "@/api/users";
 import { useRouter } from "next/navigation";
 import { useNotify } from "@/hooks/useNotify";
@@ -11,7 +11,7 @@ export default function UserCreateForm({ onClose, onSuccess }) {
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     formState: { errors, isSubmitting },
   } = useForm({
     defaultValues: {
@@ -24,9 +24,9 @@ export default function UserCreateForm({ onClose, onSuccess }) {
     },
   });
 
-  const password = watch("password");
-  const isActive = watch("is_active");
-  const isSuperuser = watch("is_superuser");
+  const password = useWatch({ control, name: "password" });
+  const isActive = useWatch({ control, name: "is_active" });
+  const isSuperuser = useWatch({ control, name: "is_superuser" });
 
   //=== Enviar formulario ===//
   const onSubmit = async (data) => {
@@ -66,12 +66,12 @@ export default function UserCreateForm({ onClose, onSuccess }) {
         <input
           type="password"
           {...register("password", {
-            required: "Contraseña requerida",
-            minLength: { value: 8, message: "Mínimo 8 caracteres" },
+            required: "ContraseÃ±a requerida",
+            minLength: { value: 8, message: "MÃ­nimo 8 caracteres" },
             pattern: {
               value: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])/,
               message:
-                "Debe incluir mayúscula, minúscula, número y carácter especial",
+                "Debe incluir mayÃºscula, minÃºscula, nÃºmero y carÃ¡cter especial",
             },
           })}
           className="w-full border rounded px-3 py-2"
@@ -88,7 +88,7 @@ export default function UserCreateForm({ onClose, onSuccess }) {
           type="password"
           {...register("confirm_password", {
             validate: (value) =>
-              value === password || "Las contraseñas no coinciden",
+              value === password || "Las contraseÃ±as no coinciden",
           })}
           className="w-full border rounded px-3 py-2"
         />
@@ -160,3 +160,4 @@ export default function UserCreateForm({ onClose, onSuccess }) {
     </form>
   );
 }
+

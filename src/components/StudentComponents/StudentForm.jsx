@@ -1,5 +1,5 @@
-"use client";
-import { useForm } from "react-hook-form";
+﻿"use client";
+import { useForm, useWatch } from "react-hook-form";
 import { createStudent, getStudent, updateStudent } from "@/api/students";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -15,13 +15,13 @@ export default function StudentForm({ studentId, onSuccess }) {
     register,
     handleSubmit,
     reset,
-    watch,
+    control,
     formState: { errors, isSubmitting },
   } = useForm({
     defaultValues: {
       first_name: "",
       last_name: "",
-      correo_std: "",   // 👈 nombre correcto
+      correo_std: "",   // ðŸ‘ˆ nombre correcto
       fecha_nac: "",
       city_std: "",
       gender: "",
@@ -53,7 +53,7 @@ export default function StudentForm({ studentId, onSuccess }) {
         const studentdata = {
           first_name: res.data.first_name || "",
           last_name: res.data.last_name || "",
-          correo_std: res.data.correo_std || "",   // 👈 coincide con serializer
+          correo_std: res.data.correo_std || "",   // ðŸ‘ˆ coincide con serializer
           fecha_nac: res.data.fecha_nac || "",
           city_std: res.data.city_std || "",
           gender: res.data.gender || "",
@@ -73,10 +73,10 @@ export default function StudentForm({ studentId, onSuccess }) {
     try {
       if (studentId) {
         await updateStudent(studentId, data);
-        notify.success("¡Estudiante actualizado con éxito!");
+        notify.success("Â¡Estudiante actualizado con Ã©xito!");
       } else {
         await createStudent(data);
-        notify.success("¡Estudiante agregado correctamente!");
+        notify.success("Â¡Estudiante agregado correctamente!");
       }
       onSuccess?.();
       router.refresh();
@@ -88,16 +88,16 @@ export default function StudentForm({ studentId, onSuccess }) {
       } else if (serverErrors?.last_name) {
         notify.warning("El apellido es un campo obligatorio.");
       } else if (serverErrors?.user) {
-        notify.error("Debe seleccionar un usuario válido.");
+        notify.error("Debe seleccionar un usuario vÃ¡lido.");
       } else if (serverErrors?.correo_std) {
-        notify.error("Debe ingresar un correo válido.");
+        notify.error("Debe ingresar un correo vÃ¡lido.");
       } else {
         notify.error("No se pudo guardar el estudiante. Revisa los datos.");
       }
     }
   };
 
-  const isActive = watch("is_active");
+  const isActive = useWatch({ control, name: "is_active" });
 
   return (
     <form
@@ -129,12 +129,12 @@ export default function StudentForm({ studentId, onSuccess }) {
         className="w-full px-4 py-2 border border-gray-300 rounded-lg"
       />
 
-      {/* Género */}
+      {/* GÃ©nero */}
       <select
         {...register("gender", { required: true })}
         className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white"
       >
-        <option value="">Seleccione Género</option>
+        <option value="">Seleccione GÃ©nero</option>
         <option value="M">Masculino</option>
         <option value="F">Femenino</option>
         <option value="O">Otro</option>

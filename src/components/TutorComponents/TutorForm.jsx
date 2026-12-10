@@ -1,5 +1,5 @@
-"use client";
-import { useForm } from "react-hook-form";
+﻿"use client";
+import { useForm, useWatch } from "react-hook-form";
 import { getTutor, updateTutor, createTutor } from "@/api/tutors";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -15,7 +15,7 @@ export default function TutorForm({ tutorId, onSuccess }) {
     register,
     handleSubmit,
     reset,
-    watch,
+    control,
     formState: { errors, isSubmitting },
   } = useForm({
     defaultValues: {
@@ -41,7 +41,7 @@ export default function TutorForm({ tutorId, onSuccess }) {
     loadUsers();
   }, []);
 
-  // Cargar tutor si es edición
+  // Cargar tutor si es ediciÃ³n
   useEffect(() => {
     if (!tutorId) return;
 
@@ -85,7 +85,7 @@ export default function TutorForm({ tutorId, onSuccess }) {
     }
   };
 
-  const isActive = watch("is_active");
+  const isActive = useWatch({ control, name: "is_active" });
 
   return (
     <form
@@ -124,13 +124,13 @@ export default function TutorForm({ tutorId, onSuccess }) {
         )}
       </div>
 
-      {/* Género */}
+      {/* GÃ©nero */}
       <div>
         <select
           {...register("gender", { required: true })}
           className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
         >
-          <option value="">Seleccione género</option>
+          <option value="">Seleccione gÃ©nero</option>
           <option value="M">Masculino</option>
           <option value="F">Femenino</option>
           <option value="O">Otro</option>
@@ -181,7 +181,7 @@ export default function TutorForm({ tutorId, onSuccess }) {
         </span>
       </div>
 
-      {/* Botón */}
+      {/* BotÃ³n */}
       <button
         type="submit"
         disabled={isSubmitting}
@@ -192,3 +192,4 @@ export default function TutorForm({ tutorId, onSuccess }) {
     </form>
   );
 }
+

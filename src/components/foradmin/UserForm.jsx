@@ -1,5 +1,5 @@
-"use client";
-import { useForm } from "react-hook-form";
+﻿"use client";
+import { useForm, useWatch } from "react-hook-form";
 import { createUser, updateUser, getUser } from "@/api/users";
 import { useRouter } from "next/navigation";
 import {  useEffect, useState } from "react";
@@ -30,8 +30,8 @@ export default function UserForm({ userId, onSuccess }) {
         }
     });
 
-    const password = watch("password");
-    const isActive = watch("is_active");
+    const password = useWatch({ control, name: "password" });
+    const isActive = useWatch({ control, name: "is_active" });
     
     // ============ Cargar Usuario (Editar) ============//
     useEffect(() => {
@@ -113,7 +113,7 @@ export default function UserForm({ userId, onSuccess }) {
                     {...register("email", {
                     pattern: {
                         value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                        message: "Email inválido",
+                        message: "Email invÃ¡lido",
                     },
                     })}
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg
@@ -143,15 +143,15 @@ export default function UserForm({ userId, onSuccess }) {
                 </span>
                 </div>
 
-                {/* Toggle contraseña */}
+                {/* Toggle contraseÃ±a */}
                 <button
                 type="button"
                 onClick={() => setShowPasswordFields(!showPasswordFields)}
                 className="bg-blue-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-lg shadow transition duration-300"
                 >
                 {showPasswordFields
-                    ? "Cancelar cambio de contraseña"
-                    : "Modificar contraseña"}
+                    ? "Cancelar cambio de contraseÃ±a"
+                    : "Modificar contraseÃ±a"}
                 </button>
 
                 {/* Password */}
@@ -164,12 +164,12 @@ export default function UserForm({ userId, onSuccess }) {
                         {...register("password", {
                         minLength: {
                             value: 8,
-                            message: "Mínimo 8 caracteres",
+                            message: "MÃ­nimo 8 caracteres",
                         },
                         pattern: {
                             value: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])/,
                             message:
-                            "Debe incluir mayúscula, minúscula, número y carácter especial",
+                            "Debe incluir mayÃºscula, minÃºscula, nÃºmero y carÃ¡cter especial",
                         },
                         })}
                         className="w-full border rounded py-2 px-3 bg-base-200"
@@ -187,7 +187,7 @@ export default function UserForm({ userId, onSuccess }) {
                         type="password"
                         {...register("confirmPassword", {
                         validate: (value) =>
-                            value === password || "Las contraseñas no coinciden",
+                            value === password || "Las contraseÃ±as no coinciden",
                         })}
                         className="w-full border rounded py-2 px-3 bg-base-200"
                     />
@@ -219,3 +219,4 @@ export default function UserForm({ userId, onSuccess }) {
             </form>
   );
 }
+
