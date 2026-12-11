@@ -61,7 +61,7 @@ export default function CursoList({ onAdd, onEdit }) {
               <span className="font-bold">Nombre:</span> {curso.nombre_curso}
             </p>
             <p className="text-sm text-gray-700 mb-1">
-              <span className="font-bold">Año:</span> {curso.year_curso}
+              <span className="font-bold">A?o:</span> {curso.year_curso}
             </p>
             <p className="text-sm text-gray-700 mb-3">
               <span className="font-bold">Semestre:</span> {curso.semestre_curso}

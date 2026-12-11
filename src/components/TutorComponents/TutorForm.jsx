@@ -53,7 +53,7 @@ export default function TutorForm({ tutorId, onSuccess }) {
           first_name: res.data.first_name || "",
           last_name: res.data.last_name || "",
           gender: res.data.gender || "",
-          email: res.data.email || "",   // corregido
+          email: res.data.email || "",
           user: res.data.user || "",
           is_active: res.data.is_active ?? false,
         };

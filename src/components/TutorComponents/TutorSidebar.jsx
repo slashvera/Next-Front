@@ -25,7 +25,7 @@ export default function TutorSidebar() {
     // Función de logout
     const handleLogout = async () => {
         await signOut({
-            callbackUrl: "/authentication/login", // Redirige al login después de cerrar sesión
+            callbackUrl: "/authentication/login", // Redirige al login después de cerrar sesi?n
         });
     };
 

@@ -28,9 +28,9 @@ export default function AdminSidebar() {
   const [open, setOpen] = useState(false);
 
   const handleLogout = async () =>{
-    // signOut limpia la sesión y por defecto redirige a la página de inicio
+    // signOut limpia la sesi?n y por defecto redirige a la página de inicio
     await signOut({
-      callbackUrl: "/authentication/login" // Redirige al login después de cerrar sesión
+      callbackUrl: "/authentication/login" // Redirige al login después de cerrar sesi?n
     })
   }
 
