@@ -61,7 +61,7 @@ export default function LoginPage() {
       <div className="text-center">
         <ShieldUser size={48} className="mx-auto text-blue-600" />
         <h2 className="text-3xl font-bold mt-2">Bienvenido</h2>
-        <p className="text-gray-500 text-sm">Inicia sesi?n para continuar</p>
+        <p className="text-gray-500 text-sm">Inicia sesión para continuar</p>
       </div>
 
       <div className="flex items-center gap-3 border p-3 rounded-xl focus-within:ring-2 focus-within:ring-blue-500 bg-gray-50">
@@ -96,7 +96,7 @@ export default function LoginPage() {
         className="bg-blue-600 w-full text-white p-3 rounded-xl font-semibold hover:bg-blue-700 transition flex items-center justify-center gap-2 disabled:bg-blue-400"
       >
         {loading && <Loader2 className="animate-spin" />}
-        {loading ? "Entrando..." : "Iniciar sesi?n"}
+        {loading ? "Entrando..." : "Iniciar sesión"}
       </button>
 
       {error && (

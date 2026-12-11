@@ -9,7 +9,7 @@ function attachAuth(instance) {
   instance.interceptors.request.use(async (config) => {
     const session = await getSession();
     if (session?.error === "RefreshAccessTokenError") {
-      notify.error("Tu sesi?n ha expirado. Inicia sesi?n nuevamente.");
+      notify.error("Tu sesión ha expirado. Inicia sesión nuevamente.");
       await signOut({ callbackUrl: "/authentication/login" });
       return config;
     }
@@ -32,7 +32,7 @@ function attachAuth(instance) {
           original.headers.Authorization = `Bearer ${session.user.accessToken}`;
           return instance(original);
         }
-        notify.error("Tu sesi?n ha expirado. Inicia sesi?n nuevamente.");
+        notify.error("Tu sesión ha expirado. Inicia sesión nuevamente.");
         await signOut({ callbackUrl: "/authentication/login" });
       }
       return Promise.reject(error);
