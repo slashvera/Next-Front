@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useForm, useWatch } from "react-hook-form";
 import { createStudent, getStudent, updateStudent } from "@/api/students";
 import { useRouter } from "next/navigation";
@@ -21,7 +21,7 @@ export default function StudentForm({ studentId, onSuccess }) {
     defaultValues: {
       first_name: "",
       last_name: "",
-      correo_std: "",   // ðŸ‘ˆ nombre correcto
+      correo_std: "",
       fecha_nac: "",
       city_std: "",
       gender: "",
@@ -30,7 +30,6 @@ export default function StudentForm({ studentId, onSuccess }) {
     },
   });
 
-  // Cargar usuarios para el dropdown
   useEffect(() => {
     const loadUsers = async () => {
       try {
@@ -43,24 +42,21 @@ export default function StudentForm({ studentId, onSuccess }) {
     loadUsers();
   }, []);
 
-  // Cargar estudiante si estamos editando
   useEffect(() => {
     if (!studentId) return;
-
     const loadStudent = async () => {
       try {
         const res = await getStudent(studentId);
-        const studentdata = {
+        reset({
           first_name: res.data.first_name || "",
           last_name: res.data.last_name || "",
-          correo_std: res.data.correo_std || "",   // ðŸ‘ˆ coincide con serializer
+          correo_std: res.data.correo_std || "",
           fecha_nac: res.data.fecha_nac || "",
           city_std: res.data.city_std || "",
           gender: res.data.gender || "",
           user: res.data.user || "",
           is_active: res.data.is_active ?? true,
-        };
-        reset(studentdata);
+        });
       } catch (error) {
         console.error("Error cargando estudiante", error);
       }
@@ -68,137 +64,137 @@ export default function StudentForm({ studentId, onSuccess }) {
     loadStudent();
   }, [studentId, reset]);
 
-  // Submit handler
   const onSubmit = async (data) => {
+    const payload = { ...data, user: data.user ? Number(data.user) : null };
     try {
       if (studentId) {
-        await updateStudent(studentId, data);
-        notify.success("Â¡Estudiante actualizado con Ã©xito!");
+        await updateStudent(studentId, payload);
+        notify.success("?Estudiante actualizado con ?xito!");
       } else {
-        await createStudent(data);
-        notify.success("Â¡Estudiante agregado correctamente!");
+        await createStudent(payload);
+        notify.success("?Estudiante agregado correctamente!");
       }
       onSuccess?.();
       router.refresh();
     } catch (error) {
       console.error("Error response:", error.response?.data);
       const serverErrors = error.response?.data;
-      if (serverErrors?.first_name) {
-        notify.warning("El nombre es un campo obligatorio.");
-      } else if (serverErrors?.last_name) {
-        notify.warning("El apellido es un campo obligatorio.");
-      } else if (serverErrors?.user) {
-        notify.error("Debe seleccionar un usuario vÃ¡lido.");
-      } else if (serverErrors?.correo_std) {
-        notify.error("Debe ingresar un correo vÃ¡lido.");
-      } else {
-        notify.error("No se pudo guardar el estudiante. Revisa los datos.");
-      }
+      const fieldError =
+        serverErrors?.correo_std?.[0] ||
+        serverErrors?.user?.[0] ||
+        serverErrors?.first_name?.[0] ||
+        serverErrors?.last_name?.[0] ||
+        serverErrors?.detail ||
+        serverErrors?.non_field_errors?.[0];
+      if (fieldError) notify.error(String(fieldError));
+      else notify.error("No se pudo guardar el estudiante. Revisa los datos.");
     }
   };
 
   const isActive = useWatch({ control, name: "is_active" });
 
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      className="w-full space-y-4 shadow-lg rounded-lg p-6 bg-white"
-    >
-      <h1 className="text-2xl font-bold text-center mb-4">
-        Formulario de Estudiante
-      </h1>
-
-      {/* Nombre */}
-      <div>
-        <input
-          {...register("first_name", { required: "Nombre requerido" })}
-          placeholder="Nombre"
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
-        />
-        {errors.first_name && (
-          <p className="text-red-500 text-sm mt-1">
-            {errors.first_name.message}
-          </p>
-        )}
+    <form onSubmit={handleSubmit(onSubmit)} className="w-full space-y-4 rounded-lg bg-white p-6 shadow-lg">
+      <div className="mb-2">
+        <h1 className="text-2xl font-bold text-center text-gray-800">{studentId ? "Editar estudiante" : "Nuevo estudiante"}</h1>
+        <p className="text-center text-sm text-gray-500">Completa la informaci?n del estudiante. Los campos con * son obligatorios.</p>
       </div>
 
-      {/* Apellido */}
-      <input
-        {...register("last_name", { required: "Apellido requerido" })}
-        placeholder="Apellido"
-        className="w-full px-4 py-2 border border-gray-300 rounded-lg"
-      />
+      <div>
+        <label className="mb-1 block text-sm font-medium text-gray-700">Nombre *</label>
+        <input
+          {...register("first_name", { required: "El nombre es obligatorio" })}
+          placeholder="Ej. Juan"
+          className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+        {errors.first_name && <p className="mt-1 text-sm text-red-500">{errors.first_name.message}</p>}
+      </div>
 
-      {/* GÃ©nero */}
-      <select
-        {...register("gender", { required: true })}
-        className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white"
-      >
-        <option value="">Seleccione GÃ©nero</option>
-        <option value="M">Masculino</option>
-        <option value="F">Femenino</option>
-        <option value="O">Otro</option>
-      </select>
+      <div>
+        <label className="mb-1 block text-sm font-medium text-gray-700">Apellido *</label>
+        <input
+          {...register("last_name", { required: "El apellido es obligatorio" })}
+          placeholder="Ej. P?rez"
+          className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+        {errors.last_name && <p className="mt-1 text-sm text-red-500">{errors.last_name.message}</p>}
+      </div>
 
-      {/* Correo */}
-      <input
-        {...register("correo_std", { required: "Correo requerido" })}
-        type="email"
-        placeholder="Correo"
-        className="w-full px-4 py-2 border border-gray-300 rounded-lg"
-      />
-      {errors.correo_std && (
-        <p className="text-red-500 text-sm mt-1">{errors.correo_std.message}</p>
-      )}
-
-      {/* Fecha de nacimiento */}
-      <input
-        {...register("fecha_nac")}
-        type="date"
-        className="w-full px-4 py-2 border border-gray-300 rounded-lg"
-      />
-
-      {/* Ciudad */}
-      <select
-        {...register("city_std")}
-        className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white"
-      >
-        <option value="">Seleccione Ciudad</option>
-        <option value="Managua">Managua</option>
-        <option value="Masaya">Masaya</option>
-      </select>
-
-      {/* Usuario */}
-      <select
-        {...register("user", { required: true })}
-        className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white"
-      >
-        <option value="">Seleccione un usuario</option>
-        {users.map((u) => (
-          <option key={u.id} value={u.id}>
-            {u.username}
-          </option>
-        ))}
-      </select>
-
-      {/* Estado activo */}
-      <div className="flex items-center gap-3">
-        <input type="checkbox" {...register("is_active")} />
-        <span
-          className={`text-xs font-bold px-2 py-1 rounded ${
-            isActive ? "bg-green-500 text-white" : "bg-red-500 text-white"
-          }`}
+      <div>
+        <label className="mb-1 block text-sm font-medium text-gray-700">G?nero *</label>
+        <select
+          {...register("gender", { required: "Selecciona un g?nero" })}
+          className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
+          <option value="">Selecciona una opci?n</option>
+          <option value="M">Masculino</option>
+          <option value="F">Femenino</option>
+          <option value="O">Otro</option>
+        </select>
+        {errors.gender && <p className="mt-1 text-sm text-red-500">{errors.gender.message}</p>}
+      </div>
+
+      <div>
+        <label className="mb-1 block text-sm font-medium text-gray-700">Correo electr?nico *</label>
+        <input
+          {...register("correo_std", {
+            required: "El correo es obligatorio",
+            pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Ingresa un correo v?lido (ej. nombre@correo.com)" },
+          })}
+          type="email"
+          placeholder="Ej. juan.perez@correo.com"
+          className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+        {errors.correo_std && <p className="mt-1 text-sm text-red-500">{errors.correo_std.message}</p>}
+      </div>
+
+      <div>
+        <label className="mb-1 block text-sm font-medium text-gray-700">Fecha de nacimiento</label>
+        <input
+          {...register("fecha_nac")}
+          type="date"
+          className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+        <p className="mt-1 text-xs text-gray-500">Opcional.</p>
+      </div>
+
+      <div>
+        <label className="mb-1 block text-sm font-medium text-gray-700">Ciudad</label>
+        <select {...register("city_std")} className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="">Selecciona una ciudad (opcional)</option>
+          <option value="Managua">Managua</option>
+          <option value="Masaya">Masaya</option>
+        </select>
+      </div>
+
+      <div>
+        <label className="mb-1 block text-sm font-medium text-gray-700">Usuario vinculado *</label>
+        <select
+          {...register("user", { required: "Selecciona un usuario" })}
+          className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          <option value="">Selecciona un usuario</option>
+          {users.map((u) => (
+            <option key={u.id} value={u.id}>{u.username} {u.email ? `(${u.email})` : ""}</option>
+          ))}
+        </select>
+        <p className="mt-1 text-xs text-gray-500">Este usuario ser? la cuenta de acceso del estudiante.</p>
+        {errors.user && <p className="mt-1 text-sm text-red-500">{errors.user.message}</p>}
+      </div>
+
+      <div className="flex items-center gap-3 rounded-lg bg-gray-50 p-3">
+        <input type="checkbox" {...register("is_active")} className="h-5 w-5 accent-blue-600" />
+        <div>
+          <span className="text-sm font-medium text-gray-700">Estudiante activo</span>
+          <p className="text-xs text-gray-500">Desact?valo si el estudiante ya no debe aparecer como activo.</p>
+        </div>
+        <span className={`ml-auto rounded px-2 py-1 text-xs font-bold ${isActive ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}>
           {isActive ? "ACTIVO" : "INACTIVO"}
         </span>
       </div>
 
-      <button
-        type="submit"
-        disabled={isSubmitting}
-        className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg"
-      >
-        {isSubmitting ? "Guardando..." : "Guardar"}
+      <button type="submit" disabled={isSubmitting} className="w-full rounded-lg bg-blue-600 py-2 font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60">
+        {isSubmitting ? "Guardando..." : studentId ? "Guardar cambios" : "Crear estudiante"}
       </button>
     </form>
   );
