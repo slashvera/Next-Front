@@ -8,20 +8,26 @@ export default function TutorsPage() {
 
     const [open, setOpen] = useState(false);
     const [tutorId, setTutorId] = useState(null);
+    const [refreshKey, setRefreshKey] = useState(0);
 
     const handleAdd = () => {
-        setTutorId(null); // modo creación
+        setTutorId(null); // modo creaci?n
         setOpen(true);
     };
 
     const handleEdit = (id) => {
-        setTutorId(id); // modo edición
+        setTutorId(id); // modo edici?n
         setOpen(true);
+    };
+
+    const handleSaved = () => {
+        setOpen(false);
+        setRefreshKey((k) => k + 1);
     };
 
       return (
         <>
-          <TutorList onAdd={handleAdd} onEdit={handleEdit} />
+          <TutorList onAdd={handleAdd} onEdit={handleEdit} refreshKey={refreshKey} />
     
           <Modal
             open={open}
@@ -31,12 +37,10 @@ export default function TutorsPage() {
             <TutorForm
               tutorId={tutorId} 
               onClose={() => setOpen(false)}
-              onSuccess={() => setOpen(false)}
+              onSuccess={handleSaved}
             />
           </Modal>
         </>
       );
 }
-
-
 

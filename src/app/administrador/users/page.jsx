@@ -8,6 +8,7 @@ import { useState } from "react";
 export default function UsersPage() {
   const [open, setOpen] = useState(false);
   const [userId, setUserId] = useState(null);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   // Crear usuario
   const handleAdd = () => {
@@ -21,9 +22,14 @@ export default function UsersPage() {
     setOpen(true);
   };
 
+  const handleSaved = () => {
+    setOpen(false);
+    setRefreshKey((k) => k + 1);
+  };
+
   return (
     <>
-      <UserList onAdd={handleAdd} onEdit={handleEdit} />
+      <UserList onAdd={handleAdd} onEdit={handleEdit} refreshKey={refreshKey} />
 
       <Modal
         open={open}
@@ -34,12 +40,12 @@ export default function UsersPage() {
           <UserForm
             userId={userId}
             onClose={() => setOpen(false)}
-            onSuccess={() => setOpen(false)}
+            onSuccess={handleSaved}
           />
         ) : (
           <UserCreateForm
             onClose={() => setOpen(false)}
-            onSuccess={() => setOpen(false)}
+            onSuccess={handleSaved}
           />
         )}
       </Modal>

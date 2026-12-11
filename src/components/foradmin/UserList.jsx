@@ -1,22 +1,12 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { getUsers } from "@/api/users";
-import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 
-export default function UserList({ onAdd, onEdit }) {
+export default function UserList({ onAdd, onEdit, refreshKey = 0 }) {
     const router = useRouter();
     const [users, setUsers] = useState([]);
-
-    const loadUsers = async () => {
-        try {
-            const response = await getUsers();
-            setUsers(response.data);
-        } catch (error) {
-            console.error("ERROR AXIOS:", error);
-        }
-    };
 
     useEffect(() => {
         let isMounted = true;
@@ -37,7 +27,7 @@ export default function UserList({ onAdd, onEdit }) {
         return () => {
             isMounted = false;
         };
-    }, []);
+    }, [refreshKey]);
 
      return (
     <div className="mt-8 container mx-auto px-4">

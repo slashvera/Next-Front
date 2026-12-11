@@ -8,6 +8,7 @@ import Modal from "@/components/Modal";
 export default function StudentsPage() {
   const [open, setOpen] = useState(false);
   const [studentId, setstudentId] = useState(null);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   //============ Manejadores =========/
   const handleAdd = () => {
@@ -20,10 +21,15 @@ export default function StudentsPage() {
     setOpen(true);
   };
 
+  const handleSaved = () => {
+    setOpen(false);
+    setRefreshKey((k) => k + 1);
+  };
+
   return (
     <>
-     {/* Lista de cursos, con callback para crear o editar */}
-      <StudentList onAdd={handleAdd} onEdit={handleEdit} />
+     {/* Lista de estudiantes, con callback para crear o editar */}
+      <StudentList onAdd={handleAdd} onEdit={handleEdit} refreshKey={refreshKey} />
 
       <Modal
         open={open}
@@ -31,9 +37,9 @@ export default function StudentsPage() {
         title={studentId ? "Editar Estudiante" : "Agregar Estudiante"}
       >
       <StudentForm
-        studentId={studentId} // aquí pasamos el id del curso
+        studentId={studentId}
         onClose={() => setOpen(false)}
-        onSuccess={() => setOpen(false)}
+        onSuccess={handleSaved}
       />
       </Modal>
     </>

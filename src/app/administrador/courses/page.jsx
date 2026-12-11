@@ -8,6 +8,7 @@ import Modal from "@/components/Modal";
 export default function CursosPage() {
   const [open, setOpen] = useState(false);
   const [cursoId, setCursoId] = useState(null);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const handleAdd = () => {
     setCursoId(null); // modo creación
@@ -19,11 +20,15 @@ export default function CursosPage() {
     setOpen(true);
   };
 
+  const handleSaved = () => {
+    setOpen(false);
+    setRefreshKey((k) => k + 1);
+  };
 
   return (
     <>
       {/* Lista de cursos, con callback para crear o editar */}
-      <CursoList onAdd={handleAdd} onEdit={handleEdit} />
+      <CursoList onAdd={handleAdd} onEdit={handleEdit} refreshKey={refreshKey} />
 
       {/* Modal con el formulario */}
       <Modal
@@ -32,9 +37,9 @@ export default function CursosPage() {
         title={cursoId ? "Editar curso" : "Agregar curso"}
       >
         <CursoForm
-          cursoId={cursoId} // aquí pasamos el id del curso
+          cursoId={cursoId}
           onClose={() => setOpen(false)}
-          onSuccess={() => setOpen(false)}
+          onSuccess={handleSaved}
         />
       </Modal>
     </>

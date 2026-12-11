@@ -3,7 +3,7 @@ import React, { useState, useEffect } from "react";
 import { getStudents } from "@/api/students";
 import { useRouter } from "next/navigation";
 
-export default function StudentList({ onAdd, onEdit }) {
+export default function StudentList({ onAdd, onEdit, refreshKey = 0 }) {
   const router = useRouter();
   const [students, setStudents] = useState([]);
 
@@ -19,7 +19,7 @@ export default function StudentList({ onAdd, onEdit }) {
     };
     loadStudents();
     return () => { isMounted = false; };
-  }, []);
+  }, [refreshKey]);
 
   return (
     <div className="mt-8 container mx-auto px-4">

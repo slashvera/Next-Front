@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import { getTutors } from "@/api/tutors";
 import { useRouter } from "next/navigation";
 
-export default function TutorList({ onAdd, onEdit }) {
+export default function TutorList({ onAdd, onEdit, refreshKey = 0 }) {
   const router = useRouter();
   const [tutors, setTutors] = useState([]);
 
@@ -20,7 +20,7 @@ export default function TutorList({ onAdd, onEdit }) {
     };
     loadTutors();
     return () => { isMounted = false; };
-  }, []);
+  }, [refreshKey]);
 
   return (
     <div className="mt-8 container mx-auto px-4">

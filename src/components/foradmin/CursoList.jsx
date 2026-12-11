@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { getCursos } from "@/api/cursos";
 import { useRouter } from "next/navigation";
 
-export default function CursoList({ onAdd, onEdit }) {
+export default function CursoList({ onAdd, onEdit, refreshKey = 0 }) {
   const router = useRouter();
   const [cursos, setCursos] = useState([]);
 
@@ -26,7 +26,7 @@ export default function CursoList({ onAdd, onEdit }) {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [refreshKey]);
 
   return (
     <div className="mt-8 container mx-auto px-4">
