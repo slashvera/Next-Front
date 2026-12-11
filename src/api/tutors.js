@@ -7,3 +7,5 @@ export const getTutor = (id_tutor) => tutorApi.get(`${id_tutor}/`);
 export const createTutor = (tutor) => tutorApi.post("", tutor);
 export const updateTutor = (id_tutor, tutor) => tutorApi.put(`${id_tutor}/`, tutor);
 export const deleteTutor = (id_tutor) => tutorApi.delete(`${id_tutor}/`);
+export const getMyTutor = () => tutorApi.get("me/");
+export const updateMyTutor = (tutor) => tutorApi.patch("me/", tutor);
