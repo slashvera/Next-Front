@@ -34,7 +34,7 @@ export default function EnrollmentPage() {
         setStudents(stdRes.data || []);
         setCursos(curRes.data || []);
       } catch (error) {
-        console.error("Error cargando datos de matr?cula:", error.response?.data || error);
+        console.error("Error cargando datos de matrícula:", error.response?.data || error);
         if (active) notify.error("No se pudieron cargar los datos. Intenta de nuevo.");
       } finally {
         if (active) setLoading(false);
@@ -81,14 +81,14 @@ export default function EnrollmentPage() {
     try {
       setSubmitting(true);
       await createMatricula(payload);
-      notify.success("Matr?cula registrada correctamente.");
+      notify.success("Matrícula registrada correctamente.");
       setFormData({ id_std: "", id_curso: "", semestre: "", estado: "ACTIVA" });
       setStudentQuery("");
       setCourseQuery("");
       const response = await getMatriculas();
       setMatriculas(response.data || []);
     } catch (error) {
-      console.error("Error creando matr?cula:", error.response?.data || error);
+      console.error("Error creando matrícula:", error.response?.data || error);
       const serverErrors = error.response?.data;
       const fieldError =
         serverErrors?.non_field_errors?.[0] ||
@@ -96,7 +96,7 @@ export default function EnrollmentPage() {
         serverErrors?.id_curso?.[0] ||
         serverErrors?.semestre?.[0] ||
         serverErrors?.detail;
-      notify.error(fieldError ? String(fieldError) : "No se pudo registrar la matr?cula. Revisa los datos.");
+      notify.error(fieldError ? String(fieldError) : "No se pudo registrar la matrícula. Revisa los datos.");
     } finally {
       setSubmitting(false);
     }
@@ -107,8 +107,8 @@ export default function EnrollmentPage() {
   return (
     <div className="p-6">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-800">Gesti?n de matr?culas</h1>
-        <p className="text-sm text-gray-500">Registra a un estudiante en un curso. Usa el buscador para encontrarlo r?pido.</p>
+        <h1 className="text-2xl font-bold text-gray-800">Gestión de matrículas</h1>
+        <p className="text-sm text-gray-500">Registra a un estudiante en un curso. Usa el buscador para encontrarlo rápido.</p>
       </div>
 
       <form onSubmit={handleSubmit} className="mb-6 rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
@@ -153,7 +153,7 @@ export default function EnrollmentPage() {
               type="text"
               value={courseQuery}
               onChange={(e) => setCourseQuery(e.target.value)}
-              placeholder="Escribe nombre o c?digo del curso..."
+              placeholder="Escribe nombre o código del curso..."
               className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
@@ -207,7 +207,7 @@ export default function EnrollmentPage() {
             disabled={submitting}
             className="rounded-lg bg-blue-600 px-5 py-2 font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60"
           >
-            {submitting ? "Guardando..." : "Registrar matr?cula"}
+            {submitting ? "Guardando..." : "Registrar matrícula"}
           </button>
           <button
             type="button"
@@ -221,7 +221,7 @@ export default function EnrollmentPage() {
 
       <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
         <div className="border-b border-gray-200 px-4 py-3">
-          <h2 className="font-semibold text-gray-800">Matr?culas registradas</h2>
+          <h2 className="font-semibold text-gray-800">Matrículas registradas</h2>
           <p className="text-xs text-gray-500">{matriculas.length} registro(s)</p>
         </div>
         <table className="min-w-full table-auto border-collapse">
@@ -236,9 +236,9 @@ export default function EnrollmentPage() {
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan="5" className="px-4 py-6 text-center text-gray-500">Cargando matr?culas...</td></tr>
+              <tr><td colSpan="5" className="px-4 py-6 text-center text-gray-500">Cargando matrículas...</td></tr>
             ) : matriculas.length === 0 ? (
-              <tr><td colSpan="5" className="px-4 py-6 text-center text-gray-500">No hay matr?culas registradas.</td></tr>
+              <tr><td colSpan="5" className="px-4 py-6 text-center text-gray-500">No hay matrículas registradas.</td></tr>
             ) : (
               matriculas.map((m) => (
                 <tr key={m.id_matricula} className="border-t border-gray-100 hover:bg-gray-50">

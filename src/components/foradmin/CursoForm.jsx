@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { useNotify } from "@/hooks/useNotify";
 import FormStepper from "@/components/ui/FormStepper";
 
-const STEPS = ["Datos del curso", "Detalles acad?micos"];
+const STEPS = ["Datos del curso", "Detalles académicos"];
 
 export default function CursoForm({ cursoId, onSuccess }) {
   const notify = useNotify();
@@ -58,8 +58,8 @@ export default function CursoForm({ cursoId, onSuccess }) {
       id_tutor: data.id_tutor ? Number(data.id_tutor) : null,
     };
     try {
-      if (cursoId) { await updateCurso(cursoId, payload); notify.success("?Curso actualizado con ?xito!"); }
-      else { await createCurso(payload); notify.success("?Curso creado correctamente!"); }
+      if (cursoId) { await updateCurso(cursoId, payload); notify.success("¡Curso actualizado con éxito!"); }
+      else { await createCurso(payload); notify.success("¡Curso creado correctamente!"); }
       onSuccess?.();
     } catch (error) {
       console.error("Error guardando curso:", error.response?.data || error);
@@ -74,7 +74,7 @@ export default function CursoForm({ cursoId, onSuccess }) {
     <form onSubmit={handleSubmit(onSubmit)} className="w-full space-y-4 rounded-lg bg-white p-6 shadow-lg">
       <div className="mb-2">
         <h1 className="text-2xl font-bold text-center text-gray-800">{cursoId ? "Editar curso" : "Nuevo curso"}</h1>
-        <p className="text-center text-sm text-gray-500">Completa la informaci?n en pasos. Los campos con * son obligatorios.</p>
+        <p className="text-center text-sm text-gray-500">Completa la información en pasos. Los campos con * son obligatorios.</p>
       </div>
 
       <FormStepper steps={STEPS} currentStep={step} />
@@ -82,13 +82,13 @@ export default function CursoForm({ cursoId, onSuccess }) {
       {step === 1 && (
         <div className="space-y-4">
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">C?digo del curso *</label>
-            <input {...register("codigo_curso", { required: "El c?digo es obligatorio" })} placeholder="Ej. MAT-101" className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <label className="mb-1 block text-sm font-medium text-gray-700">Código del curso *</label>
+            <input {...register("codigo_curso", { required: "El código es obligatorio" })} placeholder="Ej. MAT-101" className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
             {errors.codigo_curso && <p className="mt-1 text-sm text-red-500">{errors.codigo_curso.message}</p>}
           </div>
           <div>
             <label className="mb-1 block text-sm font-medium text-gray-700">Nombre del curso *</label>
-            <input {...register("nombre_curso", { required: "El nombre es obligatorio" })} placeholder="Ej. Matem?tica b?sica" className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <input {...register("nombre_curso", { required: "El nombre es obligatorio" })} placeholder="Ej. Matemática básica" className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
             {errors.nombre_curso && <p className="mt-1 text-sm text-red-500">{errors.nombre_curso.message}</p>}
           </div>
           <div className="flex justify-end pt-2">
@@ -100,9 +100,9 @@ export default function CursoForm({ cursoId, onSuccess }) {
       {step === 2 && (
         <div className="space-y-4">
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">A?o acad?mico *</label>
-            <input {...register("year_curso", { required: "El a?o acad?mico es obligatorio", valueAsNumber: true, min: { value: 2000, message: "El a?o debe ser 2000 o mayor" }, max: { value: 2100, message: "El a?o debe ser 2100 o menor" } })} type="number" min={2000} max={2100} placeholder="Ej. 2026" className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            <p className="mt-1 text-xs text-gray-500">A?o calendario en que se imparte (no la duraci?n).</p>
+            <label className="mb-1 block text-sm font-medium text-gray-700">Año académico *</label>
+            <input {...register("year_curso", { required: "El año académico es obligatorio", valueAsNumber: true, min: { value: 2000, message: "El año debe ser 2000 o mayor" }, max: { value: 2100, message: "El año debe ser 2100 o menor" } })} type="number" min={2000} max={2100} placeholder="Ej. 2026" className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <p className="mt-1 text-xs text-gray-500">Año calendario en que se imparte (no la duración).</p>
             {errors.year_curso && <p className="mt-1 text-sm text-red-500">{errors.year_curso.message}</p>}
           </div>
           <div>
@@ -115,8 +115,8 @@ export default function CursoForm({ cursoId, onSuccess }) {
             {errors.semestre_curso && <p className="mt-1 text-sm text-red-500">{errors.semestre_curso.message}</p>}
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Cr?ditos *</label>
-            <input {...register("creditos_curso", { required: "Los cr?ditos son obligatorios", valueAsNumber: true, min: { value: 1, message: "Los cr?ditos deben ser mayores que cero" } })} type="number" min={1} placeholder="Ej. 4" className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <label className="mb-1 block text-sm font-medium text-gray-700">Créditos *</label>
+            <input {...register("creditos_curso", { required: "Los créditos son obligatorios", valueAsNumber: true, min: { value: 1, message: "Los créditos deben ser mayores que cero" } })} type="number" min={1} placeholder="Ej. 4" className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
             {errors.creditos_curso && <p className="mt-1 text-sm text-red-500">{errors.creditos_curso.message}</p>}
           </div>
           <div>
@@ -128,7 +128,7 @@ export default function CursoForm({ cursoId, onSuccess }) {
             {errors.id_tutor && <p className="mt-1 text-sm text-red-500">{errors.id_tutor.message}</p>}
           </div>
           <div className="flex items-center justify-between gap-3 pt-2">
-            <button type="button" onClick={() => setStep(1)} className="rounded-lg border border-gray-300 px-5 py-2 font-medium text-gray-700 hover:bg-gray-50">Atr?s</button>
+            <button type="button" onClick={() => setStep(1)} className="rounded-lg border border-gray-300 px-5 py-2 font-medium text-gray-700 hover:bg-gray-50">Atrás</button>
             <button type="submit" disabled={isSubmitting} className="rounded-lg bg-blue-600 px-5 py-2 font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60">{isSubmitting ? "Guardando..." : cursoId ? "Guardar cambios" : "Crear curso"}</button>
           </div>
         </div>

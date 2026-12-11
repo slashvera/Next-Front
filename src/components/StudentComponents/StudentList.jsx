@@ -38,10 +38,10 @@ export default function StudentList({ onAdd, onEdit }) {
           <thead className="bg-gray-100 text-gray-500 uppercase text-xs border-b">
             <tr>
               <th className="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase">No</th>
-              <th className="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase">C?digo</th>
+              <th className="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase">Código</th>
               <th className="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase">Nombre completo</th>
               <th className="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase">Correo</th>
-              <th className="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase">Ciudad / G?nero</th>
+              <th className="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase">Ciudad / Género</th>
               <th className="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase">Estado</th>
               <th className="px-4 py-3 text-center text-xs font-bold text-gray-600 uppercase">Acciones</th>
             </tr>

@@ -27,7 +27,7 @@ export default function TutorList({ onAdd, onEdit }) {
       <div className="flex justify-between items-center mb-6">
         <div>
           <h1 className="text-3xl font-semibold text-gray-800">Lista de tutores</h1>
-          <p className="text-sm text-gray-500">Administra los tutores y su informaci?n de contacto.</p>
+          <p className="text-sm text-gray-500">Administra los tutores y su información de contacto.</p>
         </div>
         <button onClick={onAdd} className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg shadow transition duration-300">
           Nuevo tutor +
@@ -39,10 +39,10 @@ export default function TutorList({ onAdd, onEdit }) {
           <thead className="bg-gray-100 text-gray-500 uppercase text-xs border-b">
             <tr>
               <th className="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase">No</th>
-              <th className="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase">C?digo</th>
+              <th className="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase">Código</th>
               <th className="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase">Nombre completo</th>
               <th className="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase">Correo</th>
-              <th className="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase">G?nero</th>
+              <th className="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase">Género</th>
               <th className="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase">Estado</th>
               <th className="px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase">Acciones</th>
             </tr>

@@ -15,7 +15,7 @@ export default function MisDatosPage() {
       try {
         const session = await getSession();
         if (!session?.user?.accessToken) {
-          notify.error("No hay sesi?n activa");
+          notify.error("No hay sesión activa");
           return;
         }
 
@@ -42,7 +42,7 @@ export default function MisDatosPage() {
     try {
       const session = await getSession();
       if (!session?.user?.accessToken) {
-        notify.error("No hay sesi?n activa");
+        notify.error("No hay sesión activa");
         return;
       }
 

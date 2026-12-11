@@ -52,7 +52,7 @@ export default function UserForm({ userId, onSuccess }) {
         await updateUser(userId, payload);
         notify.success("Usuario actualizado correctamente.");
       } else {
-        if (!showPasswordFields) { notify.warning("Para crear un usuario debes definir una contrase?a."); return; }
+        if (!showPasswordFields) { notify.warning("Para crear un usuario debes definir una contraseña."); return; }
         await createUser(payload);
         notify.success("Usuario creado correctamente.");
       }
@@ -71,7 +71,7 @@ export default function UserForm({ userId, onSuccess }) {
     <form onSubmit={handleSubmit(onSubmit)} className="w-full space-y-4 rounded-lg bg-white p-6 shadow-lg">
       <div className="mb-2">
         <h1 className="text-2xl font-bold text-center text-gray-800">{userId ? "Editar usuario" : "Nuevo usuario"}</h1>
-        <p className="text-center text-sm text-gray-500">Actualiza los datos en pasos. La contrase?a solo se cambia si lo indicas.</p>
+        <p className="text-center text-sm text-gray-500">Actualiza los datos en pasos. La contraseña solo se cambia si lo indicas.</p>
       </div>
 
       <FormStepper steps={STEPS} currentStep={step} />
@@ -84,15 +84,15 @@ export default function UserForm({ userId, onSuccess }) {
             {errors.username && <p className="mt-1 text-sm text-red-500">{errors.username.message}</p>}
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Correo electr?nico</label>
-            <input placeholder="Ej. juan.perez@correo.com" type="email" {...register("email", { pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Ingresa un correo v?lido" } })} className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <label className="mb-1 block text-sm font-medium text-gray-700">Correo electrónico</label>
+            <input placeholder="Ej. juan.perez@correo.com" type="email" {...register("email", { pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Ingresa un correo válido" } })} className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
             {errors.email && <p className="mt-1 text-sm text-red-500">{errors.email.message}</p>}
           </div>
           <div className="flex items-center gap-3 rounded-lg bg-gray-50 p-3">
             <input type="checkbox" {...register("is_active")} className="h-5 w-5 accent-blue-600" />
             <div>
               <span className="text-sm font-medium text-gray-700">Usuario activo</span>
-              <p className="text-xs text-gray-500">Controla si la cuenta puede iniciar sesi?n.</p>
+              <p className="text-xs text-gray-500">Controla si la cuenta puede iniciar sesión.</p>
             </div>
             <span className={`ml-auto rounded px-2 py-1 text-xs font-bold ${isActive ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}>{isActive ? "ACTIVO" : "INACTIVO"}</span>
           </div>
@@ -106,30 +106,30 @@ export default function UserForm({ userId, onSuccess }) {
       {step === 2 && (
         <div className="space-y-4">
           <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
-            <p className="text-sm font-medium text-gray-800">Contrase?a</p>
-            <p className="mt-1 text-xs text-gray-500">{userId ? "D?jala como est? si no quieres cambiarla." : "Para crear un usuario debes definir una contrase?a."}</p>
+            <p className="text-sm font-medium text-gray-800">Contraseña</p>
+            <p className="mt-1 text-xs text-gray-500">{userId ? "Déjala como está si no quieres cambiarla." : "Para crear un usuario debes definir una contraseña."}</p>
             <button type="button" onClick={() => setShowPasswordFields((v) => !v)} className="mt-3 rounded-lg border border-blue-200 bg-white px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50">
-              {showPasswordFields ? "No cambiar contrase?a" : (userId ? "Cambiar contrase?a" : "Definir contrase?a")}
+              {showPasswordFields ? "No cambiar contraseña" : (userId ? "Cambiar contraseña" : "Definir contraseña")}
             </button>
           </div>
 
           {showPasswordFields && (
             <div className="space-y-4 rounded-lg border border-gray-200 p-4">
               <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">Nueva contrase?a *</label>
-                <input type="password" {...register("password", { required: showPasswordFields ? "La contrase?a es obligatoria" : false, minLength: { value: 8, message: "M?nimo 8 caracteres" }, pattern: { value: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])/, message: "Debe incluir may?scula, min?scula, n?mero y un car?cter especial (!@#$%^&*)" } })} placeholder="Ej. Segura123!" className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <label className="mb-1 block text-sm font-medium text-gray-700">Nueva contraseña *</label>
+                <input type="password" {...register("password", { required: showPasswordFields ? "La contraseña es obligatoria" : false, minLength: { value: 8, message: "Mínimo 8 caracteres" }, pattern: { value: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])/, message: "Debe incluir mayúscula, minúscula, número y un carácter especial (!@#$%^&*)" } })} placeholder="Ej. Segura123!" className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
                 {errors.password && <p className="mt-1 text-sm text-red-500">{errors.password.message}</p>}
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">Confirmar nueva contrase?a *</label>
-                <input type="password" {...register("confirm_password", { required: showPasswordFields ? "Confirma la contrase?a" : false, validate: (value) => !showPasswordFields || value === password || "Las contrase?as no coinciden" })} placeholder="Repite la contrase?a" className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <label className="mb-1 block text-sm font-medium text-gray-700">Confirmar nueva contraseña *</label>
+                <input type="password" {...register("confirm_password", { required: showPasswordFields ? "Confirma la contraseña" : false, validate: (value) => !showPasswordFields || value === password || "Las contraseñas no coinciden" })} placeholder="Repite la contraseña" className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
                 {errors.confirm_password && <p className="mt-1 text-sm text-red-500">{errors.confirm_password.message}</p>}
               </div>
             </div>
           )}
 
           <div className="flex items-center justify-between gap-3 pt-2">
-            <button type="button" onClick={() => setStep(1)} className="rounded-lg border border-gray-300 px-5 py-2 font-medium text-gray-700 hover:bg-gray-50">Atr?s</button>
+            <button type="button" onClick={() => setStep(1)} className="rounded-lg border border-gray-300 px-5 py-2 font-medium text-gray-700 hover:bg-gray-50">Atrás</button>
             <button type="submit" disabled={isSubmitting} className="rounded-lg bg-blue-600 px-5 py-2 font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60">{isSubmitting ? "Guardando..." : "Guardar cambios"}</button>
           </div>
         </div>
