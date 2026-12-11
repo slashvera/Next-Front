@@ -1,53 +1,23 @@
-﻿"use client";
-import React from "react";
+"use client";
 
-const days = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"];
-const hours = [
-  "7:00 - 8:00",
-  "8:00 - 9:00",
-  "9:00 - 10:00",
-  "10:00 - 11:00",
-  "11:00 - 12:00",
-  "1:00 - 2:00",
-  "2:00 - 3:00",
-  "3:00 - 4:00",
-];
+import Link from "next/link";
+import { RiCalendarScheduleLine } from "react-icons/ri";
 
 export default function ScheduleTable() {
   return (
     <div className="p-6">
-      <h2 className="text-2xl font-bold mb-4 text-center">Horario de Clases</h2>
-      <div className="overflow-x-auto">
-        <table className="table-auto border-collapse border border-gray-300 w-full text-sm text-center">
-          <thead>
-            <tr className="bg-blue-600 text-white">
-              <th className="border border-gray-300 px-4 py-2">Hora</th>
-              {days.map((day, index) => (
-                <th key={index} className="border border-gray-300 px-4 py-2">
-                  {day}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {hours.map((hour, rowIndex) => (
-              <tr key={rowIndex} className="hover:bg-blue-100">
-                <td className="border border-gray-300 px-4 py-2 font-semibold">
-                  {hour}
-                </td>
-                {days.map((_, colIndex) => (
-                  <td
-                    key={colIndex}
-                    className="border border-gray-300 px-4 py-2 text-gray-500"
-                  >
-                    {/* Aquí luego se insertará la clase */}
-                    -
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="max-w-3xl bg-white rounded-xl shadow p-10 text-center mx-auto mt-10">
+        <div className="mx-auto mb-4 w-14 h-14 rounded-full bg-green-100 text-green-700 flex items-center justify-center">
+          <RiCalendarScheduleLine size={28} />
+        </div>
+        <h1 className="text-2xl font-bold text-gray-800 mb-2">Mi horario</h1>
+        <p className="text-gray-600 mb-2">Esta secci?n estar? disponible pr?ximamente.</p>
+        <p className="text-sm text-gray-500 mb-6">
+          Por ahora puedes consultar tus cursos inscritos, docentes y calificaciones desde la secci?n de cursos.
+        </p>
+        <Link href="/student/cursos" className="inline-flex px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700">
+          Ir a mis cursos
+        </Link>
       </div>
     </div>
   );
