@@ -76,7 +76,14 @@ export default function StudentForm({ studentId, onSuccess }) {
   };
 
   const onSubmit = async (data) => {
-    const payload = { ...data, user: data.user ? Number(data.user) : null };
+    const payload = {
+      ...data,
+      user: data.user ? Number(data.user) : null,
+      correo_std: data.correo_std?.trim() || null,
+      fecha_nac: data.fecha_nac || null,
+      city_std: data.city_std || null,
+      gender: data.gender || null,
+    };
     try {
       if (studentId) {
         await updateStudent(studentId, payload);

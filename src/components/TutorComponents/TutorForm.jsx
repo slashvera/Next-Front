@@ -54,6 +54,8 @@ export default function TutorForm({ tutorId, onSuccess }) {
   const onSubmit = async (data) => {
     const { gender_display, id_tutor, ...payload } = data;
     payload.user = payload.user ? Number(payload.user) : null;
+    payload.correo_tutor = payload.correo_tutor?.trim() || null;
+    payload.gender = payload.gender || null;
     try {
       if (tutorId) { await updateTutor(tutorId, payload); success("Tutor actualizado correctamente."); }
       else { await createTutor(payload); success("Tutor creado correctamente."); }
