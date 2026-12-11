@@ -27,7 +27,6 @@ export default function CursoForm({ cursoId, onSuccess }) {
     },
   });
 
-  // Cargar tutores
   useEffect(() => {
     const loadTutors = async () => {
       try {
@@ -40,24 +39,20 @@ export default function CursoForm({ cursoId, onSuccess }) {
     loadTutors();
   }, []);
 
-  // Cargar curso si es edición
   useEffect(() => {
     if (!cursoId) return;
 
     const loadCurso = async () => {
       try {
         const res = await getCurso(cursoId);
-
-        const cursoData = {
+        reset({
           codigo_curso: res.data.codigo_curso || "",
           nombre_curso: res.data.nombre_curso || "",
-          year_curso: res.data.year_curso || "",
-          semestre_curso: res.data.semestre_curso || "",
-          creditos_curso: res.data.creditos_curso || "",
-          id_tutor: res.data.id_tutor || "",
-        };
-
-        reset(cursoData);
+          year_curso: res.data.year_curso ?? "",
+          semestre_curso: res.data.semestre_curso ?? "",
+          creditos_curso: res.data.creditos_curso ?? "",
+          id_tutor: res.data.id_tutor ?? "",
+        });
       } catch (error) {
         console.error("Error cargando curso", error);
       }
@@ -65,25 +60,39 @@ export default function CursoForm({ cursoId, onSuccess }) {
     loadCurso();
   }, [cursoId, reset]);
 
-  // Submit del formulario
   const onSubmit = async (data) => {
+    const payload = {
+      ...data,
+      year_curso: data.year_curso ? Number(data.year_curso) : null,
+      semestre_curso: data.semestre_curso ? Number(data.semestre_curso) : null,
+      creditos_curso: data.creditos_curso ? Number(data.creditos_curso) : null,
+      id_tutor: data.id_tutor ? Number(data.id_tutor) : null,
+    };
+
     try {
       if (cursoId) {
-        await updateCurso(cursoId, data);
-        notify.success("¡Curso actualizado con éxito!");
+        await updateCurso(cursoId, payload);
+        notify.success("?Curso actualizado con ?xito!");
       } else {
-        await createCurso(data);
-        notify.success("¡Curso creado correctamente!");
+        await createCurso(payload);
+        notify.success("?Curso creado correctamente!");
       }
-      onSuccess();
+      onSuccess?.();
     } catch (error) {
+      console.error("Error guardando curso:", error.response?.data || error);
       const serverErrors = error.response?.data;
-      if (serverErrors?.codigo_curso) {
-        notify.error("El código del curso ya existe o no es válido.");
-      } else if (serverErrors?.id_tutor) {
-        notify.error("Hubo un problema con el tutor seleccionado.");
-      } else if (serverErrors?.nombre_curso) {
-        notify.warning("El nombre del curso es obligatorio.");
+      const fieldError =
+        serverErrors?.codigo_curso?.[0] ||
+        serverErrors?.nombre_curso?.[0] ||
+        serverErrors?.year_curso?.[0] ||
+        serverErrors?.semestre_curso?.[0] ||
+        serverErrors?.creditos_curso?.[0] ||
+        serverErrors?.id_tutor?.[0] ||
+        serverErrors?.detail ||
+        serverErrors?.non_field_errors?.[0];
+
+      if (fieldError) {
+        notify.error(String(fieldError));
       } else {
         notify.error("No se pudo guardar el curso. Revisa los datos.");
       }
@@ -91,97 +100,93 @@ export default function CursoForm({ cursoId, onSuccess }) {
   };
 
   return (
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-        className="w-full space-y-4 shadow-lg rounded-lg p-6 bg-white"
-      >
+    <form onSubmit={handleSubmit(onSubmit)} className="w-full space-y-4 shadow-lg rounded-lg p-6 bg-white">
+      <h1 className="text-2xl font-bold text-center mb-4">Formulario de Cursos</h1>
 
-        <h1 className="text-2xl font-bold text-center mb-4">
-          Formulario de Cursos
-        </h1>
+      <div>
+        <input
+          {...register("codigo_curso", { required: "C?digo requerido" })}
+          placeholder="C?digo del curso"
+          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
+        />
+        {errors.codigo_curso && <p className="text-red-500 text-sm mt-1">{errors.codigo_curso.message}</p>}
+      </div>
 
-        {/* Código */}
-        <div>
-          <input
-            {...register("codigo_curso", { required: "Código requerido" })}
-            placeholder="Código del curso"
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg
-                       focus:ring-2 focus:ring-blue-500 focus:outline-none"
-          />
-          {errors.codigo_curso && (
-            <p className="text-red-500 text-sm mt-1">
-              {errors.codigo_curso.message}
-            </p>
-          )}
-        </div>
+      <div>
+        <input
+          {...register("nombre_curso", { required: "Nombre requerido" })}
+          placeholder="Nombre del curso"
+          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
+        />
+        {errors.nombre_curso && <p className="text-red-500 text-sm mt-1">{errors.nombre_curso.message}</p>}
+      </div>
 
-        {/* Nombre */}
-        <div>
-          <input
-            {...register("nombre_curso", { required: "Nombre requerido" })}
-            placeholder="Nombre del curso"
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg
-                       focus:ring-2 focus:ring-blue-500 focus:outline-none"
-          />
-        </div>
+      <div>
+        <input
+          {...register("year_curso", {
+            required: "A?o acad?mico requerido",
+            valueAsNumber: true,
+            min: { value: 2000, message: "El a?o debe ser 2000 o mayor" },
+            max: { value: 2100, message: "El a?o debe ser 2100 o menor" },
+          })}
+          type="number"
+          min={2000}
+          max={2100}
+          placeholder="A?o acad?mico (ej. 2026)"
+          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
+        />
+        {errors.year_curso && <p className="text-red-500 text-sm mt-1">{errors.year_curso.message}</p>}
+      </div>
 
-        {/* Año */}
-        <div>
-          <input
-            {...register("year_curso", { required: "Año requerido" })}
-            type="number"
-            placeholder="Año"
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg
-                       focus:ring-2 focus:ring-blue-500 focus:outline-none"
-          />
-        </div>
-
-        {/* Semestre */}
-        <div>
-          <input
-            {...register("semestre_curso", { required: "Semestre requerido" })}
-            placeholder="Semestre"
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg
-                       focus:ring-2 focus:ring-blue-500 focus:outline-none"
-          />
-        </div>
-
-        {/* Créditos */}
-        <div>
-          <input
-            {...register("creditos_curso", { required: "Créditos requeridos" })}
-            type="number"
-            placeholder="Créditos"
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg
-                       focus:ring-2 focus:ring-blue-500 focus:outline-none"
-          />
-        </div>
-
-        {/* Tutor */}
-        <div>
-          <select
-            {...register("id_tutor", { required: "Tutor requerido" })}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white
-                       focus:ring-2 focus:ring-blue-500 focus:outline-none"
-          >
-            <option value="">Seleccione un tutor</option>
-            {tutors.map((tutor) => (
-              <option key={tutor.id_tutor} value={tutor.id_tutor}>
-                {tutor.first_name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {/* Botón */}
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="w-full bg-blue-600 hover:bg-blue-700 text-white
-                     font-semibold py-2 rounded-lg transition"
+      <div>
+        <select
+          {...register("semestre_curso", { required: "Semestre requerido", valueAsNumber: true })}
+          className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
         >
-          {isSubmitting ? "Guardando..." : "Guardar"}
-        </button>
-      </form>
+          <option value="">Seleccione semestre</option>
+          <option value={1}>1</option>
+          <option value={2}>2</option>
+        </select>
+        {errors.semestre_curso && <p className="text-red-500 text-sm mt-1">{errors.semestre_curso.message}</p>}
+      </div>
+
+      <div>
+        <input
+          {...register("creditos_curso", {
+            required: "Cr?ditos requeridos",
+            valueAsNumber: true,
+            min: { value: 1, message: "Los cr?ditos deben ser mayores que cero" },
+          })}
+          type="number"
+          min={1}
+          placeholder="Cr?ditos"
+          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
+        />
+        {errors.creditos_curso && <p className="text-red-500 text-sm mt-1">{errors.creditos_curso.message}</p>}
+      </div>
+
+      <div>
+        <select
+          {...register("id_tutor", { required: "Tutor requerido" })}
+          className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
+        >
+          <option value="">Seleccione un tutor</option>
+          {tutors.map((tutor) => (
+            <option key={tutor.id_tutor} value={tutor.id_tutor}>
+              {tutor.first_name}
+            </option>
+          ))}
+        </select>
+        {errors.id_tutor && <p className="text-red-500 text-sm mt-1">{errors.id_tutor.message}</p>}
+      </div>
+
+      <button
+        type="submit"
+        disabled={isSubmitting}
+        className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded-lg transition"
+      >
+        {isSubmitting ? "Guardando..." : "Guardar"}
+      </button>
+    </form>
   );
 }
