@@ -27,11 +27,9 @@ export default function AdminSidebar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
-  const handleLogout = async () =>{
-    // signOut limpia la sesión y por defecto redirige a la página de inicio
-    await signOut({
-      callbackUrl: "/authentication/login" // Redirige al login después de cerrar sesión
-    })
+  const handleLogout = async () => {
+    await signOut({ redirect: false });
+    window.location.assign("/authentication/login");
   }
 
   return (

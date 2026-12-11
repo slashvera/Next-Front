@@ -25,9 +25,8 @@ export default function StudentSidebar() {
   const pathname = usePathname();
 
   const handleLogout = async () => {
-    await signOut({
-      callbackUrl: "/authentication/login", // Redirige al login después de cerrar sesión
-    });
+    await signOut({ redirect: false });
+    window.location.assign("/authentication/login");
   };
 
   return (

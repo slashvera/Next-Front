@@ -10,7 +10,8 @@ function attachAuth(instance) {
     const session = await getSession();
     if (session?.error === "RefreshAccessTokenError") {
       notify.error("Tu sesión ha expirado. Inicia sesión nuevamente.");
-      await signOut({ callbackUrl: "/authentication/login" });
+      await signOut({ redirect: false });
+      window.location.assign("/authentication/login");
       return config;
     }
     if (session?.user?.accessToken) {
@@ -33,7 +34,8 @@ function attachAuth(instance) {
           return instance(original);
         }
         notify.error("Tu sesión ha expirado. Inicia sesión nuevamente.");
-        await signOut({ callbackUrl: "/authentication/login" });
+        await signOut({ redirect: false });
+      window.location.assign("/authentication/login");
       }
       return Promise.reject(error);
     }
