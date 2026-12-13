@@ -1,0 +1,125 @@
+"use client";
+
+const DEFAULT_COLORS = [
+  "#2563eb",
+  "#10b981",
+  "#f59e0b",
+  "#8b5cf6",
+  "#f43f5e",
+  "#06b6d4",
+];
+
+const SIZE = 132;
+const STROKE = 20;
+const RADIUS = (SIZE - STROKE) / 2;
+const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+
+/**
+ * Dona para distribuciones (género, estado de matrícula, aprobados vs.
+ * reprobados). Siempre incluye leyenda con porcentajes.
+ */
+export default function DonutChart({
+  data = [],
+  centerLabel = "Total",
+  valueFormatter = (value) => value,
+  colors = DEFAULT_COLORS,
+  showLegend = true,
+}) {
+  const segments = data.filter((item) => Number(item.value) > 0);
+  const total = segments.reduce((sum, item) => sum + (Number(item.value) || 0), 0);
+
+  const segmentsConOffset = segments.map((item, index) => {
+    const value = Number(item.value) || 0;
+    const length = total > 0 ? (value / total) * CIRCUMFERENCE : 0;
+    const offset =
+      total > 0
+        ? segments
+            .slice(0, index)
+            .reduce(
+              (sum, previo) => sum + ((Number(previo.value) || 0) / total) * CIRCUMFERENCE,
+              0
+            )
+        : 0;
+    return { ...item, value, length, offset };
+  });
+
+  return (
+    <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
+      <div className="relative shrink-0" style={{ width: SIZE, height: SIZE }}>
+        <svg
+          width={SIZE}
+          height={SIZE}
+          viewBox={`0 0 ${SIZE} ${SIZE}`}
+          role="img"
+          aria-label={`Distribución: ${segments
+            .map((item) => `${item.label} ${valueFormatter(item.value, item)}`)
+            .join(", ")}`}
+        >
+          <circle
+            cx={SIZE / 2}
+            cy={SIZE / 2}
+            r={RADIUS}
+            fill="none"
+            stroke="#f1f5f9"
+            strokeWidth={STROKE}
+          />
+          <g transform={`rotate(-90 ${SIZE / 2} ${SIZE / 2})`}>
+            {segmentsConOffset.map((item, index) => {
+              const dash = Math.max(item.length - 2, 0);
+              return (
+                <circle
+                  key={item.label}
+                  cx={SIZE / 2}
+                  cy={SIZE / 2}
+                  r={RADIUS}
+                  fill="none"
+                  stroke={item.color || colors[index % colors.length]}
+                  strokeWidth={STROKE}
+                  strokeDasharray={`${dash} ${CIRCUMFERENCE - dash}`}
+                  strokeDashoffset={-item.offset}
+                  strokeLinecap="butt"
+                />
+              );
+            })}
+          </g>
+        </svg>
+
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+          <span className="text-xl font-bold tabular-nums text-gray-900">
+            {valueFormatter(total)}
+          </span>
+          <span className="px-6 text-[11px] font-medium uppercase tracking-wide text-gray-500">
+            {centerLabel}
+          </span>
+        </div>
+      </div>
+
+      {showLegend ? (
+        <ul className="w-full min-w-0 space-y-2">
+          {data.map((item, index) => {
+            const value = Number(item.value) || 0;
+            const percent = total > 0 ? Math.round((value / total) * 100) : 0;
+            return (
+              <li key={item.label} className="flex items-center gap-2 text-sm">
+                <span
+                  aria-hidden="true"
+                  className="h-2.5 w-2.5 shrink-0 rounded-full"
+                  style={{ backgroundColor: item.color || colors[index % colors.length] }}
+                />
+                <span className="min-w-0 flex-1 truncate text-gray-600" title={item.label}>
+                  {item.label}
+                </span>
+                <span className="shrink-0 font-semibold tabular-nums text-gray-900">
+                  {valueFormatter(value, item)}
+                </span>
+                <span className="w-10 shrink-0 text-right text-xs tabular-nums text-gray-400">
+                  {percent}%
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
