@@ -1,11 +1,13 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import { getStudents } from "@/api/students";
-import { useRouter } from "next/navigation";
+import { getStudents, deleteStudent } from "@/api/students";
+import { useNotify } from "@/hooks/useNotify";
 
 export default function StudentList({ onAdd, onEdit, refreshKey = 0 }) {
-  const router = useRouter();
+  const notify = useNotify();
   const [students, setStudents] = useState([]);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [busyId, setBusyId] = useState(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -19,7 +21,28 @@ export default function StudentList({ onAdd, onEdit, refreshKey = 0 }) {
     };
     loadStudents();
     return () => { isMounted = false; };
-  }, [refreshKey]);
+  }, [refreshKey, reloadKey]);
+
+  const handleDelete = async (student) => {
+    const nombre = `${student.first_name} ${student.last_name}`.trim();
+    const ok = window.confirm(
+      `¿Dar de baja a "${nombre}"? El registro no se borra: se oculta y sus matrículas y notas también quedan dadas de baja.`
+    );
+    if (!ok) return;
+
+    try {
+      setBusyId(student.id_std);
+      await deleteStudent(student.id_std);
+      notify.success("Estudiante dado de baja. El registro se conservó.");
+      setReloadKey((k) => k + 1);
+    } catch (error) {
+      console.error("Error dando de baja al estudiante:", error.response?.data || error);
+      notify.error(error.response?.data?.detail || "No se pudo dar de baja al estudiante.");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
 
   return (
     <div className="mt-8 container mx-auto px-4">
@@ -69,7 +92,7 @@ export default function StudentList({ onAdd, onEdit, refreshKey = 0 }) {
                     <button onClick={() => onEdit(student.id_std)} className="bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-lg shadow-sm transition" title="Editar estudiante">
                       <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                     </button>
-                    <button onClick={() => router.push(`/students/delete/${student.id_std}`)} className="bg-red-600 hover:bg-red-700 text-white p-2 rounded-lg shadow-sm transition" title="Eliminar estudiante">
+                    <button onClick={() => handleDelete(student)} disabled={busyId === student.id_std} className="bg-red-600 hover:bg-red-700 text-white p-2 rounded-lg shadow-sm transition disabled:cursor-not-allowed disabled:opacity-40" title="Dar de baja al estudiante">
                       <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                     </button>
                   </div>

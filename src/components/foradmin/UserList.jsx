@@ -1,12 +1,14 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import { getUsers } from "@/api/users";
-import { useRouter } from "next/navigation";
+import { getUsers, deleteUser } from "@/api/users";
+import { useNotify } from "@/hooks/useNotify";
 
 
 export default function UserList({ onAdd, onEdit, refreshKey = 0 }) {
-    const router = useRouter();
+    const notify = useNotify();
     const [users, setUsers] = useState([]);
+    const [reloadKey, setReloadKey] = useState(0);
+    const [busyId, setBusyId] = useState(null);
 
     useEffect(() => {
         let isMounted = true;
@@ -27,7 +29,27 @@ export default function UserList({ onAdd, onEdit, refreshKey = 0 }) {
         return () => {
             isMounted = false;
         };
-    }, [refreshKey]);
+    }, [refreshKey, reloadKey]);
+
+    const handleDeactivate = async (user) => {
+        const ok = window.confirm(
+            `¿Desactivar al usuario "${user.username}"? El registro se conserva en la base de datos y podrás reactivarlo editándolo.`
+        );
+        if (!ok) return;
+
+        try {
+            setBusyId(user.id);
+            await deleteUser(user.id);
+            notify.success("Usuario desactivado. El registro se conservó.");
+            setReloadKey((k) => k + 1);
+        } catch (error) {
+            console.error("Error desactivando usuario:", error.response?.data || error);
+            notify.error(error.response?.data?.detail || "No se pudo desactivar el usuario.");
+        } finally {
+            setBusyId(null);
+        }
+    };
+
 
      return (
     <div className="mt-8 container mx-auto px-4">
@@ -112,11 +134,12 @@ export default function UserList({ onAdd, onEdit, refreshKey = 0 }) {
                       </svg>
                     </button>
 
-                    {/* Eliminar */}
+                    {/* Desactivar */}
                     <button
-                      onClick={() => router.push(`/users/delete/${user.id}`)}
-                      className="bg-red-600 hover:bg-red-700 text-white p-2 rounded-lg shadow-sm transition"
-                      title="Eliminar usuario"
+                      onClick={() => handleDeactivate(user)}
+                      disabled={busyId === user.id || !user.is_active}
+                      className="bg-red-600 hover:bg-red-700 text-white p-2 rounded-lg shadow-sm transition disabled:cursor-not-allowed disabled:opacity-40"
+                      title="Desactivar usuario"
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"

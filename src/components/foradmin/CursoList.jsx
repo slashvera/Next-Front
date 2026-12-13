@@ -1,11 +1,13 @@
 "use client";
 import { useState, useEffect } from "react";
-import { getCursos } from "@/api/cursos";
-import { useRouter } from "next/navigation";
+import { getCursos, deleteCurso } from "@/api/cursos";
+import { useNotify } from "@/hooks/useNotify";
 
 export default function CursoList({ onAdd, onEdit, refreshKey = 0 }) {
-  const router = useRouter();
+  const notify = useNotify();
   const [cursos, setCursos] = useState([]);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [busyId, setBusyId] = useState(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -26,7 +28,27 @@ export default function CursoList({ onAdd, onEdit, refreshKey = 0 }) {
     return () => {
       isMounted = false;
     };
-  }, [refreshKey]);
+  }, [refreshKey, reloadKey]);
+
+  const handleDelete = async (curso) => {
+    const ok = window.confirm(
+      `¿Dar de baja el curso "${curso.nombre_curso}" (${curso.codigo_curso})? El registro no se borra: se oculta y sus matrículas y notas también quedan dadas de baja.`
+    );
+    if (!ok) return;
+
+    try {
+      setBusyId(curso.id_curso);
+      await deleteCurso(curso.id_curso);
+      notify.success("Curso dado de baja. El registro se conservó.");
+      setReloadKey((k) => k + 1);
+    } catch (error) {
+      console.error("Error dando de baja el curso:", error.response?.data || error);
+      notify.error(error.response?.data?.detail || "No se pudo dar de baja el curso.");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
 
   return (
     <div className="mt-8 container mx-auto px-4">
@@ -76,10 +98,11 @@ export default function CursoList({ onAdd, onEdit, refreshKey = 0 }) {
                 Editar
               </button>
               <button
-                onClick={() => router.push(`/courses/delete/${curso.id_curso}`)}
-                className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-lg text-sm transition"
+                onClick={() => handleDelete(curso)}
+                disabled={busyId === curso.id_curso}
+                className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-lg text-sm transition disabled:cursor-not-allowed disabled:opacity-40"
               >
-                Eliminar
+                Dar de baja
               </button>
             </div>
           </div>

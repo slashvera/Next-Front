@@ -81,7 +81,15 @@ export default function CursosPage() {
       });
   }, [matriculas, notasByMatricula, search, estadoFilter, semFilter]);
 
-  const enrolledCourseIds = useMemo(() => new Set(matriculas.map((m) => m.id_curso)), [matriculas]);
+  const enrolledCourseIds = useMemo(
+    () =>
+      new Set(
+        matriculas
+          .filter((m) => String(m.estado).toUpperCase() === "ACTIVA")
+          .map((m) => m.id_curso)
+      ),
+    [matriculas]
+  );
 
   const catalogo = useMemo(() => {
     return cursos
@@ -107,8 +115,8 @@ export default function CursosPage() {
     if (!ok) return;
     setEnrollingId(curso.id_curso);
     try {
-      await createMatricula({ id_std: me.id_std, id_curso: curso.id_curso, semestre, estado: "ACTIVA" });
-      notify.success("Inscripción realizada correctamente.");
+      const res = await createMatricula({ id_std: me.id_std, id_curso: curso.id_curso, semestre, estado: "ACTIVA" });
+      notify.success(res.status === 200 ? "Matrícula reactivada correctamente." : "Inscripción realizada correctamente.");
       setTab("mis");
       await reloadData();
     } catch (err) {

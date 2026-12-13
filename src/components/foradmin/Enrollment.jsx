@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { getMatriculas, createMatricula } from "@/api/matriculas";
+import { getMatriculas, createMatricula, updateMatricula } from "@/api/matriculas";
 import { getStudents } from "@/api/students";
 import { getCursos } from "@/api/cursos";
 import { useNotify } from "@/hooks/useNotify";
@@ -13,6 +13,8 @@ export default function EnrollmentPage() {
   const [cursos, setCursos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [busyId, setBusyId] = useState(null);
+  const [estadoFilter, setEstadoFilter] = useState("");
 
   const [studentQuery, setStudentQuery] = useState("");
   const [courseQuery, setCourseQuery] = useState("");
@@ -80,8 +82,13 @@ export default function EnrollmentPage() {
     };
     try {
       setSubmitting(true);
-      await createMatricula(payload);
-      notify.success("Matrícula registrada correctamente.");
+      const res = await createMatricula(payload);
+      // El backend reactiva una matrícula inactiva existente (200) en lugar de duplicarla (201).
+      notify.success(
+        res.status === 200
+          ? "La matrícula estaba dada de baja y se reactivó correctamente."
+          : "Matrícula registrada correctamente."
+      );
       setFormData({ id_std: "", id_curso: "", semestre: "", estado: "ACTIVA" });
       setStudentQuery("");
       setCourseQuery("");
@@ -101,6 +108,33 @@ export default function EnrollmentPage() {
       setSubmitting(false);
     }
   };
+
+  const handleEstado = async (matricula, nuevoEstado) => {
+    const accion = nuevoEstado === "INACTIVA" ? "dar de baja" : "dar de alta";
+    const nombre = `${matricula.estudiante_nombre || ""} ${matricula.estudiante_apellido || ""}`.trim();
+    const ok = window.confirm(
+      `¿${accion === "dar de baja" ? "Dar de baja" : "Dar de alta"} la matrícula de ${nombre} en "${matricula.nombre_curso}"? El registro se conserva.`
+    );
+    if (!ok) return;
+
+    try {
+      setBusyId(matricula.id_matricula);
+      await updateMatricula(matricula.id_matricula, { estado: nuevoEstado });
+      notify.success(nuevoEstado === "INACTIVA" ? "Matrícula dada de baja." : "Matrícula dada de alta.");
+      const response = await getMatriculas();
+      setMatriculas(response.data || []);
+    } catch (error) {
+      console.error(`Error al ${accion} la matrícula:`, error.response?.data || error);
+      notify.error(error.response?.data?.detail || `No se pudo ${accion} la matrícula.`);
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const filteredMatriculas = useMemo(() => {
+    if (!estadoFilter) return matriculas;
+    return matriculas.filter((m) => String(m.estado).toUpperCase() === estadoFilter);
+  }, [matriculas, estadoFilter]);
 
   const selectedStudent = students.find((s) => String(s.id_std) === String(formData.id_std));
 
@@ -220,9 +254,26 @@ export default function EnrollmentPage() {
       </form>
 
       <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
-        <div className="border-b border-gray-200 px-4 py-3">
-          <h2 className="font-semibold text-gray-800">Matrículas registradas</h2>
-          <p className="text-xs text-gray-500">{matriculas.length} registro(s)</p>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 px-4 py-3">
+          <div>
+            <h2 className="font-semibold text-gray-800">Matrículas registradas</h2>
+            <p className="text-xs text-gray-500">
+              {filteredMatriculas.length} de {matriculas.length} registro(s)
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <label htmlFor="estado-matricula" className="text-sm font-medium text-gray-700">Estado</label>
+            <select
+              id="estado-matricula"
+              value={estadoFilter}
+              onChange={(e) => setEstadoFilter(e.target.value)}
+              className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="">Todas</option>
+              <option value="ACTIVA">Activas</option>
+              <option value="INACTIVA">Inactivas</option>
+            </select>
+          </div>
         </div>
         <table className="min-w-full table-auto border-collapse">
           <thead className="bg-gray-50">
@@ -232,27 +283,41 @@ export default function EnrollmentPage() {
               <th className="px-4 py-2 text-left text-sm font-semibold text-gray-600">Curso</th>
               <th className="px-4 py-2 text-left text-sm font-semibold text-gray-600">Semestre</th>
               <th className="px-4 py-2 text-left text-sm font-semibold text-gray-600">Estado</th>
+              <th className="px-4 py-2 text-center text-sm font-semibold text-gray-600">Acciones</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan="5" className="px-4 py-6 text-center text-gray-500">Cargando matrículas...</td></tr>
-            ) : matriculas.length === 0 ? (
-              <tr><td colSpan="5" className="px-4 py-6 text-center text-gray-500">No hay matrículas registradas.</td></tr>
+              <tr><td colSpan="6" className="px-4 py-6 text-center text-gray-500">Cargando matrículas...</td></tr>
+            ) : filteredMatriculas.length === 0 ? (
+              <tr><td colSpan="6" className="px-4 py-6 text-center text-gray-500">No hay matrículas registradas.</td></tr>
             ) : (
-              matriculas.map((m) => (
-                <tr key={m.id_matricula} className="border-t border-gray-100 hover:bg-gray-50">
-                  <td className="px-4 py-2 text-gray-700">{m.id_matricula}</td>
-                  <td className="px-4 py-2 text-gray-700">{m.estudiante_nombre} {m.estudiante_apellido}</td>
-                  <td className="px-4 py-2 text-gray-700">{m.nombre_curso}</td>
-                  <td className="px-4 py-2 text-gray-700">{m.semestre}</td>
-                  <td className="px-4 py-2">
-                    <span className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold ${m.estado === "ACTIVA" ? "border-green-200 bg-green-100 text-green-700" : "border-red-200 bg-red-100 text-red-700"}`}>
-                      {m.estado === "ACTIVA" ? "Activa" : "Inactiva"}
-                    </span>
-                  </td>
-                </tr>
-              ))
+              filteredMatriculas.map((m) => {
+                const activa = String(m.estado).toUpperCase() === "ACTIVA";
+                return (
+                  <tr key={m.id_matricula} className="border-t border-gray-100 hover:bg-gray-50">
+                    <td className="px-4 py-2 text-gray-700">{m.id_matricula}</td>
+                    <td className="px-4 py-2 text-gray-700">{m.estudiante_nombre} {m.estudiante_apellido}</td>
+                    <td className="px-4 py-2 text-gray-700">{m.nombre_curso}</td>
+                    <td className="px-4 py-2 text-gray-700">{m.semestre}</td>
+                    <td className="px-4 py-2">
+                      <span className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold ${activa ? "border-green-200 bg-green-100 text-green-700" : "border-red-200 bg-red-100 text-red-700"}`}>
+                        {activa ? "Activa" : "Inactiva"}
+                      </span>
+                    </td>
+                    <td className="px-4 py-2 text-center">
+                      <button
+                        type="button"
+                        onClick={() => handleEstado(m, activa ? "INACTIVA" : "ACTIVA")}
+                        disabled={busyId === m.id_matricula}
+                        className={`rounded-lg px-3 py-1 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-50 ${activa ? "bg-red-600 hover:bg-red-700" : "bg-green-600 hover:bg-green-700"}`}
+                      >
+                        {activa ? "Dar de baja" : "Dar de alta"}
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })
             )}
           </tbody>
         </table>
