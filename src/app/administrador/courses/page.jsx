@@ -34,7 +34,9 @@ export default function CursosPage() {
       <Modal
         open={open}
         onClose={() => setOpen(false)}
-        title={cursoId ? "Editar curso" : "Agregar curso"}
+        size="lg"
+        title={cursoId ? "Editar curso" : "Nuevo curso"}
+        subtitle="Identificación, periodo académico y costos."
       >
         <CursoForm
           cursoId={cursoId}

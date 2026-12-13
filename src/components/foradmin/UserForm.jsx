@@ -1,139 +1,262 @@
 "use client";
-import { useForm, useWatch } from "react-hook-form";
-import { createUser, updateUser, getUser } from "@/api/users";
-import { useRouter } from "next/navigation";
+
 import { useEffect, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import { KeyRound } from "lucide-react";
+import { getUser, updateUser } from "@/api/users";
 import { useNotify } from "@/hooks/useNotify";
+import { useDirtyClose } from "@/hooks/useDirtyClose";
+import { applyServerErrors } from "@/lib/formErrors";
 import FormStepper from "@/components/ui/FormStepper";
+import Field from "@/components/ui/Field";
+import Input from "@/components/ui/Input";
+import CheckboxCard from "@/components/ui/CheckboxCard";
+import PasswordInput from "@/components/ui/PasswordInput";
+import FormActions from "@/components/ui/FormActions";
+import FormAlert from "@/components/ui/FormAlert";
 
-const STEPS = ["Datos de cuenta", "Seguridad"];
+const STEPS = ["Cuenta", "Seguridad"];
+const STEP_FIELDS = {
+  1: ["username", "email"],
+  2: ["password", "confirm_password"],
+};
 
-export default function UserForm({ userId, onSuccess }) {
-  const router = useRouter();
+const passwordRules = {
+  required: "La contraseña es obligatoria",
+  minLength: { value: 8, message: "Mínimo 8 caracteres" },
+  pattern: {
+    value: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])/,
+    message: "Debe incluir mayúscula, minúscula, número y un carácter especial",
+  },
+};
+
+export default function UserForm({ userId, onClose, onSuccess }) {
   const notify = useNotify();
   const [step, setStep] = useState(1);
-  const [showPasswordFields, setShowPasswordFields] = useState(false);
+  const [formError, setFormError] = useState(null);
+  const [changePassword, setChangePassword] = useState(false);
 
-  const { register, handleSubmit, reset, control, trigger, formState: { errors, isSubmitting } } = useForm({
-    defaultValues: { username: "", email: "", is_active: true, password: "", confirm_password: "" },
+  const {
+    register,
+    handleSubmit,
+    reset,
+    control,
+    trigger,
+    setError,
+    getFieldState,
+    setFocus,
+    formState: { errors, isSubmitting, isDirty },
+  } = useForm({
+    defaultValues: {
+      username: "",
+      email: "",
+      is_active: true,
+      password: "",
+      confirm_password: "",
+    },
     mode: "onTouched",
   });
 
   const password = useWatch({ control, name: "password" });
   const isActive = useWatch({ control, name: "is_active" });
+  const handleClose = useDirtyClose(isDirty, onClose);
 
   useEffect(() => {
     if (!userId) return;
+
     const loadUser = async () => {
       try {
-        const res = await getUser(userId);
-        reset({ username: res.data.username ?? "", email: res.data.email ?? "", is_active: res.data.is_active ?? true, password: "", confirm_password: "" });
+        const response = await getUser(userId);
+        reset({
+          username: response.data.username ?? "",
+          email: response.data.email ?? "",
+          is_active: response.data.is_active ?? true,
+          password: "",
+          confirm_password: "",
+        });
       } catch (error) {
         console.error("Error cargando el usuario", error);
-        notify.error("Error cargando el usuario.");
+        notify.error("No se pudo cargar el usuario.");
       }
     };
+
     loadUser();
   }, [userId, reset, notify]);
 
   const nextStep = async () => {
-    const valid = await trigger(["username", "email"]);
-    if (valid) setStep(2);
+    setFormError(null);
+    const fields = STEP_FIELDS[step];
+    const valid = await trigger(fields);
+    if (valid) {
+      setStep((current) => Math.min(current + 1, STEPS.length));
+      return;
+    }
+    const firstInvalid = fields.find((name) => getFieldState(name).invalid);
+    if (firstInvalid) setFocus(firstInvalid);
   };
 
   const onSubmit = async (data) => {
-    const payload = { username: data.username, email: data.email, is_active: data.is_active };
-    if (showPasswordFields) {
+    setFormError(null);
+    const payload = {
+      username: data.username,
+      email: data.email,
+      is_active: data.is_active,
+    };
+
+    if (changePassword) {
       payload.password = data.password;
       payload.confirm_password = data.confirm_password;
     }
+
     try {
-      if (userId) {
-        await updateUser(userId, payload);
-        notify.success("Usuario actualizado correctamente.");
-      } else {
-        if (!showPasswordFields) { notify.warning("Para crear un usuario debes definir una contraseña."); return; }
-        await createUser(payload);
-        notify.success("Usuario creado correctamente.");
-      }
-      router.refresh();
+      await updateUser(userId, payload);
+      notify.success("Usuario actualizado correctamente.");
       onSuccess?.();
+      onClose?.();
     } catch (error) {
-      console.error("Error response:", error.response?.data);
-      const serverErrors = error.response?.data;
-      const fieldError = serverErrors?.username?.[0] || serverErrors?.password?.[0] || serverErrors?.email?.[0] || serverErrors?.detail || serverErrors?.non_field_errors?.[0];
-      notify.error(fieldError ? String(fieldError) : "Error al guardar el usuario.");
-      if (serverErrors?.username || serverErrors?.email) setStep(1);
+      const { message } = applyServerErrors(
+        error,
+        setError,
+        "No se pudo guardar el usuario. Revisa los datos."
+      );
+      setFormError(message);
+      if (error.response?.data?.username || error.response?.data?.email) setStep(1);
+      if (error.response?.data?.password || error.response?.data?.confirm_password) {
+        setStep(2);
+      }
     }
   };
 
+  const goToStep = (target) => {
+    setFormError(null);
+    setStep(target);
+  };
+
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="w-full space-y-4 rounded-lg bg-white p-6 shadow-lg">
-      <div className="mb-2">
-        <h1 className="text-2xl font-bold text-center text-gray-800">{userId ? "Editar usuario" : "Nuevo usuario"}</h1>
-        <p className="text-center text-sm text-gray-500">Actualiza los datos en pasos. La contraseña solo se cambia si lo indicas.</p>
-      </div>
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col">
+      <FormStepper steps={STEPS} currentStep={step} onStepClick={goToStep} />
 
-      <FormStepper steps={STEPS} currentStep={step} />
+      <FormAlert message={formError} />
 
-      {step === 1 && (
-        <div className="space-y-4">
-          <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Nombre de usuario *</label>
-            <input placeholder="Ej. juan.perez" {...register("username", { required: "El nombre de usuario es obligatorio" })} className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            {errors.username && <p className="mt-1 text-sm text-red-500">{errors.username.message}</p>}
-          </div>
-          <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Correo electrónico</label>
-            <input placeholder="Ej. juan.perez@correo.com" type="email" {...register("email", { pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Ingresa un correo válido" } })} className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            {errors.email && <p className="mt-1 text-sm text-red-500">{errors.email.message}</p>}
-          </div>
-          <div className="flex items-center gap-3 rounded-lg bg-gray-50 p-3">
-            <input type="checkbox" {...register("is_active")} className="h-5 w-5 accent-blue-600" />
-            <div>
-              <span className="text-sm font-medium text-gray-700">Usuario activo</span>
-              <p className="text-xs text-gray-500">Controla si la cuenta puede iniciar sesión.</p>
-            </div>
-            <span className={`ml-auto rounded px-2 py-1 text-xs font-bold ${isActive ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}>{isActive ? "ACTIVO" : "INACTIVO"}</span>
-          </div>
-          <div className="flex items-center justify-between gap-3 pt-2">
-            <button type="button" onClick={() => router.refresh()} className="rounded-lg border border-gray-300 bg-white px-5 py-2 font-semibold text-gray-700 hover:bg-gray-50">Cancelar</button>
-            <button type="button" onClick={nextStep} className="rounded-lg bg-blue-600 px-5 py-2 font-semibold text-white hover:bg-blue-700">Siguiente</button>
-          </div>
+      {step === 1 ? (
+        <div className="mt-4 space-y-4">
+          <Field
+            label="Nombre de usuario"
+            htmlFor="username"
+            required
+            error={errors.username?.message}
+            hint="Identificador de acceso del usuario."
+          >
+            <Input
+              id="username"
+              autoComplete="off"
+              placeholder="juan.perez"
+              invalid={Boolean(errors.username)}
+              {...register("username", {
+                required: "El nombre de usuario es obligatorio",
+                minLength: { value: 3, message: "Mínimo 3 caracteres" },
+              })}
+            />
+          </Field>
+
+          <Field label="Correo electrónico" htmlFor="email" error={errors.email?.message}>
+            <Input
+              id="email"
+              type="email"
+              autoComplete="email"
+              placeholder="juan.perez@correo.com"
+              invalid={Boolean(errors.email)}
+              {...register("email", {
+                pattern: {
+                  value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                  message: "Ingresa un correo válido",
+                },
+              })}
+            />
+          </Field>
+
+          <CheckboxCard
+            id="is_active"
+            label="Cuenta activa"
+            hint="Si está inactiva, el usuario no podrá iniciar sesión."
+            checked={isActive}
+            {...register("is_active")}
+          />
         </div>
-      )}
-
-      {step === 2 && (
-        <div className="space-y-4">
-          <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
-            <p className="text-sm font-medium text-gray-800">Contraseña</p>
-            <p className="mt-1 text-xs text-gray-500">{userId ? "Déjala como está si no quieres cambiarla." : "Para crear un usuario debes definir una contraseña."}</p>
-            <button type="button" onClick={() => setShowPasswordFields((v) => !v)} className="mt-3 rounded-lg border border-blue-200 bg-white px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50">
-              {showPasswordFields ? "No cambiar contraseña" : (userId ? "Cambiar contraseña" : "Definir contraseña")}
+      ) : (
+        <div className="mt-4 space-y-4">
+          <div className="flex items-start justify-between gap-3 rounded-xl border border-gray-200 bg-gray-50/70 p-4">
+            <div className="flex gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-blue-600 shadow-sm">
+                <KeyRound size={18} aria-hidden="true" />
+              </span>
+              <div>
+                <p className="text-sm font-medium text-gray-800">Contraseña</p>
+                <p className="mt-0.5 text-xs text-gray-500">
+                  {changePassword
+                    ? "Define una nueva contraseña para la cuenta."
+                    : "Déjala como está si no quieres cambiarla."}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setChangePassword((current) => !current)}
+              className="shrink-0 rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-50"
+            >
+              {changePassword ? "No cambiar" : "Cambiar"}
             </button>
           </div>
 
-          {showPasswordFields && (
-            <div className="space-y-4 rounded-lg border border-gray-200 p-4">
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">Nueva contraseña *</label>
-                <input type="password" {...register("password", { required: showPasswordFields ? "La contraseña es obligatoria" : false, minLength: { value: 8, message: "Mínimo 8 caracteres" }, pattern: { value: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])/, message: "Debe incluir mayúscula, minúscula, número y un carácter especial (!@#$%^&*)" } })} placeholder="Ej. Segura123!" className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                {errors.password && <p className="mt-1 text-sm text-red-500">{errors.password.message}</p>}
-              </div>
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">Confirmar nueva contraseña *</label>
-                <input type="password" {...register("confirm_password", { required: showPasswordFields ? "Confirma la contraseña" : false, validate: (value) => !showPasswordFields || value === password || "Las contraseñas no coinciden" })} placeholder="Repite la contraseña" className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                {errors.confirm_password && <p className="mt-1 text-sm text-red-500">{errors.confirm_password.message}</p>}
-              </div>
-            </div>
-          )}
+          {changePassword ? (
+            <>
+              <Field
+                label="Nueva contraseña"
+                htmlFor="password"
+                required
+                error={errors.password?.message}
+              >
+                <PasswordInput
+                  id="password"
+                  autoComplete="new-password"
+                  showStrength
+                  placeholder="Ej. Segura123!"
+                  invalid={Boolean(errors.password)}
+                  {...register("password", passwordRules)}
+                />
+              </Field>
 
-          <div className="flex items-center justify-between gap-3 pt-2">
-            <button type="button" onClick={() => setStep(1)} className="rounded-lg border border-gray-300 px-5 py-2 font-medium text-gray-700 hover:bg-gray-50">Atrás</button>
-            <button type="submit" disabled={isSubmitting} className="rounded-lg bg-blue-600 px-5 py-2 font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60">{isSubmitting ? "Guardando..." : "Guardar cambios"}</button>
-          </div>
+              <Field
+                label="Confirmar nueva contraseña"
+                htmlFor="confirm_password"
+                required
+                error={errors.confirm_password?.message}
+              >
+                <PasswordInput
+                  id="confirm_password"
+                  autoComplete="new-password"
+                  placeholder="Repite la contraseña"
+                  invalid={Boolean(errors.confirm_password)}
+                  {...register("confirm_password", {
+                    required: "Confirma la contraseña",
+                    validate: (value) =>
+                      value === password || "Las contraseñas no coinciden",
+                  })}
+                />
+              </Field>
+            </>
+          ) : null}
         </div>
       )}
+
+      <FormActions
+        onCancel={handleClose}
+        onBack={step > 1 ? () => setStep((current) => current - 1) : undefined}
+        onNext={nextStep}
+        isLast={step === STEPS.length}
+        isSubmitting={isSubmitting}
+        submitLabel="Guardar cambios"
+      />
     </form>
   );
 }

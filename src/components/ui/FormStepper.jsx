@@ -1,38 +1,78 @@
-export default function FormStepper({ steps, currentStep }) {
+"use client";
+
+import { Check } from "lucide-react";
+
+export default function FormStepper({ steps, currentStep, onStepClick }) {
   return (
-    <div className="mb-6">
-      <div className="flex items-center justify-between gap-2">
+    <div className="mb-5">
+      <ol className="flex items-center gap-2" aria-label="Progreso del formulario">
         {steps.map((label, index) => {
           const stepNumber = index + 1;
           const isActive = stepNumber === currentStep;
           const isDone = stepNumber < currentStep;
+          const clickable = Boolean(onStepClick) && isDone;
+
+          const circle = (
+            <span
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 text-sm font-semibold transition ${
+                isDone
+                  ? "border-emerald-500 bg-emerald-500 text-white"
+                  : isActive
+                    ? "border-blue-600 bg-blue-600 text-white shadow-md shadow-blue-600/20"
+                    : "border-gray-300 bg-white text-gray-500"
+              }`}
+              aria-hidden="true"
+            >
+              {isDone ? <Check size={16} /> : stepNumber}
+            </span>
+          );
+
           return (
-            <div key={label} className="flex flex-1 items-center">
-              <div className="flex flex-col items-center">
+            <li key={label} className="flex flex-1 items-center gap-2">
+              {clickable ? (
+                <button
+                  type="button"
+                  onClick={() => onStepClick(stepNumber)}
+                  className="flex items-center gap-2 rounded-lg transition hover:opacity-80 focus:outline-none focus:ring-4 focus:ring-blue-500/15"
+                  aria-label={`Volver al paso ${stepNumber}: ${label}`}
+                >
+                  {circle}
+                  <span className="hidden text-xs font-medium text-gray-600 sm:block">
+                    {label}
+                  </span>
+                </button>
+              ) : (
                 <div
-                  className={`flex h-9 w-9 items-center justify-center rounded-full border-2 text-sm font-semibold transition-colors ${
-                    isDone
-                      ? "border-green-500 bg-green-500 text-white"
-                      : isActive
-                        ? "border-blue-600 bg-blue-600 text-white"
-                        : "border-gray-300 bg-white text-gray-500"
-                  }`}
+                  className="flex items-center gap-2"
                   aria-current={isActive ? "step" : undefined}
                 >
-                  {isDone ? "?" : stepNumber}
+                  {circle}
+                  <span
+                    className={`hidden text-xs font-medium sm:block ${
+                      isActive ? "text-blue-700" : isDone ? "text-emerald-700" : "text-gray-500"
+                    }`}
+                  >
+                    {label}
+                  </span>
                 </div>
-                <span className={`mt-2 text-center text-xs font-medium ${isActive ? "text-blue-700" : isDone ? "text-green-700" : "text-gray-500"}`}>
-                  {label}
-                </span>
-              </div>
-              {index < steps.length - 1 && (
-                <div className={`mx-2 mb-6 h-1 flex-1 rounded ${isDone ? "bg-green-400" : "bg-gray-200"}`} />
               )}
-            </div>
+
+              {index < steps.length - 1 ? (
+                <span
+                  aria-hidden="true"
+                  className={`h-1 flex-1 rounded-full transition ${
+                    isDone ? "bg-emerald-400" : "bg-gray-200"
+                  }`}
+                />
+              ) : null}
+            </li>
           );
         })}
-      </div>
-      <p className="mt-3 text-center text-xs text-gray-500">Paso {currentStep} de {steps.length}</p>
+      </ol>
+
+      <p className="mt-3 text-xs text-gray-500">
+        Paso {currentStep} de {steps.length} · {steps[currentStep - 1]}
+      </p>
     </div>
   );
 }

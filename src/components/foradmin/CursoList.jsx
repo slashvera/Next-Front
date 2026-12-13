@@ -52,17 +52,16 @@ export default function CursoList({ onAdd, onEdit, refreshKey = 0 }) {
 
   return (
     <div className="mt-8 container mx-auto px-4">
-      {/* Header */}
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-3xl font-semibold text-gray-800">
-          Lista de Cursos Disponibles
-        </h1>
-
+      <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
+        <div>
+          <h1 className="text-3xl font-semibold text-gray-800">Lista de cursos</h1>
+          <p className="text-sm text-gray-500">Administra los cursos, su periodo y los créditos.</p>
+        </div>
         <button
           onClick={onAdd}
-          className="bg-blue-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-lg shadow transition duration-300"
+          className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg shadow transition duration-300"
         >
-          New Course +
+          Nuevo curso +
         </button>
       </div>
 
@@ -107,6 +106,11 @@ export default function CursoList({ onAdd, onEdit, refreshKey = 0 }) {
             </div>
           </div>
         ))}
+        {cursos.length === 0 && (
+          <p className="col-span-full rounded-lg border border-dashed border-gray-300 bg-white px-4 py-8 text-center text-sm text-gray-500">
+            No hay cursos registrados.
+          </p>
+        )}
       </div>
     </div>
   );

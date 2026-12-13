@@ -34,7 +34,9 @@ export default function UsersPage() {
       <Modal
         open={open}
         onClose={() => setOpen(false)}
-        title={userId ? "Editar Usuario" : "Agregar Usuario"}
+        size="lg"
+        title={userId ? "Editar usuario" : "Nuevo usuario"}
+        subtitle="Gestiona las credenciales y el estado de la cuenta."
       >
         {userId ? (
           <UserForm

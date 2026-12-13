@@ -54,16 +54,17 @@ export default function UserList({ onAdd, onEdit, refreshKey = 0 }) {
      return (
     <div className="mt-8 container mx-auto px-4">
       {/* Header */}
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-3xl font-semibold text-gray-800">
-          Lista de Usuarios
-        </h1>
+      <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
+        <div>
+          <h1 className="text-3xl font-semibold text-gray-800">Lista de usuarios</h1>
+          <p className="text-sm text-gray-500">Cuentas de acceso al sistema y su estado.</p>
+        </div>
 
         <button
             onClick={onAdd}
-            className="bg-blue-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-lg shadow transition duration-300"
+            className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg shadow transition duration-300"
           >
-            New User +
+            Nuevo usuario +
           </button>
       </div>
 
@@ -73,10 +74,10 @@ export default function UserList({ onAdd, onEdit, refreshKey = 0 }) {
           <thead className="bg-gray-100 text-gray-500 uppercase text-xs border-b">
             <tr>
               <th className="px-6 py-4 text-left">No</th>
-              <th className="px-6 py-4 text-left">Username</th>
-              <th className="px-6 py-4 text-left">Email</th>
-              <th className="px-6 py-4 text-left">Status</th>
-              <th className="px-6 py-4 text-center">Actions</th>
+              <th className="px-6 py-4 text-left">Usuario</th>
+              <th className="px-6 py-4 text-left">Correo</th>
+              <th className="px-6 py-4 text-left">Estado</th>
+              <th className="px-6 py-4 text-center">Acciones</th>
             </tr>
           </thead>
 
@@ -116,7 +117,7 @@ export default function UserList({ onAdd, onEdit, refreshKey = 0 }) {
                     <button
                       onClick={() => onEdit(user.id)}
                       className="bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-lg shadow-sm transition"
-                      title="Editar estudiante"
+                      title="Editar usuario"
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
@@ -160,6 +161,13 @@ export default function UserList({ onAdd, onEdit, refreshKey = 0 }) {
                 </td>
               </tr>
             ))}
+            {users.length === 0 && (
+              <tr>
+                <td colSpan="5" className="px-6 py-6 text-center text-gray-500">
+                  No hay usuarios registrados.
+                </td>
+              </tr>
+            )}
           </tbody>
 
         </table>

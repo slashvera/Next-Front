@@ -1,19 +1,55 @@
 "use client";
-import { useForm, useWatch } from "react-hook-form";
-import { createStudent, getStudent, updateStudent } from "@/api/students";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+
+import { useEffect, useMemo, useState } from "react";
+import { Controller, useForm, useWatch } from "react-hook-form";
+import { getStudent, createStudent, updateStudent, getStudents } from "@/api/students";
+import { getTutors } from "@/api/tutors";
 import { getUsers } from "@/api/users";
 import { useNotify } from "@/hooks/useNotify";
+import { useDirtyClose } from "@/hooks/useDirtyClose";
+import { applyServerErrors } from "@/lib/formErrors";
 import FormStepper from "@/components/ui/FormStepper";
+import FormSection from "@/components/ui/FormSection";
+import FormActions from "@/components/ui/FormActions";
+import FormAlert from "@/components/ui/FormAlert";
+import Field from "@/components/ui/Field";
+import Input from "@/components/ui/Input";
+import Select from "@/components/ui/Select";
+import CheckboxCard from "@/components/ui/CheckboxCard";
+import SearchSelect from "@/components/ui/SearchSelect";
 
 const STEPS = ["Datos personales", "Contacto y cuenta"];
+const STEP_FIELDS = {
+  1: ["first_name", "last_name", "gender", "fecha_nac"],
+  2: ["correo_std", "city_std", "user"],
+};
 
-export default function StudentForm({ studentId, onSuccess }) {
-  const router = useRouter();
-  const [users, setUsers] = useState([]);
-  const [step, setStep] = useState(1);
+const CIUDADES = [
+  "Managua",
+  "Masaya",
+  "Granada",
+  "León",
+  "Chinandega",
+  "Estelí",
+  "Matagalpa",
+  "Jinotega",
+  "Rivas",
+  "Jinotepe",
+  "Juigalpa",
+  "Ocotal",
+  "Somoto",
+  "Bluefields",
+  "Tipitapa",
+  "Ciudad Sandino",
+];
+
+export default function StudentForm({ studentId, onClose, onSuccess }) {
   const notify = useNotify();
+  const [step, setStep] = useState(1);
+  const [formError, setFormError] = useState(null);
+  const [users, setUsers] = useState([]);
+  const [takenUserIds, setTakenUserIds] = useState(new Set());
+  const [currentUser, setCurrentUser] = useState(null);
 
   const {
     register,
@@ -21,7 +57,10 @@ export default function StudentForm({ studentId, onSuccess }) {
     reset,
     control,
     trigger,
-    formState: { errors, isSubmitting },
+    setError,
+    getFieldState,
+    setFocus,
+    formState: { errors, isSubmitting, isDirty },
   } = useForm({
     defaultValues: {
       first_name: "",
@@ -36,207 +75,305 @@ export default function StudentForm({ studentId, onSuccess }) {
     mode: "onTouched",
   });
 
+  const isActive = useWatch({ control, name: "is_active" });
+  const handleClose = useDirtyClose(isDirty, onClose);
+
   useEffect(() => {
-    const loadUsers = async () => {
+    let active = true;
+
+    const loadRelations = async () => {
       try {
-        const res = await getUsers();
-        setUsers(res.data || []);
+        const [usersRes, studentsRes, tutorsRes] = await Promise.all([
+          getUsers(),
+          getStudents(),
+          getTutors(),
+        ]);
+        if (!active) return;
+
+        setUsers(usersRes.data || []);
+
+        const taken = new Set();
+        (studentsRes.data || []).forEach((student) => {
+          if (student.user != null) taken.add(Number(student.user));
+        });
+        (tutorsRes.data || []).forEach((tutor) => {
+          if (tutor.user != null) taken.add(Number(tutor.user));
+        });
+        setTakenUserIds(taken);
       } catch (error) {
-        console.error("Error cargando usuarios", error);
+        console.error("Error cargando cuentas y perfiles", error);
       }
     };
-    loadUsers();
+
+    loadRelations();
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
     if (!studentId) return;
+
     const loadStudent = async () => {
       try {
-        const res = await getStudent(studentId);
+        const response = await getStudent(studentId);
         reset({
-          first_name: res.data.first_name || "",
-          last_name: res.data.last_name || "",
-          correo_std: res.data.correo_std || "",
-          fecha_nac: res.data.fecha_nac || "",
-          city_std: res.data.city_std || "",
-          gender: res.data.gender || "",
-          user: res.data.user || "",
-          is_active: res.data.is_active ?? true,
+          first_name: response.data.first_name || "",
+          last_name: response.data.last_name || "",
+          correo_std: response.data.correo_std || "",
+          fecha_nac: response.data.fecha_nac || "",
+          city_std: response.data.city_std || "",
+          gender: response.data.gender || "",
+          user: response.data.user ?? "",
+          is_active: response.data.is_active ?? true,
         });
+        setCurrentUser(response.data.user ?? null);
       } catch (error) {
         console.error("Error cargando estudiante", error);
+        notify.error("No se pudo cargar el estudiante.");
       }
     };
+
     loadStudent();
-  }, [studentId, reset]);
+  }, [studentId, reset, notify]);
+
+  const userOptions = useMemo(() => {
+    const taken = new Set(takenUserIds);
+    if (currentUser != null) taken.delete(Number(currentUser));
+
+    return users.map((user) => {
+      const isTaken = taken.has(Number(user.id));
+      return {
+        value: String(user.id),
+        label: user.username,
+        hint: [user.email, isTaken ? "Ya vinculada a otro perfil" : "Disponible"]
+          .filter(Boolean)
+          .join(" · "),
+        searchText: user.email || "",
+        disabled: isTaken,
+      };
+    });
+  }, [users, takenUserIds, currentUser]);
 
   const nextStep = async () => {
-    const valid = await trigger(["first_name", "last_name", "gender"]);
-    if (valid) setStep(2);
+    setFormError(null);
+    const fields = STEP_FIELDS[step];
+    const valid = await trigger(fields);
+    if (valid) {
+      setStep((current) => Math.min(current + 1, STEPS.length));
+      return;
+    }
+    const firstInvalid = fields.find((name) => getFieldState(name).invalid);
+    if (firstInvalid) setFocus(firstInvalid);
   };
 
   const onSubmit = async (data) => {
+    setFormError(null);
     const payload = {
       ...data,
       user: data.user ? Number(data.user) : null,
       correo_std: data.correo_std?.trim() || null,
       fecha_nac: data.fecha_nac || null,
-      city_std: data.city_std || null,
+      city_std: data.city_std?.trim() || null,
       gender: data.gender || null,
     };
+
     try {
       if (studentId) {
         await updateStudent(studentId, payload);
-        notify.success("¡Estudiante actualizado con éxito!");
+        notify.success("Estudiante actualizado correctamente.");
       } else {
         await createStudent(payload);
-        notify.success("¡Estudiante agregado correctamente!");
+        notify.success("Estudiante registrado correctamente.");
       }
       onSuccess?.();
-      router.refresh();
+      onClose?.();
     } catch (error) {
-      console.error("Error response:", error.response?.data);
-      const serverErrors = error.response?.data;
-      const fieldError =
-        serverErrors?.correo_std?.[0] ||
-        serverErrors?.user?.[0] ||
-        serverErrors?.first_name?.[0] ||
-        serverErrors?.last_name?.[0] ||
-        serverErrors?.detail ||
-        serverErrors?.non_field_errors?.[0];
-      if (fieldError) notify.error(String(fieldError));
-      else notify.error("No se pudo guardar el estudiante. Revisa los datos.");
-      // If server says name/last_name issue, go back to step 1
-      if (serverErrors?.first_name || serverErrors?.last_name || serverErrors?.gender) setStep(1);
+      const { message, fieldKeys } = applyServerErrors(
+        error,
+        setError,
+        "No se pudo guardar el estudiante. Revisa los datos."
+      );
+      setFormError(message);
+      if (fieldKeys.some((key) => STEP_FIELDS[1].includes(key))) setStep(1);
     }
   };
 
-  const isActive = useWatch({ control, name: "is_active" });
-
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="w-full space-y-4 rounded-lg bg-white p-6 shadow-lg">
-      <div className="mb-2">
-        <h1 className="text-2xl font-bold text-center text-gray-800">{studentId ? "Editar estudiante" : "Nuevo estudiante"}</h1>
-        <p className="text-center text-sm text-gray-500">Completa la información en pasos. Los campos con * son obligatorios.</p>
-      </div>
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col">
+      <FormStepper
+        steps={STEPS}
+        currentStep={step}
+        onStepClick={(target) => {
+          setFormError(null);
+          setStep(target);
+        }}
+      />
 
-      <FormStepper steps={STEPS} currentStep={step} />
+      <FormAlert message={formError} />
 
-      {step === 1 && (
-        <div className="space-y-4">
-          <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Nombre *</label>
-            <input
-              {...register("first_name", { required: "El nombre es obligatorio" })}
-              placeholder="Ej. Juan"
-              className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-            {errors.first_name && <p className="mt-1 text-sm text-red-500">{errors.first_name.message}</p>}
-          </div>
-
-          <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Apellido *</label>
-            <input
-              {...register("last_name", { required: "El apellido es obligatorio" })}
-              placeholder="Ej. Pérez"
-              className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-            {errors.last_name && <p className="mt-1 text-sm text-red-500">{errors.last_name.message}</p>}
-          </div>
-
-          <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Género *</label>
-            <select
-              {...register("gender", { required: "Selecciona un género" })}
-              className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+      {step === 1 ? (
+        <FormSection
+          title="Identidad del estudiante"
+          description="Datos que aparecerán en listas, actas y reportes."
+          className="mt-4"
+        >
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field
+              label="Nombre"
+              htmlFor="first_name"
+              required
+              error={errors.first_name?.message}
             >
-              <option value="">Selecciona una opción</option>
-              <option value="M">Masculino</option>
-              <option value="F">Femenino</option>
-              <option value="O">Otro</option>
-            </select>
-            {errors.gender && <p className="mt-1 text-sm text-red-500">{errors.gender.message}</p>}
+              <Input
+                id="first_name"
+                placeholder="Ej. Juan"
+                autoComplete="given-name"
+                invalid={Boolean(errors.first_name)}
+                {...register("first_name", { required: "El nombre es obligatorio" })}
+              />
+            </Field>
+
+            <Field
+              label="Apellido"
+              htmlFor="last_name"
+              required
+              error={errors.last_name?.message}
+            >
+              <Input
+                id="last_name"
+                placeholder="Ej. Pérez"
+                autoComplete="family-name"
+                invalid={Boolean(errors.last_name)}
+                {...register("last_name", { required: "El apellido es obligatorio" })}
+              />
+            </Field>
+
+            <Field
+              label="Género"
+              htmlFor="gender"
+              required
+              error={errors.gender?.message}
+            >
+              <Select
+                id="gender"
+                invalid={Boolean(errors.gender)}
+                {...register("gender", { required: "Selecciona un género" })}
+              >
+                <option value="">Selecciona una opción</option>
+                <option value="M">Masculino</option>
+                <option value="F">Femenino</option>
+                <option value="O">Otro</option>
+              </Select>
+            </Field>
+
+            <Field
+              label="Fecha de nacimiento"
+              htmlFor="fecha_nac"
+              hint="Opcional. Se usa para estadísticas por edad."
+              error={errors.fecha_nac?.message}
+            >
+              <Input id="fecha_nac" type="date" {...register("fecha_nac")} />
+            </Field>
+          </div>
+        </FormSection>
+      ) : (
+        <FormSection
+          title="Contacto y acceso"
+          description="Correo de contacto y cuenta de acceso al sistema."
+          className="mt-4"
+        >
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field
+              label="Correo electrónico"
+              htmlFor="correo_std"
+              required
+              error={errors.correo_std?.message}
+            >
+              <Input
+                id="correo_std"
+                type="email"
+                autoComplete="email"
+                placeholder="juan.perez@correo.com"
+                invalid={Boolean(errors.correo_std)}
+                {...register("correo_std", {
+                  required: "El correo es obligatorio",
+                  pattern: {
+                    value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                    message: "Ingresa un correo válido",
+                  },
+                })}
+              />
+            </Field>
+
+            <Field
+              label="Ciudad"
+              htmlFor="city_std"
+              hint="Escribe o elige una ciudad de la lista."
+              error={errors.city_std?.message}
+            >
+              <Input
+                id="city_std"
+                list="ciudades-nicaragua"
+                placeholder="Ej. Managua"
+                {...register("city_std")}
+              />
+              <datalist id="ciudades-nicaragua">
+                {CIUDADES.map((ciudad) => (
+                  <option key={ciudad} value={ciudad} />
+                ))}
+              </datalist>
+            </Field>
+
+            <Field
+              label="Cuenta vinculada"
+              htmlFor="user"
+              required
+              className="sm:col-span-2"
+              hint="La cuenta se crea en Usuarios. Las cuentas ya vinculadas aparecen bloqueadas."
+              error={errors.user?.message}
+            >
+              <Controller
+                control={control}
+                name="user"
+                rules={{ required: "Selecciona un usuario" }}
+                render={({ field }) => (
+                  <SearchSelect
+                    id="user"
+                    value={field.value ?? ""}
+                    onChange={(value) => field.onChange(value === "" ? "" : Number(value))}
+                    onBlur={field.onBlur}
+                    options={userOptions}
+                    placeholder="Selecciona la cuenta de acceso"
+                    searchPlaceholder="Buscar por usuario o correo..."
+                    emptyMessage="No hay cuentas disponibles. Crea una en Usuarios."
+                    invalid={Boolean(errors.user)}
+                  />
+                )}
+              />
+            </Field>
           </div>
 
-          <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Fecha de nacimiento</label>
-            <input
-              {...register("fecha_nac")}
-              type="date"
-              className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          <div className="mt-4">
+            <CheckboxCard
+              id="is_active"
+              label="Estudiante activo"
+              hint="Desactívalo si ya no debe aparecer como estudiante vigente."
+              checked={isActive}
+              {...register("is_active")}
             />
-            <p className="mt-1 text-xs text-gray-500">Opcional.</p>
           </div>
-
-          <div className="flex justify-end pt-2">
-            <button type="button" onClick={nextStep} className="rounded-lg bg-blue-600 px-5 py-2 font-semibold text-white hover:bg-blue-700">
-              Siguiente
-            </button>
-          </div>
-        </div>
+        </FormSection>
       )}
 
-      {step === 2 && (
-        <div className="space-y-4">
-          <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Correo electrónico *</label>
-            <input
-              {...register("correo_std", {
-                required: "El correo es obligatorio",
-                pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Ingresa un correo válido (ej. nombre@correo.com)" },
-              })}
-              type="email"
-              placeholder="Ej. juan.perez@correo.com"
-              className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-            {errors.correo_std && <p className="mt-1 text-sm text-red-500">{errors.correo_std.message}</p>}
-          </div>
-
-          <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Ciudad</label>
-            <select {...register("city_std")} className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <option value="">Selecciona una ciudad (opcional)</option>
-              <option value="Managua">Managua</option>
-              <option value="Masaya">Masaya</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Usuario vinculado *</label>
-            <select
-              {...register("user", { required: "Selecciona un usuario" })}
-              className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="">Selecciona un usuario</option>
-              {users.map((u) => (
-                <option key={u.id} value={u.id}>{u.username} {u.email ? `(${u.email})` : ""}</option>
-              ))}
-            </select>
-            <p className="mt-1 text-xs text-gray-500">Este usuario será la cuenta de acceso del estudiante.</p>
-            {errors.user && <p className="mt-1 text-sm text-red-500">{errors.user.message}</p>}
-          </div>
-
-          <div className="flex items-center gap-3 rounded-lg bg-gray-50 p-3">
-            <input type="checkbox" {...register("is_active")} className="h-5 w-5 accent-blue-600" />
-            <div>
-              <span className="text-sm font-medium text-gray-700">Estudiante activo</span>
-              <p className="text-xs text-gray-500">Desactívalo si el estudiante ya no debe aparecer como activo.</p>
-            </div>
-            <span className={`ml-auto rounded px-2 py-1 text-xs font-bold ${isActive ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}>
-              {isActive ? "ACTIVO" : "INACTIVO"}
-            </span>
-          </div>
-
-          <div className="flex items-center justify-between gap-3 pt-2">
-            <button type="button" onClick={() => setStep(1)} className="rounded-lg border border-gray-300 px-5 py-2 font-medium text-gray-700 hover:bg-gray-50">
-              Atrás
-            </button>
-            <button type="submit" disabled={isSubmitting} className="rounded-lg bg-blue-600 px-5 py-2 font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60">
-              {isSubmitting ? "Guardando..." : studentId ? "Guardar cambios" : "Crear estudiante"}
-            </button>
-          </div>
-        </div>
-      )}
+      <FormActions
+        onCancel={handleClose}
+        onBack={step > 1 ? () => setStep((current) => current - 1) : undefined}
+        onNext={nextStep}
+        isLast={step === STEPS.length}
+        isSubmitting={isSubmitting}
+        submitLabel={studentId ? "Guardar cambios" : "Crear estudiante"}
+      />
     </form>
   );
 }

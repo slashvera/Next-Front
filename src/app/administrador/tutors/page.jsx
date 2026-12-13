@@ -32,7 +32,9 @@ export default function TutorsPage() {
           <Modal
             open={open}
             onClose={() => setOpen(false)}
-            title={tutorId ? "Editar tutor" : "Agregar tutor"}
+            size="lg"
+            title={tutorId ? "Editar tutor" : "Nuevo tutor"}
+            subtitle="Datos personales, contacto y cuenta de acceso."
           >
             <TutorForm
               tutorId={tutorId} 

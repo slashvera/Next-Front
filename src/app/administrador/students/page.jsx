@@ -34,7 +34,9 @@ export default function StudentsPage() {
       <Modal
         open={open}
         onClose={() => setOpen(false)}
-        title={studentId ? "Editar Estudiante" : "Agregar Estudiante"}
+        size="lg"
+        title={studentId ? "Editar estudiante" : "Nuevo estudiante"}
+        subtitle="Datos personales, contacto y cuenta de acceso."
       >
       <StudentForm
         studentId={studentId}
