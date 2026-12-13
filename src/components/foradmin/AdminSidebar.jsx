@@ -33,7 +33,7 @@ export default function AdminSidebar() {
   }
 
   return (
-    <nav className={`shadow-md h-screen p-2 flex flex-col duration-500 bg-blue-600 text-white ${open ? "w-60" : "w-16"}`}>
+    <nav className={`print-hidden shadow-md h-screen p-2 flex flex-col duration-500 bg-blue-600 text-white ${open ? "w-60" : "w-16"}`}>
       
       {/* Logo */}
       <div className="px-3 py-2 h-20 flex justify-between items-center">

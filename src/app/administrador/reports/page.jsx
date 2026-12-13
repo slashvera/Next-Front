@@ -1,66 +1,111 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { getMatriculas } from "@/api/matriculas";
-import { getNotas } from "@/api/notas";
+import Link from "next/link";
+import {
+  BarChart3,
+  CalendarDays,
+  ClipboardList,
+  Download,
+  FileText,
+  ListOrdered,
+  Loader2,
+  Printer,
+  RotateCcw,
+  UserRound,
+  Users,
+} from "lucide-react";
 import { getCursos } from "@/api/cursos";
 import { getStudents } from "@/api/students";
 import { getTutors } from "@/api/tutors";
+import { getMatriculas } from "@/api/matriculas";
+import { getNotas } from "@/api/notas";
 import { useNotify } from "@/hooks/useNotify";
+import { DOCUMENTOS, buildDocumento, yearsDisponibles } from "@/lib/reports/metrics";
+import { UMBRAL_APROBACION, descargarCsv } from "@/lib/reports/format";
+import Select from "@/components/ui/Select";
+import { primaryButton, secondaryButton } from "@/components/ui/fieldStyles";
 
-const UMBRAL_APROBACION = 60;
-
-const GENERO_ES = {
-  Male: "Masculino",
-  Female: "Femenino",
-  Other: "Otro",
+const ICONS = {
+  users: Users,
+  list: ListOrdered,
+  clipboard: ClipboardList,
+  calendar: CalendarDays,
+  teacher: UserRound,
+  chart: BarChart3,
 };
 
-function promedio(valores) {
-  if (!valores.length) return null;
-  return valores.reduce((suma, valor) => suma + valor, 0) / valores.length;
-}
+const FILTROS_INICIALES = {
+  year: "",
+  semestre: "",
+  cursoId: "",
+  estado: "",
+  conMatricula: "no",
+  estadoEstudiante: "activos",
+  estadoTutor: "activos",
+};
 
-function formato(valor) {
-  return valor === null || valor === undefined ? "—" : Number(valor).toFixed(2);
-}
-
-function descargarCsv(nombreArchivo, filas) {
-  const csv = filas
-    .map((fila) =>
-      fila
-        .map((celda) => {
-          const valor = celda === null || celda === undefined ? "" : String(celda);
-          return `"${valor.replace(/"/g, '""')}"`;
-        })
-        .join(",")
-    )
-    .join("\r\n");
-
-  // BOM para que Excel respete los acentos.
-  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const enlace = document.createElement("a");
-  enlace.href = url;
-  enlace.download = nombreArchivo;
-  document.body.appendChild(enlace);
-  enlace.click();
-  document.body.removeChild(enlace);
-  URL.revokeObjectURL(url);
-}
-
-function KpiCard({ title, value, caption, tone = "blue" }) {
-  const tonos = {
-    blue: "bg-blue-600 text-white",
-    green: "bg-emerald-600 text-white",
-    amber: "bg-amber-500 text-white",
-    red: "bg-red-600 text-white",
-  };
+function Label({ htmlFor, children }) {
   return (
-    <div className={`rounded-xl p-5 shadow ${tonos[tone] || tonos.blue}`}>
-      <p className="text-xs font-semibold uppercase tracking-wide opacity-80">{title}</p>
-      <p className="mt-2 text-3xl font-bold">{value}</p>
-      {caption && <p className="mt-1 text-xs opacity-80">{caption}</p>}
+    <label
+      htmlFor={htmlFor}
+      className="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-500"
+    >
+      {children}
+    </label>
+  );
+}
+
+function EstadoChip({ value }) {
+  const texto = String(value || "—");
+  const activo = ["activo", "activa"].includes(texto.toLowerCase());
+  const inactivo = ["inactivo", "inactiva"].includes(texto.toLowerCase());
+
+  if (!activo && !inactivo) return <span>{texto}</span>;
+
+  return (
+    <span
+      className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
+        activo
+          ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+          : "border-rose-200 bg-rose-50 text-rose-700"
+      }`}
+    >
+      {texto}
+    </span>
+  );
+}
+
+function ResultadoChip({ value }) {
+  const texto = String(value || "Sin nota");
+  const clases =
+    texto === "Aprobado"
+      ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+      : texto === "Reprobado"
+        ? "border-rose-200 bg-rose-50 text-rose-700"
+        : "border-gray-200 bg-gray-50 text-gray-500";
+
+  return (
+    <span className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold ${clases}`}>
+      {texto}
+    </span>
+  );
+}
+
+function EmptyDocument({ requiereCurso }) {
+  return (
+    <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50 px-4 py-12 text-center">
+      <FileText size={28} className="mx-auto text-gray-400" aria-hidden="true" />
+      <p className="mt-3 text-sm font-medium text-gray-700">
+        {requiereCurso
+          ? "Selecciona un curso para generar este documento."
+          : "No hay datos para los filtros seleccionados."}
+      </p>
+      <p className="mt-1 text-xs text-gray-500">
+        {requiereCurso
+          ? "Elige un curso en el panel de filtros."
+          : "Prueba cambiando el año o el semestre."}
+      </p>
     </div>
   );
 }
@@ -68,13 +113,15 @@ function KpiCard({ title, value, caption, tone = "blue" }) {
 export default function AdminReportsPage() {
   const notify = useNotify();
   const [loading, setLoading] = useState(true);
-  const [matriculas, setMatriculas] = useState([]);
-  const [notas, setNotas] = useState([]);
-  const [cursos, setCursos] = useState([]);
-  const [estudiantes, setEstudiantes] = useState([]);
-  const [tutores, setTutores] = useState([]);
-  const [yearFilter, setYearFilter] = useState("");
-  const [semestreFilter, setSemestreFilter] = useState("");
+  const [documentoId, setDocumentoId] = useState(DOCUMENTOS[0].id);
+  const [filtros, setFiltros] = useState(FILTROS_INICIALES);
+  const [data, setData] = useState({
+    cursos: [],
+    estudiantes: [],
+    tutores: [],
+    matriculas: [],
+    notas: [],
+  });
 
   useEffect(() => {
     let active = true;
@@ -82,19 +129,32 @@ export default function AdminReportsPage() {
     const cargar = async () => {
       try {
         setLoading(true);
-        const [matRes, notaRes, cursoRes, stdRes, tutRes] = await Promise.all([
-          getMatriculas(),
-          getNotas(),
+        const results = await Promise.allSettled([
           getCursos(),
           getStudents(),
           getTutors(),
+          getMatriculas(),
+          getNotas(),
         ]);
         if (!active) return;
-        setMatriculas(matRes.data || []);
-        setNotas(notaRes.data || []);
-        setCursos(cursoRes.data || []);
-        setEstudiantes(stdRes.data || []);
-        setTutores(tutRes.data || []);
+
+        const valor = (resultado) =>
+          resultado.status === "fulfilled" ? resultado.value.data || [] : [];
+        const [cursos, estudiantes, tutores, matriculas, notas] = results;
+
+        results.forEach((resultado, index) => {
+          if (resultado.status === "rejected") {
+            console.error("Error cargando datos del reporte:", index, resultado.reason);
+          }
+        });
+
+        setData({
+          cursos: valor(cursos),
+          estudiantes: valor(estudiantes),
+          tutores: valor(tutores),
+          matriculas: valor(matriculas),
+          notas: valor(notas),
+        });
       } catch (error) {
         console.error("Error cargando reportes:", error.response?.data || error);
         if (active) notify.error("No se pudieron cargar los datos del reporte.");
@@ -104,361 +164,470 @@ export default function AdminReportsPage() {
     };
 
     void cargar();
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const years = useMemo(() => {
-    const valores = new Set();
-    cursos.forEach((c) => c.year_curso && valores.add(String(c.year_curso)));
-    matriculas.forEach((m) => m.curso_year && valores.add(String(m.curso_year)));
-    return [...valores].sort((a, b) => Number(b) - Number(a));
-  }, [cursos, matriculas]);
-
-  const notasByMatricula = useMemo(() => {
-    const mapa = new Map();
-    notas.forEach((nota) => mapa.set(nota.id_matricula, nota));
-    return mapa;
-  }, [notas]);
-
-  const tutoresById = useMemo(() => {
-    const mapa = new Map();
-    tutores.forEach((tutor) => mapa.set(tutor.id_tutor, tutor));
-    return mapa;
-  }, [tutores]);
-
-  const matriculasFiltradas = useMemo(() => {
-    return matriculas.filter((m) => {
-      if (yearFilter && String(m.curso_year) !== String(yearFilter)) return false;
-      if (semestreFilter && String(m.semestre) !== String(semestreFilter)) return false;
-      return true;
-    });
-  }, [matriculas, yearFilter, semestreFilter]);
-
-  const activas = useMemo(
-    () => matriculasFiltradas.filter((m) => String(m.estado).toUpperCase() === "ACTIVA"),
-    [matriculasFiltradas]
+  const documentoMeta = DOCUMENTOS.find((item) => item.id === documentoId) || DOCUMENTOS[0];
+  const years = useMemo(
+    () => yearsDisponibles(data.cursos, data.matriculas),
+    [data.cursos, data.matriculas]
   );
 
-  const inactivas = matriculasFiltradas.length - activas.length;
+  const cursoIdEfectivo =
+    filtros.cursoId ||
+    (documentoMeta.requiereCurso && data.cursos.length > 0
+      ? String(data.cursos[0].id_curso)
+      : "");
 
-  const cursosFiltrados = useMemo(() => {
-    return cursos.filter((c) => !yearFilter || String(c.year_curso) === String(yearFilter));
-  }, [cursos, yearFilter]);
-
-  const rendimientoPorCurso = useMemo(() => {
-    return cursosFiltrados.map((curso) => {
-      const delCurso = matriculasFiltradas.filter((m) => m.id_curso === curso.id_curso);
-      const activasCurso = delCurso.filter((m) => String(m.estado).toUpperCase() === "ACTIVA");
-
-      const promedios = activasCurso
-        .map((m) => notasByMatricula.get(m.id_matricula)?.promedio)
-        .filter((valor) => valor !== null && valor !== undefined)
-        .map(Number);
-
-      const aprobados = promedios.filter((valor) => valor >= UMBRAL_APROBACION).length;
-      const reprobados = promedios.filter((valor) => valor < UMBRAL_APROBACION).length;
-      const tutor = curso.id_tutor ? tutoresById.get(curso.id_tutor) : null;
-
-      return {
-        id_curso: curso.id_curso,
-        codigo: curso.codigo_curso,
-        nombre: curso.nombre_curso,
-        year: curso.year_curso,
-        semestre: curso.semestre_curso,
-        creditos: curso.creditos_curso,
-        tutor: tutor ? `${tutor.first_name} ${tutor.last_name}`.trim() : "—",
-        activas: activasCurso.length,
-        inactivas: delCurso.length - activasCurso.length,
-        total: delCurso.length,
-        promedio: promedio(promedios),
-        aprobados,
-        reprobados,
-        sinNota: activasCurso.length - promedios.length,
-      };
-    });
-  }, [cursosFiltrados, matriculasFiltradas, notasByMatricula, tutoresById]);
-
-  const estudiantesEnRiesgo = useMemo(() => {
-    return activas
-      .map((m) => {
-        const nota = notasByMatricula.get(m.id_matricula);
-        const valor = nota?.promedio;
-        if (valor === null || valor === undefined) return null;
-        return {
-          id_matricula: m.id_matricula,
-          estudiante: `${m.estudiante_nombre || ""} ${m.estudiante_apellido || ""}`.trim(),
-          correo: m.estudiante_correo || "—",
-          curso: m.nombre_curso,
-          codigo: m.curso_codigo,
-          promedio: Number(valor),
-        };
-      })
-      .filter((fila) => fila && fila.promedio < UMBRAL_APROBACION)
-      .sort((a, b) => a.promedio - b.promedio);
-  }, [activas, notasByMatricula]);
-
-  const promediosActivas = useMemo(
+  const documento = useMemo(
     () =>
-      activas
-        .map((m) => notasByMatricula.get(m.id_matricula)?.promedio)
-        .filter((valor) => valor !== null && valor !== undefined)
-        .map(Number),
-    [activas, notasByMatricula]
+      buildDocumento(data, documentoId, {
+        ...filtros,
+        cursoId: cursoIdEfectivo,
+      }),
+    [data, documentoId, filtros, cursoIdEfectivo]
   );
 
-  const aprobadosTotal = promediosActivas.filter((v) => v >= UMBRAL_APROBACION).length;
-  const reprobadosTotal = promediosActivas.filter((v) => v < UMBRAL_APROBACION).length;
+  const necesitaCurso = documentoMeta.requiereCurso && !documento.curso;
+  const sinFilas = documento.filas.length === 0;
 
-  const distribucionGenero = useMemo(() => {
-    const conteo = new Map();
-    estudiantes.forEach((estudiante) => {
-      const clave = GENERO_ES[estudiante.gender_display] || estudiante.gender_display || "Sin dato";
-      conteo.set(clave, (conteo.get(clave) || 0) + 1);
+  const setFiltro = (clave, valor) => {
+    setFiltros((actual) => {
+      const siguiente = { ...actual, [clave]: valor };
+      // Al cambiar de curso, el semestre del filtro se alinea con el del curso
+      // solo si el usuario aún no eligió uno.
+      if (clave === "cursoId" && !actual.semestre && valor) {
+        const curso = data.cursos.find((item) => String(item.id_curso) === String(valor));
+        if (curso) siguiente.semestre = String(curso.semestre_curso);
+      }
+      return siguiente;
     });
-    return [...conteo.entries()].sort((a, b) => b[1] - a[1]);
-  }, [estudiantes]);
-
-  const totalEstudiantesGenero = distribucionGenero.reduce((suma, [, n]) => suma + n, 0);
-
-  const exportarRendimiento = () => {
-    descargarCsv("reporte-rendimiento-por-curso.csv", [
-      ["Código", "Curso", "Año", "Semestre", "Créditos", "Tutor", "Activas", "Inactivas", "Total", "Promedio", "Aprobados", "Reprobados", "Sin notas"],
-      ...rendimientoPorCurso.map((fila) => [
-        fila.codigo,
-        fila.nombre,
-        fila.year,
-        fila.semestre,
-        fila.creditos,
-        fila.tutor,
-        fila.activas,
-        fila.inactivas,
-        fila.total,
-        formato(fila.promedio),
-        fila.aprobados,
-        fila.reprobados,
-        fila.sinNota,
-      ]),
-    ]);
-    notify.success("Reporte de rendimiento exportado.");
   };
 
-  const exportarRiesgo = () => {
-    descargarCsv("reporte-estudiantes-en-riesgo.csv", [
-      ["Estudiante", "Correo", "Curso", "Código", "Promedio"],
-      ...estudiantesEnRiesgo.map((fila) => [
-        fila.estudiante,
-        fila.correo,
-        fila.curso,
-        fila.codigo,
-        formato(fila.promedio),
-      ]),
-    ]);
-    notify.success("Reporte de estudiantes en riesgo exportado.");
+  const exportar = () => {
+    if (sinFilas) {
+      notify.warning("No hay filas para exportar con los filtros actuales.");
+      return;
+    }
+
+    const filas = [
+      documento.columnas.map((columna) => columna.label),
+      ...documento.filas.map((fila) =>
+        documento.columnas.map((columna) => fila[columna.key])
+      ),
+    ];
+    const sufijo = [filtros.year || "todos", filtros.semestre ? `s${filtros.semestre}` : ""]
+      .filter(Boolean)
+      .join("-");
+    descargarCsv(`${documentoId}-${sufijo}.csv`, filas);
+    notify.success("Documento exportado en CSV.");
   };
 
-  if (loading) {
-    return <p className="p-6 text-gray-500">Cargando reportes...</p>;
-  }
+  const imprimir = () => {
+    if (sinFilas) {
+      notify.warning("No hay filas para imprimir con los filtros actuales.");
+      return;
+    }
+    window.print();
+  };
+
+  const filtrosVisibles = documentoMeta.filtros || [];
+  const fechaEmision = new Date().toLocaleDateString("es-NI", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  });
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="print-hidden flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-800">Reportes académicos</h1>
-          <p className="text-sm text-gray-500">
-            Resumen de matrículas y rendimiento. Umbral de aprobación: {UMBRAL_APROBACION}.
+          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-blue-600">
+            <FileText size={14} aria-hidden="true" />
+            Centro de documentos
+          </p>
+          <h1 className="mt-1 text-2xl font-bold text-gray-900">Reportes imprimibles</h1>
+          <p className="mt-1 max-w-2xl text-sm text-gray-500">
+            Genera listas oficiales, actas y resúmenes en formato A4. Puedes imprimirlos o
+            guardarlos como PDF desde el diálogo del navegador, y exportar los datos en CSV.
           </p>
         </div>
-
-        <div className="flex flex-wrap items-end gap-3">
-          <div>
-            <label htmlFor="filtro-year" className="mb-1 block text-xs font-semibold uppercase text-gray-500">Año</label>
-            <select
-              id="filtro-year"
-              value={yearFilter}
-              onChange={(e) => setYearFilter(e.target.value)}
-              className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="">Todos</option>
-              {years.map((year) => (
-                <option key={year} value={year}>{year}</option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="filtro-semestre" className="mb-1 block text-xs font-semibold uppercase text-gray-500">Semestre</label>
-            <select
-              id="filtro-semestre"
-              value={semestreFilter}
-              onChange={(e) => setSemestreFilter(e.target.value)}
-              className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="">Todos</option>
-              <option value="1">1</option>
-              <option value="2">2</option>
-            </select>
-          </div>
-        </div>
+        <Link
+          href="/administrador/dashboard"
+          className="text-sm font-semibold text-blue-600 hover:underline"
+        >
+          ← Volver al panel
+        </Link>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiCard
-          title="Matrículas activas"
-          value={activas.length}
-          caption={`${inactivas} inactiva(s) en el periodo`}
-          tone="green"
-        />
-        <KpiCard
-          title="Estudiantes"
-          value={estudiantes.length}
-          caption={`${estudiantes.filter((e) => e.is_active).length} activos`}
-        />
-        <KpiCard
-          title="Tutores activos"
-          value={tutores.filter((t) => t.is_active).length}
-          caption={`${tutores.length} registrados`}
-        />
-        <KpiCard
-          title="Promedio general"
-          value={formato(promedio(promediosActivas))}
-          caption={`${aprobadosTotal} aprobado(s) · ${reprobadosTotal} reprobado(s)`}
-          tone={reprobadosTotal > 0 ? "amber" : "blue"}
-        />
-      </div>
+      <div className="print:block lg:grid lg:grid-cols-[320px,minmax(0,1fr)] lg:items-start lg:gap-6">
+        {/* Catálogo + filtros */}
+        <aside className="print-hidden space-y-4">
+          <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+              Documentos disponibles
+            </h2>
+            <ul className="mt-3 space-y-1.5">
+              {DOCUMENTOS.map((item) => {
+                const Icon = ICONS[item.icono] || FileText;
+                const activo = item.id === documentoId;
+                return (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => setDocumentoId(item.id)}
+                      aria-pressed={activo}
+                      className={`flex w-full items-start gap-3 rounded-lg border p-3 text-left transition focus:outline-none focus:ring-4 focus:ring-blue-500/15 ${
+                        activo
+                          ? "border-blue-300 bg-blue-50/70"
+                          : "border-transparent hover:border-gray-200 hover:bg-gray-50"
+                      }`}
+                    >
+                      <span
+                        className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
+                          activo ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-500"
+                        }`}
+                      >
+                        <Icon size={16} aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0">
+                        <span
+                          className={`block text-sm font-semibold ${
+                            activo ? "text-blue-800" : "text-gray-800"
+                          }`}
+                        >
+                          {item.titulo}
+                        </span>
+                        <span className="mt-0.5 block text-xs leading-snug text-gray-500">
+                          {item.descripcion}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
 
-      <section className="rounded-xl border border-gray-200 bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 px-4 py-3">
-          <div>
-            <h2 className="font-semibold text-gray-800">Rendimiento por curso</h2>
-            <p className="text-xs text-gray-500">{rendimientoPorCurso.length} curso(s) en el periodo seleccionado.</p>
-          </div>
-          <button
-            type="button"
-            onClick={exportarRendimiento}
-            disabled={rendimientoPorCurso.length === 0}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            Exportar CSV
-          </button>
-        </div>
+          <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm lg:sticky lg:top-0">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                Filtros
+              </h2>
+              <button
+                type="button"
+                onClick={() => setFiltros(FILTROS_INICIALES)}
+                className="inline-flex items-center gap-1 text-xs font-medium text-gray-500 transition hover:text-gray-800"
+              >
+                <RotateCcw size={12} aria-hidden="true" />
+                Limpiar
+              </button>
+            </div>
 
-        <div className="overflow-x-auto">
-          <table className="min-w-full table-auto border-collapse text-sm">
-            <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500">
-              <tr>
-                <th scope="col" className="px-4 py-3">Código</th>
-                <th scope="col" className="px-4 py-3">Curso</th>
-                <th scope="col" className="px-4 py-3">Tutor</th>
-                <th scope="col" className="px-4 py-3 text-right">Activas</th>
-                <th scope="col" className="px-4 py-3 text-right">Inactivas</th>
-                <th scope="col" className="px-4 py-3 text-right">Promedio</th>
-                <th scope="col" className="px-4 py-3 text-right">Aprobados</th>
-                <th scope="col" className="px-4 py-3 text-right">Reprobados</th>
-                <th scope="col" className="px-4 py-3 text-right">Sin notas</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {rendimientoPorCurso.length === 0 ? (
-                <tr>
-                  <td colSpan="9" className="px-4 py-6 text-center text-gray-500">No hay cursos para los filtros seleccionados.</td>
-                </tr>
-              ) : (
-                rendimientoPorCurso.map((fila) => (
-                  <tr key={fila.id_curso} className="hover:bg-gray-50">
-                    <td className="px-4 py-3 font-medium text-blue-600">{fila.codigo}</td>
-                    <td className="px-4 py-3 text-gray-700">{fila.nombre}</td>
-                    <td className="px-4 py-3 text-gray-600">{fila.tutor}</td>
-                    <td className="px-4 py-3 text-right text-gray-700">{fila.activas}</td>
-                    <td className="px-4 py-3 text-right text-gray-700">{fila.inactivas}</td>
-                    <td className="px-4 py-3 text-right font-semibold text-gray-800">{formato(fila.promedio)}</td>
-                    <td className="px-4 py-3 text-right text-emerald-700">{fila.aprobados}</td>
-                    <td className="px-4 py-3 text-right text-red-600">{fila.reprobados}</td>
-                    <td className="px-4 py-3 text-right text-gray-500">{fila.sinNota}</td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </section>
+            <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-1">
+              {filtrosVisibles.includes("year") ? (
+                <div>
+                  <Label htmlFor="filtro-year">Año académico</Label>
+                  <Select
+                    id="filtro-year"
+                    value={filtros.year}
+                    onChange={(event) => setFiltro("year", event.target.value)}
+                    className="py-2"
+                  >
+                    <option value="">Todos los años</option>
+                    {years.map((year) => (
+                      <option key={year} value={year}>
+                        {year}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+              ) : null}
 
-      <section className="rounded-xl border border-gray-200 bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 px-4 py-3">
-          <div>
-            <h2 className="font-semibold text-gray-800">Estudiantes en riesgo</h2>
+              {filtrosVisibles.includes("semestre") ? (
+                <div>
+                  <Label htmlFor="filtro-semestre">Semestre</Label>
+                  <Select
+                    id="filtro-semestre"
+                    value={filtros.semestre}
+                    onChange={(event) => setFiltro("semestre", event.target.value)}
+                    className="py-2"
+                  >
+                    <option value="">Todos</option>
+                    <option value="1">Semestre 1</option>
+                    <option value="2">Semestre 2</option>
+                  </Select>
+                </div>
+              ) : null}
+
+              {filtrosVisibles.includes("curso") ? (
+                <div>
+                  <Label htmlFor="filtro-curso">Curso</Label>
+                  <Select
+                    id="filtro-curso"
+                    value={cursoIdEfectivo}
+                    onChange={(event) => setFiltro("cursoId", event.target.value)}
+                    className="py-2"
+                  >
+                    {data.cursos.length === 0 ? (
+                      <option value="">Sin cursos registrados</option>
+                    ) : null}
+                    {data.cursos.map((curso) => (
+                      <option key={curso.id_curso} value={curso.id_curso}>
+                        {curso.codigo_curso ? `${curso.codigo_curso} · ` : ""}
+                        {curso.nombre_curso}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+              ) : null}
+
+              {filtrosVisibles.includes("estado") ? (
+                <div>
+                  <Label htmlFor="filtro-estado">Estado de matrícula</Label>
+                  <Select
+                    id="filtro-estado"
+                    value={filtros.estado}
+                    onChange={(event) => setFiltro("estado", event.target.value)}
+                    className="py-2"
+                  >
+                    <option value="">Todos</option>
+                    <option value="ACTIVA">Activas</option>
+                    <option value="INACTIVA">Inactivas</option>
+                  </Select>
+                </div>
+              ) : null}
+
+              {filtrosVisibles.includes("conMatricula") ? (
+                <div>
+                  <Label htmlFor="filtro-matricula">Matrículas activas</Label>
+                  <Select
+                    id="filtro-matricula"
+                    value={filtros.conMatricula}
+                    onChange={(event) => setFiltro("conMatricula", event.target.value)}
+                    className="py-2"
+                  >
+                    <option value="no">Incluir a todos</option>
+                    <option value="si">Solo con matrícula activa</option>
+                  </Select>
+                </div>
+              ) : null}
+
+              {filtrosVisibles.includes("estadoEstudiante") ? (
+                <div>
+                  <Label htmlFor="filtro-estudiante">Estudiantes</Label>
+                  <Select
+                    id="filtro-estudiante"
+                    value={filtros.estadoEstudiante}
+                    onChange={(event) => setFiltro("estadoEstudiante", event.target.value)}
+                    className="py-2"
+                  >
+                    <option value="activos">Solo activos</option>
+                    <option value="todos">Activos e inactivos</option>
+                  </Select>
+                </div>
+              ) : null}
+
+              {filtrosVisibles.includes("estadoTutor") ? (
+                <div>
+                  <Label htmlFor="filtro-tutor">Tutores</Label>
+                  <Select
+                    id="filtro-tutor"
+                    value={filtros.estadoTutor}
+                    onChange={(event) => setFiltro("estadoTutor", event.target.value)}
+                    className="py-2"
+                  >
+                    <option value="activos">Solo activos</option>
+                    <option value="todos">Activos e inactivos</option>
+                  </Select>
+                </div>
+              ) : null}
+            </div>
+
+            {documentoMeta.requiereCurso && data.cursos.length === 0 ? (
+              <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                Este documento requiere un curso. Crea un curso para poder generarlo.
+              </p>
+            ) : null}
+          </section>
+        </aside>
+
+        {/* Vista previa */}
+        <div className="min-w-0 print:block">
+          <div className="print-hidden mb-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={imprimir}
+                disabled={loading || sinFilas}
+                className={primaryButton}
+              >
+                {loading ? (
+                  <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+                ) : (
+                  <Printer size={16} aria-hidden="true" />
+                )}
+                Imprimir / PDF
+              </button>
+              <button
+                type="button"
+                onClick={exportar}
+                disabled={loading || sinFilas}
+                className={secondaryButton}
+              >
+                <Download size={16} aria-hidden="true" />
+                Exportar CSV
+              </button>
+            </div>
             <p className="text-xs text-gray-500">
-              Matrículas activas con promedio menor a {UMBRAL_APROBACION}.
+              {documento.filas.length} fila(s) · A4 vertical ·{" "}
+              <span className="font-medium">Guardar como PDF</span> en el diálogo de impresión.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={exportarRiesgo}
-            disabled={estudiantesEnRiesgo.length === 0}
-            className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            Exportar CSV
-          </button>
-        </div>
 
-        <div className="overflow-x-auto">
-          <table className="min-w-full table-auto border-collapse text-sm">
-            <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500">
-              <tr>
-                <th scope="col" className="px-4 py-3">Estudiante</th>
-                <th scope="col" className="px-4 py-3">Correo</th>
-                <th scope="col" className="px-4 py-3">Curso</th>
-                <th scope="col" className="px-4 py-3 text-right">Promedio</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {estudiantesEnRiesgo.length === 0 ? (
-                <tr>
-                  <td colSpan="4" className="px-4 py-6 text-center text-gray-500">
-                    Ningún estudiante activo está por debajo del umbral.
-                  </td>
-                </tr>
-              ) : (
-                estudiantesEnRiesgo.map((fila) => (
-                  <tr key={fila.id_matricula} className="hover:bg-gray-50">
-                    <td className="px-4 py-3 text-gray-700">{fila.estudiante}</td>
-                    <td className="px-4 py-3 text-gray-500">{fila.correo}</td>
-                    <td className="px-4 py-3 text-gray-700">{fila.curso}</td>
-                    <td className="px-4 py-3 text-right font-semibold text-red-600">{formato(fila.promedio)}</td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </section>
+          <article className="print-sheet print-area mx-auto w-full max-w-[820px] rounded-xl border border-gray-200 bg-white px-4 py-6 shadow-sm sm:px-8 sm:py-8">
+            <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-gray-900 pb-4">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-blue-700">
+                  NYM · Plataforma académica
+                </p>
+                <h2 className="mt-1 text-xl font-bold text-gray-900">{documento.titulo}</h2>
+                <p className="mt-0.5 text-sm text-gray-500">{documento.periodo}</p>
+              </div>
+              <div className="text-right text-[11px] leading-relaxed text-gray-500">
+                <p>
+                  Emitido:{" "}
+                  <span className="font-semibold text-gray-700">{fechaEmision}</span>
+                </p>
+                <p>
+                  Umbral de aprobación:{" "}
+                  <span className="font-semibold text-gray-700">{UMBRAL_APROBACION}</span>
+                </p>
+                <p className="mt-1 max-w-[180px] text-[10px] text-gray-400">
+                  Documento generado automáticamente por el sistema.
+                </p>
+              </div>
+            </header>
 
-      <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-        <h2 className="font-semibold text-gray-800">Estudiantes por género</h2>
-        <p className="text-xs text-gray-500">{totalEstudiantesGenero} estudiante(s) registrados.</p>
-
-        <div className="mt-4 space-y-3">
-          {distribucionGenero.length === 0 ? (
-            <p className="text-sm text-gray-500">Sin datos de género.</p>
-          ) : (
-            distribucionGenero.map(([genero, cantidad]) => {
-              const porcentaje = totalEstudiantesGenero ? (cantidad / totalEstudiantesGenero) * 100 : 0;
-              return (
-                <div key={genero}>
-                  <div className="flex items-center justify-between text-sm text-gray-700">
-                    <span>{genero}</span>
-                    <span className="font-semibold">{cantidad} ({porcentaje.toFixed(1)}%)</span>
-                  </div>
-                  <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-gray-100">
-                    <div className="h-2 rounded-full bg-blue-600" style={{ width: `${porcentaje}%` }} />
-                  </div>
+            {documento.id === "acta-curso" && documento.curso ? (
+              <div className="mt-4 grid grid-cols-2 gap-2 text-[11px] sm:grid-cols-4">
+                <div className="rounded border border-gray-200 bg-gray-50 px-3 py-2">
+                  <p className="font-semibold uppercase tracking-wide text-gray-400">Tutor</p>
+                  <p className="mt-0.5 font-medium text-gray-800">{documento.detalle.tutor}</p>
                 </div>
-              );
-            })
-          )}
+                <div className="rounded border border-gray-200 bg-gray-50 px-3 py-2">
+                  <p className="font-semibold uppercase tracking-wide text-gray-400">Créditos</p>
+                  <p className="mt-0.5 font-medium text-gray-800">{documento.detalle.creditos}</p>
+                </div>
+                <div className="rounded border border-gray-200 bg-gray-50 px-3 py-2">
+                  <p className="font-semibold uppercase tracking-wide text-gray-400">Inscritos</p>
+                  <p className="mt-0.5 font-medium text-gray-800">{documento.filas.length}</p>
+                </div>
+                <div className="rounded border border-gray-200 bg-gray-50 px-3 py-2">
+                  <p className="font-semibold uppercase tracking-wide text-gray-400">Semestre</p>
+                  <p className="mt-0.5 font-medium text-gray-800">
+                    {documento.curso.semestre_curso}
+                  </p>
+                </div>
+              </div>
+            ) : null}
+
+            <div className="mt-5 overflow-x-auto">
+              {loading ? (
+                <div className="flex items-center justify-center gap-2 rounded-lg border border-dashed border-gray-200 py-12 text-sm text-gray-500">
+                  <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+                  Generando documento...
+                </div>
+              ) : sinFilas ? (
+                <EmptyDocument requiereCurso={necesitaCurso} />
+              ) : (
+                <table className="w-full border-collapse text-xs">
+                  <thead>
+                    <tr className="bg-gray-100 text-[10px] uppercase tracking-wide text-gray-600">
+                      {documento.columnas.map((columna) => (
+                        <th
+                          key={columna.key}
+                          scope="col"
+                          className={`border border-gray-300 px-2 py-2 font-semibold ${
+                            columna.align === "center" ? "text-center" : "text-left"
+                          } ${columna.width || ""}`}
+                        >
+                          {columna.label}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {documento.filas.map((fila, index) => (
+                      <tr
+                        key={fila.numero ?? index}
+                        className={index % 2 === 0 ? "bg-white" : "bg-gray-50/60"}
+                      >
+                        {documento.columnas.map((columna) => {
+                          const valor = fila[columna.key];
+                          return (
+                            <td
+                              key={columna.key}
+                              className={`border border-gray-300 px-2 py-1.5 align-top text-gray-700 ${
+                                columna.align === "center" ? "text-center" : "text-left"
+                              }`}
+                            >
+                              {columna.key === "estado" ? (
+                                <EstadoChip value={valor} />
+                              ) : columna.key === "resultado" ? (
+                                <ResultadoChip value={valor} />
+                              ) : (
+                                (valor ?? "—")
+                              )}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+
+            {!loading && !sinFilas && documento.resumen.length > 0 ? (
+              <div className="print-block mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {documento.resumen.map((item) => (
+                  <div
+                    key={item.label}
+                    className="rounded border border-gray-200 bg-gray-50 px-3 py-2 text-center"
+                  >
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                      {item.label}
+                    </p>
+                    <p className="mt-1 text-lg font-bold tabular-nums text-gray-900">
+                      {item.value}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+
+            {documento.id === "acta-curso" && !sinFilas ? (
+              <div className="print-block mt-10 grid grid-cols-2 gap-10">
+                <div className="text-center text-[11px] text-gray-600">
+                  <div className="border-t border-gray-500 pt-1">Firma del tutor</div>
+                </div>
+                <div className="text-center text-[11px] text-gray-600">
+                  <div className="border-t border-gray-500 pt-1">Coordinación académica</div>
+                </div>
+              </div>
+            ) : null}
+
+            <footer className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-gray-200 pt-2 text-[10px] text-gray-400">
+              <span>NYM · NicaparaNica</span>
+              <span>{documento.titulo}</span>
+            </footer>
+          </article>
         </div>
-      </section>
+      </div>
     </div>
   );
 }
