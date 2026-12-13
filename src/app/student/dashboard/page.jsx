@@ -116,7 +116,7 @@ export default function Home() {
               <li key={r.id_matricula} className="py-3 flex items-center justify-between gap-4">
                 <div>
                   <p className="font-medium text-gray-800">{r.nombre_curso}</p>
-                  <p className="text-sm text-gray-500">Semestre {r.semestre} ? {r.profesor_nombre || "Sin docente asignado"}</p>
+                  <p className="text-sm text-gray-500">Semestre {r.semestre} · {r.profesor_nombre || "Sin docente asignado"}</p>
                 </div>
                 <span className="text-xs px-2 py-1 rounded-full bg-amber-100 text-amber-700">Pendiente</span>
               </li>
