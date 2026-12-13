@@ -61,7 +61,7 @@ export default function TeacherDashboard() {
         <StatCard title="Mis cursos" value={loading ? "..." : cursos.length} hint="Cursos asignados" />
         <StatCard title="Estudiantes matriculados" value={loading ? "..." : matriculas.length} hint="En tus cursos" />
         <StatCard title="Notas registradas" value={loading ? "..." : notas.length} hint="Registros de nota" />
-        <StatCard title="Pendientes por calificar" value={loading ? "..." : pendientes.length} hint="Matr?culas sin nota" />
+        <StatCard title="Pendientes por calificar" value={loading ? "..." : pendientes.length} hint="Matrículas sin nota" />
       </section>
 
       <section className="bg-white p-6 rounded-xl shadow">
@@ -75,11 +75,11 @@ export default function TeacherDashboard() {
               <thead className="bg-gray-50 text-gray-700">
                 <tr>
                   <th className="text-left px-4 py-3">Curso</th>
-                  <th className="text-left px-4 py-3">A?o</th>
+                  <th className="text-left px-4 py-3">Año</th>
                   <th className="text-left px-4 py-3">Semestre</th>
                   <th className="text-left px-4 py-3">Estudiantes</th>
                   <th className="text-left px-4 py-3">Pendientes</th>
-                  <th className="text-left px-4 py-3">Acci?n</th>
+                  <th className="text-left px-4 py-3">Acción</th>
                 </tr>
               </thead>
               <tbody>
@@ -108,7 +108,7 @@ export default function TeacherDashboard() {
           <h2 className="text-lg font-semibold">Pendientes por calificar</h2>
           <Link href="/tutor/notas" className="text-sm text-purple-700 hover:underline">Ir a notas</Link>
         </div>
-        {loading ? <p className="text-gray-500">Cargando...</p> : pendientes.length === 0 ? <p className="text-gray-500">No hay pendientes. ?Todo al d?a!</p> : (
+        {loading ? <p className="text-gray-500">Cargando...</p> : pendientes.length === 0 ? <p className="text-gray-500">No hay pendientes. ¡Todo al día!</p> : (
           <ul className="divide-y">
             {pendientes.slice(0, 6).map((m) => (
               <li key={m.id_matricula} className="py-3 flex items-center justify-between gap-4">

@@ -11,9 +11,9 @@ export default function ScheduleTable() {
           <RiCalendarScheduleLine size={28} />
         </div>
         <h1 className="text-2xl font-bold text-gray-800 mb-2">Mi horario</h1>
-        <p className="text-gray-600 mb-2">Esta secci?n estar? disponible pr?ximamente.</p>
+        <p className="text-gray-600 mb-2">Esta sección estará disponible próximamente.</p>
         <p className="text-sm text-gray-500 mb-6">
-          Por ahora puedes consultar tus cursos inscritos, docentes y calificaciones desde la secci?n de cursos.
+          Por ahora puedes consultar tus cursos inscritos, docentes y calificaciones desde la sección de cursos.
         </p>
         <Link href="/student/cursos" className="inline-flex px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700">
           Ir a mis cursos

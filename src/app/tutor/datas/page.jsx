@@ -77,7 +77,7 @@ export default function MisDatosPage() {
         <div className="flex justify-between items-center mb-6">
           <div>
             <h1 className="text-2xl font-bold">Mis datos</h1>
-            <p className="text-sm text-gray-500 mt-1">Actualiza tu informaci?n de contacto y perfil.</p>
+            <p className="text-sm text-gray-500 mt-1">Actualiza tu información de contacto y perfil.</p>
           </div>
           <div className="flex gap-2">
             {editable ? (
@@ -144,7 +144,7 @@ export default function MisDatosPage() {
               <input
                 type="email"
                 {...register("correo_tutor", {
-                  pattern: { value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i, message: "Correo no v?lido" },
+                  pattern: { value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i, message: "Correo no válido" },
                 })}
                 readOnly={!editable}
                 placeholder="Ej: maria.lopez@correo.com"
@@ -154,7 +154,7 @@ export default function MisDatosPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1">G?nero</label>
+              <label className="block text-sm font-semibold text-gray-700 mb-1">Género</label>
               <select
                 {...register("gender")}
                 disabled={!editable}

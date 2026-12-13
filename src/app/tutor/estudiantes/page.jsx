@@ -83,7 +83,7 @@ export default function TutorEstudiantesPage() {
                 <th className="text-left px-4 py-3">Correo</th>
                 <th className="text-left px-4 py-3">Curso</th>
                 <th className="text-left px-4 py-3">Semestre</th>
-                <th className="text-left px-4 py-3">Estado matr?cula</th>
+                <th className="text-left px-4 py-3">Estado matrícula</th>
                 <th className="text-left px-4 py-3">Promedio</th>
               </tr>
             </thead>

@@ -87,7 +87,7 @@ export default function MisDatosPage() {
         <div className="flex justify-between items-center mb-6">
           <div>
             <h1 className="text-2xl font-bold">Mis datos</h1>
-            <p className="text-sm text-gray-500 mt-1">Actualiza tu informaci?n personal y de contacto.</p>
+            <p className="text-sm text-gray-500 mt-1">Actualiza tu información personal y de contacto.</p>
           </div>
           <div className="flex gap-2">
             {editable ? (
@@ -121,7 +121,7 @@ export default function MisDatosPage() {
             </div>
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-1">Correo</label>
-              <input type="email" {...register("correo_std", { pattern: { value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i, message: "Correo no v?lido" } })} readOnly={!editable} placeholder="Ej: juan.perez@correo.com" className={`block w-full rounded-md border border-gray-300 shadow-sm p-2 ${editable ? "bg-white" : "bg-gray-100"}`} />
+              <input type="email" {...register("correo_std", { pattern: { value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i, message: "Correo no válido" } })} readOnly={!editable} placeholder="Ej: juan.perez@correo.com" className={`block w-full rounded-md border border-gray-300 shadow-sm p-2 ${editable ? "bg-white" : "bg-gray-100"}`} />
               {errors.correo_std && <p className="mt-1 text-sm text-red-500">{errors.correo_std.message}</p>}
             </div>
             <div>
@@ -133,7 +133,7 @@ export default function MisDatosPage() {
               <input type="date" {...register("fecha_nac")} readOnly={!editable} className={`block w-full rounded-md border border-gray-300 shadow-sm p-2 ${editable ? "bg-white" : "bg-gray-100"}`} />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1">G?nero</label>
+              <label className="block text-sm font-semibold text-gray-700 mb-1">Género</label>
               <select {...register("gender")} disabled={!editable} className={`block w-full rounded-md border border-gray-300 shadow-sm p-2 ${editable ? "bg-white" : "bg-gray-100"}`}>
                 <option value="M">Masculino</option>
                 <option value="F">Femenino</option>

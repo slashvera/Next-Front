@@ -78,7 +78,7 @@ export default function StudentNotasPage() {
       <div className="bg-white rounded-xl shadow p-4 flex flex-col md:flex-row gap-3 md:items-end">
         <div className="flex-1">
           <label className="block text-sm font-medium text-gray-700 mb-1">Buscar curso</label>
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Nombre o c?digo" className="w-full rounded-lg border border-gray-300 px-3 py-2" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Nombre o código" className="w-full rounded-lg border border-gray-300 px-3 py-2" />
         </div>
         <div className="w-full md:w-44">
           <label className="block text-sm font-medium text-gray-700 mb-1">Semestre</label>
@@ -95,7 +95,7 @@ export default function StudentNotasPage() {
           <table className="min-w-full text-sm">
             <thead className="bg-gray-50 text-gray-700">
               <tr>
-                <th className="text-left px-4 py-3">C?digo</th>
+                <th className="text-left px-4 py-3">Código</th>
                 <th className="text-left px-4 py-3">Curso</th>
                 <th className="text-left px-4 py-3">Semestre</th>
                 <th className="text-left px-4 py-3">Parcial 1</th>

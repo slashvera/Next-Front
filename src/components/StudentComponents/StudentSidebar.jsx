@@ -16,7 +16,7 @@ const menuItems = [
   { icons: <MdOutlineHome size={22} />, label: "Inicio", path: "/student/dashboard" },
   { icons: <LuBookOpenCheck size={22} />, label: "Mis cursos", path: "/student/cursos" },
   { icons: <TbReportAnalytics size={22} />, label: "Mis notas", path: "/student/notas" },
-  { icons: <RiCalendarScheduleLine size={22} />, label: "Mi horario", path: "/student/schedule", hint: "Pr?ximamente" },
+  { icons: <RiCalendarScheduleLine size={22} />, label: "Mi horario", path: "/student/schedule", hint: "Próximamente" },
   { icons: <FaRegUser size={22} />, label: "Mis datos", path: "/student/datas" },
 ];
 

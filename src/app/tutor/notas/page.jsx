@@ -173,7 +173,7 @@ function TutorNotasContent() {
         {loading ? (
           <p className="p-6 text-gray-500">Cargando...</p>
         ) : rows.length === 0 ? (
-          <p className="p-6 text-gray-500">No hay matr?culas para mostrar.</p>
+          <p className="p-6 text-gray-500">No hay matrículas para mostrar.</p>
         ) : (
           <table className="min-w-full text-sm">
             <thead className="bg-gray-50 text-gray-700">
@@ -185,7 +185,7 @@ function TutorNotasContent() {
                 <th className="text-left px-4 py-3">Examen final</th>
                 <th className="text-left px-4 py-3">Promedio</th>
                 <th className="text-left px-4 py-3">Estado</th>
-                <th className="text-left px-4 py-3">Acci?n</th>
+                <th className="text-left px-4 py-3">Acción</th>
               </tr>
             </thead>
             <tbody>

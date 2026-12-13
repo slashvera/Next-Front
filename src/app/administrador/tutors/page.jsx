@@ -11,12 +11,12 @@ export default function TutorsPage() {
     const [refreshKey, setRefreshKey] = useState(0);
 
     const handleAdd = () => {
-        setTutorId(null); // modo creaci?n
+        setTutorId(null); // modo creación
         setOpen(true);
     };
 
     const handleEdit = (id) => {
-        setTutorId(id); // modo edici?n
+        setTutorId(id); // modo edición
         setOpen(true);
     };
 

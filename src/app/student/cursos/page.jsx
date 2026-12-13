@@ -99,23 +99,23 @@ export default function CursosPage() {
 
   const handleEnroll = async (curso) => {
     if (!me?.id_std) {
-      notify.error("No se encontr? tu perfil de estudiante.");
+      notify.error("No se encontró tu perfil de estudiante.");
       return;
     }
     const semestre = curso.semestre_curso || 1;
-    const ok = window.confirm(`?Inscribirte en "${curso.nombre_curso}" (semestre ${semestre})?`);
+    const ok = window.confirm(`¿Inscribirte en "${curso.nombre_curso}" (semestre ${semestre})?`);
     if (!ok) return;
     setEnrollingId(curso.id_curso);
     try {
       await createMatricula({ id_std: me.id_std, id_curso: curso.id_curso, semestre, estado: "ACTIVA" });
-      notify.success("Inscripci?n realizada correctamente.");
+      notify.success("Inscripción realizada correctamente.");
       setTab("mis");
       await reloadData();
     } catch (err) {
       console.error("Error al inscribirse", err);
       const detail = err?.response?.data;
       const msg = typeof detail === "string" ? detail : detail ? Object.values(detail).flat().join(" ") : null;
-      notify.error(msg || "No se pudo completar la inscripci?n");
+      notify.error(msg || "No se pudo completar la inscripción");
     } finally {
       setEnrollingId(null);
     }
@@ -125,12 +125,12 @@ export default function CursosPage() {
     <div className="p-6 space-y-4">
       <div>
         <h1 className="text-2xl font-bold">Mis cursos</h1>
-        <p className="text-sm text-gray-500 mt-1">Consulta tus cursos inscritos o inscr?bete en cursos disponibles.</p>
+        <p className="text-sm text-gray-500 mt-1">Consulta tus cursos inscritos o inscríbete en cursos disponibles.</p>
       </div>
 
       <div className="flex gap-2">
         <button onClick={() => setTab("mis")} className={`px-4 py-2 rounded-lg text-sm font-medium ${tab === "mis" ? "bg-green-600 text-white" : "bg-white border text-gray-700"}`}>Mis cursos</button>
-        <button onClick={() => setTab("catalogo")} className={`px-4 py-2 rounded-lg text-sm font-medium ${tab === "catalogo" ? "bg-green-600 text-white" : "bg-white border text-gray-700"}`}>Cat?logo de cursos</button>
+        <button onClick={() => setTab("catalogo")} className={`px-4 py-2 rounded-lg text-sm font-medium ${tab === "catalogo" ? "bg-green-600 text-white" : "bg-white border text-gray-700"}`}>Catálogo de cursos</button>
       </div>
 
       {tab === "mis" ? (
@@ -138,7 +138,7 @@ export default function CursosPage() {
           <div className="bg-white rounded-xl shadow p-4 flex flex-col md:flex-row gap-3 md:items-end">
             <div className="flex-1">
               <label className="block text-sm font-medium text-gray-700 mb-1">Buscar</label>
-              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Curso, c?digo o docente" className="w-full rounded-lg border border-gray-300 px-3 py-2" />
+              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Curso, código o docente" className="w-full rounded-lg border border-gray-300 px-3 py-2" />
             </div>
             <div className="w-full md:w-44">
               <label className="block text-sm font-medium text-gray-700 mb-1">Estado</label>
@@ -159,16 +159,16 @@ export default function CursosPage() {
           </div>
 
           <div className="bg-white rounded-xl shadow overflow-x-auto">
-            {loading ? <p className="p-6 text-gray-500">Cargando...</p> : misCursos.length === 0 ? <p className="p-6 text-gray-500">No tienes cursos inscritos a?n.</p> : (
+            {loading ? <p className="p-6 text-gray-500">Cargando...</p> : misCursos.length === 0 ? <p className="p-6 text-gray-500">No tienes cursos inscritos aún.</p> : (
               <table className="min-w-full text-sm">
                 <thead className="bg-gray-50 text-gray-700">
                   <tr>
-                    <th className="text-left px-4 py-3">C?digo</th>
+                    <th className="text-left px-4 py-3">Código</th>
                     <th className="text-left px-4 py-3">Curso</th>
                     <th className="text-left px-4 py-3">Docente</th>
-                    <th className="text-left px-4 py-3">A?o</th>
+                    <th className="text-left px-4 py-3">Año</th>
                     <th className="text-left px-4 py-3">Semestre</th>
-                    <th className="text-left px-4 py-3">Cr?ditos</th>
+                    <th className="text-left px-4 py-3">Créditos</th>
                     <th className="text-left px-4 py-3">Estado</th>
                     <th className="text-left px-4 py-3">Promedio</th>
                   </tr>
@@ -200,10 +200,10 @@ export default function CursosPage() {
           <div className="bg-white rounded-xl shadow p-4 flex flex-col md:flex-row gap-3 md:items-end">
             <div className="flex-1">
               <label className="block text-sm font-medium text-gray-700 mb-1">Buscar curso</label>
-              <input value={catalogSearch} onChange={(e) => setCatalogSearch(e.target.value)} placeholder="Nombre o c?digo" className="w-full rounded-lg border border-gray-300 px-3 py-2" />
+              <input value={catalogSearch} onChange={(e) => setCatalogSearch(e.target.value)} placeholder="Nombre o código" className="w-full rounded-lg border border-gray-300 px-3 py-2" />
             </div>
             <div className="w-full md:w-44">
-              <label className="block text-sm font-medium text-gray-700 mb-1">A?o</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Año</label>
               <select value={catalogYear} onChange={(e) => setCatalogYear(e.target.value)} className="w-full rounded-lg border border-gray-300 px-3 py-2 bg-white">
                 <option value="">Todos</option>
                 {years.map((y) => <option key={y} value={y}>{y}</option>)}
@@ -224,12 +224,12 @@ export default function CursosPage() {
               <table className="min-w-full text-sm">
                 <thead className="bg-gray-50 text-gray-700">
                   <tr>
-                    <th className="text-left px-4 py-3">C?digo</th>
+                    <th className="text-left px-4 py-3">Código</th>
                     <th className="text-left px-4 py-3">Curso</th>
-                    <th className="text-left px-4 py-3">A?o</th>
+                    <th className="text-left px-4 py-3">Año</th>
                     <th className="text-left px-4 py-3">Semestre</th>
-                    <th className="text-left px-4 py-3">Cr?ditos</th>
-                    <th className="text-left px-4 py-3">Acci?n</th>
+                    <th className="text-left px-4 py-3">Créditos</th>
+                    <th className="text-left px-4 py-3">Acción</th>
                   </tr>
                 </thead>
                 <tbody>

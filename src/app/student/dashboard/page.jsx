@@ -62,8 +62,8 @@ export default function Home() {
       </div>
 
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard title="Cursos activos" value={loading ? "..." : activas.length} hint="Matr?culas activas" tone="bg-green-500" />
-        <StatCard title="Cr?ditos inscritos" value={loading ? "..." : creditos} hint="En cursos activos" tone="bg-blue-500" />
+        <StatCard title="Cursos activos" value={loading ? "..." : activas.length} hint="Matrículas activas" tone="bg-green-500" />
+        <StatCard title="Créditos inscritos" value={loading ? "..." : creditos} hint="En cursos activos" tone="bg-blue-500" />
         <StatCard title="Promedio general" value={loading ? "..." : promedioGeneral} hint="Promedio de notas registradas" tone="bg-emerald-500" />
         <StatCard title="Notas pendientes" value={loading ? "..." : pendientes.length} hint="Cursos sin nota registrada" tone="bg-amber-500" />
       </section>
@@ -73,7 +73,7 @@ export default function Home() {
           <h2 className="text-lg font-semibold">Mis cursos</h2>
           <Link href="/student/cursos" className="text-sm text-green-700 hover:underline">Ver todos</Link>
         </div>
-        {loading ? <p className="text-gray-500">Cargando...</p> : rows.length === 0 ? <p className="text-gray-500">A?n no est?s inscrito en cursos.</p> : (
+        {loading ? <p className="text-gray-500">Cargando...</p> : rows.length === 0 ? <p className="text-gray-500">Aún no estás inscrito en cursos.</p> : (
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm">
               <thead className="bg-gray-50 text-gray-700">
