@@ -6,9 +6,11 @@ import { getCursos } from "@/api/cursos";
 import { getNotas } from "@/api/notas";
 import { getMyStudent } from "@/api/students";
 import { useNotify } from "@/hooks/useNotify";
+import { useI18n } from "@/i18n";
 
 export default function CursosPage() {
   const notify = useNotify();
+  const { t, formatNumber } = useI18n();
   const [tab, setTab] = useState("mis");
   const [loading, setLoading] = useState(true);
   const [matriculas, setMatriculas] = useState([]);
@@ -33,7 +35,7 @@ export default function CursosPage() {
       setMe(meRes.data || null);
     } catch (err) {
       console.error("Error cargando cursos", err);
-      notify.error("No se pudieron cargar los cursos");
+      notify.error(t("errors.load"));
     } finally {
       setLoading(false);
     }
@@ -51,14 +53,14 @@ export default function CursosPage() {
         setMe(meRes.data || null);
       } catch (err) {
         console.error("Error cargando cursos", err);
-        if (mounted) notify.error("No se pudieron cargar los cursos");
+        if (mounted) notify.error(t("errors.load"));
       } finally {
         if (mounted) setLoading(false);
       }
     };
     void run();
     return () => { mounted = false; };
-  }, [notify]);
+  }, [notify, t]);
 
   const notasByMatricula = useMemo(() => {
     const map = new Map();
@@ -107,23 +109,23 @@ export default function CursosPage() {
 
   const handleEnroll = async (curso) => {
     if (!me?.id_std) {
-      notify.error("No se encontró tu perfil de estudiante.");
+      notify.error(t("student.courses.noProfile"));
       return;
     }
     const semestre = curso.semestre_curso || 1;
-    const ok = window.confirm(`¿Inscribirte en "${curso.nombre_curso}" (semestre ${semestre})?`);
+    const ok = window.confirm(t("student.courses.confirmEnroll", { course: curso.nombre_curso, semester: semestre }));
     if (!ok) return;
     setEnrollingId(curso.id_curso);
     try {
       const res = await createMatricula({ id_std: me.id_std, id_curso: curso.id_curso, semestre, estado: "ACTIVA" });
-      notify.success(res.status === 200 ? "Matrícula reactivada correctamente." : "Inscripción realizada correctamente.");
+      notify.success(res.status === 200 ? t("student.courses.reactivated") : t("student.courses.enrolled"));
       setTab("mis");
       await reloadData();
     } catch (err) {
       console.error("Error al inscribirse", err);
       const detail = err?.response?.data;
       const msg = typeof detail === "string" ? detail : detail ? Object.values(detail).flat().join(" ") : null;
-      notify.error(msg || "No se pudo completar la inscripción");
+      notify.error(msg || t("student.courses.enrollError"));
     } finally {
       setEnrollingId(null);
     }
@@ -132,34 +134,34 @@ export default function CursosPage() {
   return (
     <div className="p-6 space-y-4">
       <div>
-        <h1 className="text-2xl font-bold">Mis cursos</h1>
-        <p className="text-sm text-gray-500 mt-1">Consulta tus cursos inscritos o inscríbete en cursos disponibles.</p>
+        <h1 className="text-2xl font-bold">{t("student.courses.title")}</h1>
+        <p className="text-sm text-slate-600 mt-1">{t("student.courses.subtitle")}</p>
       </div>
 
       <div className="flex gap-2">
-        <button onClick={() => setTab("mis")} className={`px-4 py-2 rounded-lg text-sm font-medium ${tab === "mis" ? "bg-green-600 text-white" : "bg-white border text-gray-700"}`}>Mis cursos</button>
-        <button onClick={() => setTab("catalogo")} className={`px-4 py-2 rounded-lg text-sm font-medium ${tab === "catalogo" ? "bg-green-600 text-white" : "bg-white border text-gray-700"}`}>Catálogo de cursos</button>
+        <button type="button" onClick={() => setTab("mis")} className={`px-4 py-2 rounded-lg text-sm font-medium ${tab === "mis" ? "bg-green-600 text-white" : "bg-white border text-gray-700"}`}>{t("student.courses.mine")}</button>
+        <button type="button" onClick={() => setTab("catalogo")} className={`px-4 py-2 rounded-lg text-sm font-medium ${tab === "catalogo" ? "bg-green-600 text-white" : "bg-white border text-gray-700"}`}>{t("student.courses.catalog")}</button>
       </div>
 
       {tab === "mis" ? (
         <>
           <div className="bg-white rounded-xl shadow p-4 flex flex-col md:flex-row gap-3 md:items-end">
             <div className="flex-1">
-              <label className="block text-sm font-medium text-gray-700 mb-1">Buscar</label>
-              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Curso, código o docente" className="w-full rounded-lg border border-gray-300 px-3 py-2" />
+              <label htmlFor="student-courses-search" className="block text-sm font-medium text-gray-700 mb-1">{t("student.courses.search")}</label>
+              <input id="student-courses-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("student.courses.searchMine")} className="w-full rounded-lg border border-gray-300 px-3 py-2" />
             </div>
             <div className="w-full md:w-44">
-              <label className="block text-sm font-medium text-gray-700 mb-1">Estado</label>
-              <select value={estadoFilter} onChange={(e) => setEstadoFilter(e.target.value)} className="w-full rounded-lg border border-gray-300 px-3 py-2 bg-white">
-                <option value="">Todos</option>
-                <option value="ACTIVA">Activa</option>
-                <option value="INACTIVA">Inactiva</option>
+              <label htmlFor="student-courses-status" className="block text-sm font-medium text-gray-700 mb-1">{t("student.courses.status")}</label>
+              <select id="student-courses-status" value={estadoFilter} onChange={(e) => setEstadoFilter(e.target.value)} className="w-full rounded-lg border border-gray-300 px-3 py-2 bg-white">
+                <option value="">{t("common.all")}</option>
+                <option value="ACTIVA">{t("status.activa")}</option>
+                <option value="INACTIVA">{t("status.inactiva")}</option>
               </select>
             </div>
             <div className="w-full md:w-36">
-              <label className="block text-sm font-medium text-gray-700 mb-1">Semestre</label>
-              <select value={semFilter} onChange={(e) => setSemFilter(e.target.value)} className="w-full rounded-lg border border-gray-300 px-3 py-2 bg-white">
-                <option value="">Todos</option>
+              <label htmlFor="student-courses-semester" className="block text-sm font-medium text-gray-700 mb-1">{t("student.courses.semester")}</label>
+              <select id="student-courses-semester" value={semFilter} onChange={(e) => setSemFilter(e.target.value)} className="w-full rounded-lg border border-gray-300 px-3 py-2 bg-white">
+                <option value="">{t("common.all")}</option>
                 <option value="1">1</option>
                 <option value="2">2</option>
               </select>
@@ -167,35 +169,40 @@ export default function CursosPage() {
           </div>
 
           <div className="bg-white rounded-xl shadow overflow-x-auto">
-            {loading ? <p className="p-6 text-gray-500">Cargando...</p> : misCursos.length === 0 ? <p className="p-6 text-gray-500">No tienes cursos inscritos aún.</p> : (
+            {loading ? <p className="p-6 text-slate-600">{t("common.loading")}</p> : misCursos.length === 0 ? <p className="p-6 text-slate-600">{t("student.courses.noCourses")}</p> : (
               <table className="min-w-full text-sm">
+                <caption className="sr-only">{t("student.courses.mine")}</caption>
                 <thead className="bg-gray-50 text-gray-700">
                   <tr>
-                    <th className="text-left px-4 py-3">Código</th>
-                    <th className="text-left px-4 py-3">Curso</th>
-                    <th className="text-left px-4 py-3">Docente</th>
-                    <th className="text-left px-4 py-3">Año</th>
-                    <th className="text-left px-4 py-3">Semestre</th>
-                    <th className="text-left px-4 py-3">Créditos</th>
-                    <th className="text-left px-4 py-3">Estado</th>
-                    <th className="text-left px-4 py-3">Promedio</th>
+                    <th scope="col" className="text-left px-4 py-3">{t("student.courses.code")}</th>
+                    <th scope="col" className="text-left px-4 py-3">{t("student.courses.course")}</th>
+                    <th scope="col" className="text-left px-4 py-3">{t("student.courses.teacher")}</th>
+                    <th scope="col" className="text-left px-4 py-3">{t("student.courses.year")}</th>
+                    <th scope="col" className="text-left px-4 py-3">{t("student.courses.semester")}</th>
+                    <th scope="col" className="text-left px-4 py-3">{t("student.courses.credits")}</th>
+                    <th scope="col" className="text-left px-4 py-3">{t("student.courses.status")}</th>
+                    <th scope="col" className="text-left px-4 py-3">{t("student.grades.averageShort")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {misCursos.map((m) => (
                     <tr key={m.id_matricula} className="border-t">
-                      <td className="px-4 py-3 font-medium text-gray-800">{m.curso_codigo || "-"}</td>
+                      <td className="px-4 py-3 font-medium text-gray-800">{m.curso_codigo || t("common.notAvailable")}</td>
                       <td className="px-4 py-3">{m.nombre_curso}</td>
-                      <td className="px-4 py-3">{m.profesor_nombre || "Sin asignar"}</td>
-                      <td className="px-4 py-3">{m.curso_year ?? "-"}</td>
-                      <td className="px-4 py-3">{m.semestre}</td>
-                      <td className="px-4 py-3">{m.curso_creditos ?? "-"}</td>
+                      <td className="px-4 py-3">{m.profesor_nombre || t("student.dashboard.noTeacher")}</td>
+                      <td className="px-4 py-3">{m.curso_year === null || m.curso_year === undefined ? t("common.notAvailable") : formatNumber(m.curso_year)}</td>
+                      <td className="px-4 py-3">{formatNumber(m.semestre)}</td>
+                      <td className="px-4 py-3">{m.curso_creditos === null || m.curso_creditos === undefined ? t("common.notAvailable") : formatNumber(m.curso_creditos)}</td>
                       <td className="px-4 py-3">
                         <span className={`inline-flex px-2 py-1 rounded-full text-xs ${String(m.estado).toUpperCase() === "ACTIVA" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>
-                          {String(m.estado).toUpperCase() === "ACTIVA" ? "Activa" : "Inactiva"}
+                          {String(m.estado).toUpperCase() === "ACTIVA" ? t("status.activa") : t("status.inactiva")}
                         </span>
                       </td>
-                      <td className="px-4 py-3">{m.promedio ?? <span className="text-amber-600">Pendiente</span>}</td>
+                      <td className="px-4 py-3">
+                        {m.promedio === null || m.promedio === undefined
+                          ? <span className="text-amber-600">{t("status.pendiente")}</span>
+                          : formatNumber(m.promedio)}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -207,20 +214,20 @@ export default function CursosPage() {
         <>
           <div className="bg-white rounded-xl shadow p-4 flex flex-col md:flex-row gap-3 md:items-end">
             <div className="flex-1">
-              <label className="block text-sm font-medium text-gray-700 mb-1">Buscar curso</label>
-              <input value={catalogSearch} onChange={(e) => setCatalogSearch(e.target.value)} placeholder="Nombre o código" className="w-full rounded-lg border border-gray-300 px-3 py-2" />
+              <label htmlFor="student-catalog-search" className="block text-sm font-medium text-gray-700 mb-1">{t("student.courses.search")}</label>
+              <input id="student-catalog-search" value={catalogSearch} onChange={(e) => setCatalogSearch(e.target.value)} placeholder={t("student.courses.searchCatalog")} className="w-full rounded-lg border border-gray-300 px-3 py-2" />
             </div>
             <div className="w-full md:w-44">
-              <label className="block text-sm font-medium text-gray-700 mb-1">Año</label>
-              <select value={catalogYear} onChange={(e) => setCatalogYear(e.target.value)} className="w-full rounded-lg border border-gray-300 px-3 py-2 bg-white">
-                <option value="">Todos</option>
+              <label htmlFor="student-catalog-year" className="block text-sm font-medium text-gray-700 mb-1">{t("student.courses.year")}</label>
+              <select id="student-catalog-year" value={catalogYear} onChange={(e) => setCatalogYear(e.target.value)} className="w-full rounded-lg border border-gray-300 px-3 py-2 bg-white">
+                <option value="">{t("common.all")}</option>
                 {years.map((y) => <option key={y} value={y}>{y}</option>)}
               </select>
             </div>
             <div className="w-full md:w-36">
-              <label className="block text-sm font-medium text-gray-700 mb-1">Semestre</label>
-              <select value={catalogSem} onChange={(e) => setCatalogSem(e.target.value)} className="w-full rounded-lg border border-gray-300 px-3 py-2 bg-white">
-                <option value="">Todos</option>
+              <label htmlFor="student-catalog-semester" className="block text-sm font-medium text-gray-700 mb-1">{t("student.courses.semester")}</label>
+              <select id="student-catalog-semester" value={catalogSem} onChange={(e) => setCatalogSem(e.target.value)} className="w-full rounded-lg border border-gray-300 px-3 py-2 bg-white">
+                <option value="">{t("common.all")}</option>
                 <option value="1">1</option>
                 <option value="2">2</option>
               </select>
@@ -228,33 +235,35 @@ export default function CursosPage() {
           </div>
 
           <div className="bg-white rounded-xl shadow overflow-x-auto">
-            {loading ? <p className="p-6 text-gray-500">Cargando...</p> : catalogo.length === 0 ? <p className="p-6 text-gray-500">No hay cursos disponibles para inscribirte.</p> : (
+            {loading ? <p className="p-6 text-slate-600">{t("common.loading")}</p> : catalogo.length === 0 ? <p className="p-6 text-slate-600">{t("student.courses.noCatalog")}</p> : (
               <table className="min-w-full text-sm">
+                <caption className="sr-only">{t("student.courses.catalog")}</caption>
                 <thead className="bg-gray-50 text-gray-700">
                   <tr>
-                    <th className="text-left px-4 py-3">Código</th>
-                    <th className="text-left px-4 py-3">Curso</th>
-                    <th className="text-left px-4 py-3">Año</th>
-                    <th className="text-left px-4 py-3">Semestre</th>
-                    <th className="text-left px-4 py-3">Créditos</th>
-                    <th className="text-left px-4 py-3">Acción</th>
+                    <th scope="col" className="text-left px-4 py-3">{t("student.courses.code")}</th>
+                    <th scope="col" className="text-left px-4 py-3">{t("student.courses.course")}</th>
+                    <th scope="col" className="text-left px-4 py-3">{t("student.courses.year")}</th>
+                    <th scope="col" className="text-left px-4 py-3">{t("student.courses.semester")}</th>
+                    <th scope="col" className="text-left px-4 py-3">{t("student.courses.credits")}</th>
+                    <th scope="col" className="text-left px-4 py-3">{t("student.courses.action")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {catalogo.map((c) => (
                     <tr key={c.id_curso} className="border-t">
-                      <td className="px-4 py-3 font-medium text-gray-800">{c.codigo_curso || "-"}</td>
+                      <td className="px-4 py-3 font-medium text-gray-800">{c.codigo_curso || t("common.notAvailable")}</td>
                       <td className="px-4 py-3">{c.nombre_curso}</td>
-                      <td className="px-4 py-3">{c.year_curso}</td>
-                      <td className="px-4 py-3">{c.semestre_curso}</td>
-                      <td className="px-4 py-3">{c.creditos_curso}</td>
+                      <td className="px-4 py-3">{formatNumber(c.year_curso)}</td>
+                      <td className="px-4 py-3">{formatNumber(c.semestre_curso)}</td>
+                      <td className="px-4 py-3">{formatNumber(c.creditos_curso)}</td>
                       <td className="px-4 py-3">
                         <button
+                          type="button"
                           onClick={() => handleEnroll(c)}
                           disabled={enrollingId === c.id_curso}
                           className="px-3 py-1.5 rounded bg-green-600 text-white hover:bg-green-700 disabled:opacity-60"
                         >
-                          {enrollingId === c.id_curso ? "Inscribiendo..." : "Inscribirme"}
+                          {enrollingId === c.id_curso ? t("student.courses.enrolling") : t("student.courses.enroll")}
                         </button>
                       </td>
                     </tr>

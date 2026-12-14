@@ -6,8 +6,15 @@ import { getCursos } from "@/api/cursos";
 import { getMatriculas } from "@/api/matriculas";
 import { getNotas, createNota, updateNota } from "@/api/notas";
 import { useNotify } from "@/hooks/useNotify";
+import { useI18n } from "@/i18n";
 
 const emptyDraft = { parcial_1: "", parcial_2: "", examen_final: "" };
+
+const gradeFields = [
+  { name: "parcial_1", labelKey: "tutor.grades.p1" },
+  { name: "parcial_2", labelKey: "tutor.grades.p2" },
+  { name: "examen_final", labelKey: "tutor.grades.final" },
+];
 
 function toInput(v) {
   return v === null || v === undefined ? "" : String(v);
@@ -21,6 +28,7 @@ function toPayloadNumber(v) {
 
 function TutorNotasContent() {
   const notify = useNotify();
+  const { t, formatNumber } = useI18n();
   const searchParams = useSearchParams();
   const cursoParam = searchParams.get("curso") || "";
   const [loading, setLoading] = useState(true);
@@ -44,14 +52,14 @@ function TutorNotasContent() {
         setNotas(nRes.data || []);
       } catch (err) {
         console.error("Error cargando notas", err);
-        if (mounted) notify.error("No se pudieron cargar los datos de notas");
+        if (mounted) notify.error(t("tutor.grades.loadError"));
       } finally {
         if (mounted) setLoading(false);
       }
     };
     void load();
     return () => { mounted = false; };
-  }, [notify]);
+  }, [notify, t]);
 
   const notasByMatricula = useMemo(() => {
     const map = new Map();
@@ -92,7 +100,7 @@ function TutorNotasContent() {
       const v = draft[field];
       if (v === "" || v === null || v === undefined) continue;
       const n = Number(v);
-      if (Number.isNaN(n) || n < 0 || n > 100) return "Las notas deben estar entre 0 y 100.";
+      if (Number.isNaN(n) || n < 0 || n > 100) return t("tutor.grades.invalidRange");
     }
     return null;
   };
@@ -111,10 +119,10 @@ function TutorNotasContent() {
     try {
       if (row.nota) {
         await updateNota(row.nota.id_nota, payload);
-        notify.success("Nota actualizada.");
+        notify.success(t("tutor.grades.savedUpdate"));
       } else {
         await createNota(payload);
-        notify.success("Nota registrada.");
+        notify.success(t("tutor.grades.savedNew"));
       }
       const nRes = await getNotas();
       setNotas(nRes.data || []);
@@ -123,7 +131,7 @@ function TutorNotasContent() {
       console.error("Error guardando nota", err);
       const detail = err?.response?.data;
       const msg = typeof detail === "string" ? detail : detail ? Object.values(detail).flat().join(" ") : null;
-      notify.error(msg || "No se pudo guardar la nota");
+      notify.error(msg || t("tutor.grades.saveError"));
     } finally {
       setSavingId(null);
     }
@@ -132,34 +140,37 @@ function TutorNotasContent() {
   const promedioDraft = (draft) => {
     const vals = ["parcial_1", "parcial_2", "examen_final"].map((k) => toPayloadNumber(draft[k])).filter((v) => v !== null);
     if (!vals.length) return "-";
-    return (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2);
+    const average = vals.reduce((a, b) => a + b, 0) / vals.length;
+    return formatNumber(average, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   };
 
   return (
     <div className="p-6 space-y-4">
       <div>
-        <h1 className="text-2xl font-bold">Notas</h1>
-        <p className="text-sm text-gray-500 mt-1">Registra y actualiza las notas de los estudiantes matriculados en tus cursos.</p>
+        <h1 className="text-2xl font-bold">{t("tutor.grades.title")}</h1>
+        <p className="text-sm text-gray-500 mt-1">{t("tutor.grades.subtitle")}</p>
       </div>
 
       <div className="bg-white rounded-xl shadow p-4 flex flex-col md:flex-row gap-3 md:items-end">
         <div className="flex-1">
-          <label className="block text-sm font-medium text-gray-700 mb-1">Buscar estudiante</label>
+          <label htmlFor="tutor-grades-search" className="block text-sm font-medium text-gray-700 mb-1">{t("tutor.grades.search")}</label>
           <input
+            id="tutor-grades-search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Nombre o correo"
+            placeholder={t("tutor.grades.searchPlaceholder")}
             className="w-full rounded-lg border border-gray-300 px-3 py-2"
           />
         </div>
         <div className="w-full md:w-72">
-          <label className="block text-sm font-medium text-gray-700 mb-1">Curso</label>
+          <label htmlFor="tutor-grades-course" className="block text-sm font-medium text-gray-700 mb-1">{t("tutor.grades.course")}</label>
           <select
+            id="tutor-grades-course"
             value={cursoFilter}
             onChange={(e) => setManualCurso(e.target.value)}
             className="w-full rounded-lg border border-gray-300 px-3 py-2 bg-white"
           >
-            <option value="">Todos mis cursos</option>
+            <option value="">{t("tutor.grades.allCourses")}</option>
             {cursos.map((c) => (
               <option key={c.id_curso} value={c.id_curso}>
                 {c.codigo_curso ? `${c.codigo_curso} - ` : ""}{c.nombre_curso}
@@ -171,21 +182,22 @@ function TutorNotasContent() {
 
       <div className="bg-white rounded-xl shadow overflow-x-auto">
         {loading ? (
-          <p className="p-6 text-gray-500">Cargando...</p>
+          <p className="p-6 text-gray-500">{t("common.loading")}</p>
         ) : rows.length === 0 ? (
-          <p className="p-6 text-gray-500">No hay matrículas para mostrar.</p>
+          <p className="p-6 text-gray-500">{t("tutor.grades.noData")}</p>
         ) : (
           <table className="min-w-full text-sm">
+            <caption className="sr-only">{t("tutor.grades.title")}</caption>
             <thead className="bg-gray-50 text-gray-700">
               <tr>
-                <th className="text-left px-4 py-3">Estudiante</th>
-                <th className="text-left px-4 py-3">Curso</th>
-                <th className="text-left px-4 py-3">Parcial 1</th>
-                <th className="text-left px-4 py-3">Parcial 2</th>
-                <th className="text-left px-4 py-3">Examen final</th>
-                <th className="text-left px-4 py-3">Promedio</th>
-                <th className="text-left px-4 py-3">Estado</th>
-                <th className="text-left px-4 py-3">Acción</th>
+                <th scope="col" className="text-left px-4 py-3">{t("tutor.grades.student")}</th>
+                <th scope="col" className="text-left px-4 py-3">{t("tutor.grades.course")}</th>
+                {gradeFields.map((field) => (
+                  <th key={field.name} scope="col" className="text-left px-4 py-3">{t(field.labelKey)}</th>
+                ))}
+                <th scope="col" className="text-left px-4 py-3">{t("tutor.grades.average")}</th>
+                <th scope="col" className="text-left px-4 py-3">{t("tutor.grades.state")}</th>
+                <th scope="col" className="text-left px-4 py-3">{t("tutor.grades.action")}</th>
               </tr>
             </thead>
             <tbody>
@@ -193,41 +205,43 @@ function TutorNotasContent() {
                 <tr key={row.key} className="border-t">
                   <td className="px-4 py-3">
                     <div className="font-medium text-gray-800">{row.estudiante_nombre} {row.estudiante_apellido}</div>
-                    <div className="text-xs text-gray-500">{row.estudiante_correo || "-"}</div>
+                    <div className="text-xs text-gray-500">{row.estudiante_correo || t("common.notAvailable")}</div>
                   </td>
                   <td className="px-4 py-3">
                     <div>{row.nombre_curso}</div>
-                    <div className="text-xs text-gray-500">Semestre {row.semestre}</div>
+                    <div className="text-xs text-gray-500">{t("tutor.grades.semester")} {row.semestre}</div>
                   </td>
-                  {(["parcial_1", "parcial_2", "examen_final"]).map((field) => (
-                    <td key={field} className="px-4 py-3">
+                  {gradeFields.map((field) => (
+                    <td key={field.name} className="px-4 py-3">
                       <input
                         type="number"
                         min="0"
                         max="100"
                         step="0.01"
-                        value={row.draft[field]}
-                        onChange={(e) => setDraft(row.key, field, e.target.value)}
+                        value={row.draft[field.name]}
+                        onChange={(e) => setDraft(row.key, field.name, e.target.value)}
+                        aria-label={`${t(field.labelKey)} — ${row.estudiante_nombre} ${row.estudiante_apellido}`}
                         className="w-24 rounded border border-gray-300 px-2 py-1"
-                        placeholder="0-100"
+                        placeholder={t("tutor.grades.placeholder")}
                       />
                     </td>
                   ))}
                   <td className="px-4 py-3 font-medium">{promedioDraft(row.draft)}</td>
                   <td className="px-4 py-3">
                     {row.nota ? (
-                      <span className="inline-flex px-2 py-1 rounded-full text-xs bg-green-100 text-green-700">Registrada</span>
+                      <span className="inline-flex px-2 py-1 rounded-full text-xs bg-green-100 text-green-700">{t("tutor.grades.registered")}</span>
                     ) : (
-                      <span className="inline-flex px-2 py-1 rounded-full text-xs bg-amber-100 text-amber-700">Pendiente</span>
+                      <span className="inline-flex px-2 py-1 rounded-full text-xs bg-amber-100 text-amber-700">{t("tutor.grades.pending")}</span>
                     )}
                   </td>
                   <td className="px-4 py-3">
                     <button
+                      type="button"
                       onClick={() => saveRow(row)}
                       disabled={savingId === row.key}
                       className="px-3 py-1.5 rounded bg-purple-600 text-white hover:bg-purple-700 disabled:opacity-60"
                     >
-                      {savingId === row.key ? "Guardando..." : row.nota ? "Actualizar" : "Guardar"}
+                      {savingId === row.key ? t("common.saving") : row.nota ? t("tutor.grades.update") : t("tutor.grades.save")}
                     </button>
                   </td>
                 </tr>
@@ -241,8 +255,9 @@ function TutorNotasContent() {
 }
 
 export default function TutorNotasPage() {
+  const { t } = useI18n();
   return (
-    <Suspense fallback={<div className="p-6 text-gray-500">Cargando...</div>}>
+    <Suspense fallback={<div className="p-6 text-gray-500">{t("common.loading")}</div>}>
       <TutorNotasContent />
     </Suspense>
   );

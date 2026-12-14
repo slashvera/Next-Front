@@ -5,6 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import logo from "@/assets/logo-side.svg";
 import { signOut } from "next-auth/react";
+import { useI18n } from "@/i18n";
 
 import { MdMenuOpen, MdOutlineLogout, MdOutlineHome } from "react-icons/md";
 import { RiStickyNoteAddLine } from "react-icons/ri";
@@ -12,16 +13,17 @@ import { FaRegUser } from "react-icons/fa";
 import { HiOutlineBookOpen, HiOutlineUserGroup } from "react-icons/hi";
 
 const menuItems = [
-  { icons: <MdOutlineHome size={22} />, label: "Inicio", path: "/tutor/dashboard" },
-  { icons: <HiOutlineBookOpen size={22} />, label: "Mis cursos", path: "/tutor/cursos" },
-  { icons: <HiOutlineUserGroup size={22} />, label: "Estudiantes", path: "/tutor/estudiantes" },
-  { icons: <RiStickyNoteAddLine size={22} />, label: "Notas", path: "/tutor/notas" },
-  { icons: <FaRegUser size={22} />, label: "Mis datos", path: "/tutor/datas" },
+  { icon: <MdOutlineHome size={22} />, labelKey: "nav.dashboard", path: "/tutor/dashboard" },
+  { icon: <HiOutlineBookOpen size={22} />, labelKey: "nav.myCourses", path: "/tutor/cursos" },
+  { icon: <HiOutlineUserGroup size={22} />, labelKey: "nav.students", path: "/tutor/estudiantes" },
+  { icon: <RiStickyNoteAddLine size={22} />, labelKey: "nav.grades", path: "/tutor/notas" },
+  { icon: <FaRegUser size={22} />, labelKey: "nav.myData", path: "/tutor/datas" },
 ];
 
 export default function TutorSidebar() {
   const [open, setOpen] = useState(true);
   const pathname = usePathname();
+  const { t } = useI18n();
 
   const handleLogout = async () => {
     await signOut({ redirect: false });
@@ -37,32 +39,41 @@ export default function TutorSidebar() {
       <div className="px-3 py-2 h-20 flex justify-between items-center">
         <Image
           src={logo}
-          alt="Logo"
+          alt={t("common.appName")}
           className={`${open ? "w-10" : "w-0"} bg-white rounded-md duration-500`}
         />
-        <div onClick={() => setOpen(!open)} className="cursor-pointer">
+        <button
+          type="button"
+          onClick={() => setOpen(!open)}
+          aria-label={open ? t("common.closeMenu") : t("common.openMenu")}
+          aria-expanded={open}
+          aria-controls="tutor-sidebar-menu"
+          className="cursor-pointer"
+        >
           <MdMenuOpen size={34} className={`duration-500 ${!open && "rotate-180"}`} />
-        </div>
+        </button>
       </div>
 
-      <ul className="flex-1">
+      <ul id="tutor-sidebar-menu" className="flex-1">
         {menuItems.map((item) => {
           const isActive = pathname === item.path;
+          const label = t(item.labelKey);
           return (
             <li key={item.path} className="my-2">
               <Link
                 href={item.path}
+                aria-current={isActive ? "page" : undefined}
                 className={`px-3 py-2 rounded-md duration-300 flex gap-2 items-center relative group ${
                   isActive ? "bg-purple-800 border-l-4 border-white shadow-lg" : "hover:bg-purple-500"
                 }`}
               >
-                <div>{item.icons}</div>
+                <div>{item.icon}</div>
                 <p className={`${!open && "w-0 translate-x-24"} duration-500 overflow-hidden whitespace-nowrap`}>
-                  {item.label}
+                  {label}
                 </p>
                 {!open && (
                   <p className="absolute left-32 shadow-md rounded-md w-0 p-0 text-black bg-white duration-100 overflow-hidden group-hover:w-fit group-hover:p-2 group-hover:left-16 z-50">
-                    {item.label}
+                    {label}
                   </p>
                 )}
               </Link>
@@ -71,13 +82,16 @@ export default function TutorSidebar() {
         })}
       </ul>
 
-      <div
+      <button
+        type="button"
         onClick={handleLogout}
-        className="px-2 py-2 mb-4 hover:bg-red-500 rounded-md flex items-center gap-2 cursor-pointer duration-300"
+        className="px-2 py-2 mb-4 hover:bg-red-500 rounded-md flex items-center gap-2 cursor-pointer duration-300 w-full text-left"
       >
         <MdOutlineLogout size={22} />
-        <p className={`${!open && "w-0 opacity-0"} duration-500 overflow-hidden font-bold text-xs`}>Salir</p>
-      </div>
+        <span className={`${!open && "w-0 opacity-0"} duration-500 overflow-hidden font-bold text-xs`}>
+          {t("common.logout")}
+        </span>
+      </button>
     </nav>
   );
 }

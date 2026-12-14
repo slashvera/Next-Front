@@ -5,13 +5,14 @@ import Link from "next/link";
 import { getCursos } from "@/api/cursos";
 import { getMatriculas } from "@/api/matriculas";
 import { getNotas } from "@/api/notas";
+import { useI18n } from "@/i18n";
 
 function StatCard({ title, value, hint }) {
   return (
     <div className="bg-white rounded-xl shadow p-5">
       <p className="text-sm text-gray-500">{title}</p>
       <p className="text-3xl font-bold text-gray-800 mt-2">{value}</p>
-      {hint ? <p className="text-xs text-gray-400 mt-2">{hint}</p> : null}
+      {hint ? <p className="text-xs text-slate-500 mt-2">{hint}</p> : null}
     </div>
   );
 }
@@ -21,6 +22,7 @@ export default function TeacherDashboard() {
   const [cursos, setCursos] = useState([]);
   const [matriculas, setMatriculas] = useState([]);
   const [notas, setNotas] = useState([]);
+  const { t, formatNumber } = useI18n();
 
   useEffect(() => {
     const load = async () => {
@@ -53,33 +55,50 @@ export default function TeacherDashboard() {
   return (
     <div className="p-6 space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Dashboard del tutor</h1>
-        <p className="text-sm text-gray-500 mt-1">Resumen de tus cursos, estudiantes y calificaciones.</p>
+        <h1 className="text-2xl font-bold">{t("tutor.dashboard.title")}</h1>
+        <p className="text-sm text-gray-500 mt-1">{t("tutor.dashboard.subtitle")}</p>
       </div>
 
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard title="Mis cursos" value={loading ? "..." : cursos.length} hint="Cursos asignados" />
-        <StatCard title="Estudiantes matriculados" value={loading ? "..." : matriculas.length} hint="En tus cursos" />
-        <StatCard title="Notas registradas" value={loading ? "..." : notas.length} hint="Registros de nota" />
-        <StatCard title="Pendientes por calificar" value={loading ? "..." : pendientes.length} hint="Matrículas sin nota" />
+        <StatCard
+          title={t("tutor.dashboard.courses")}
+          value={loading ? "..." : formatNumber(cursos.length)}
+          hint={t("tutor.dashboard.coursesHint")}
+        />
+        <StatCard
+          title={t("tutor.dashboard.students")}
+          value={loading ? "..." : formatNumber(matriculas.length)}
+          hint={t("tutor.dashboard.studentsHint")}
+        />
+        <StatCard
+          title={t("tutor.dashboard.grades")}
+          value={loading ? "..." : formatNumber(notas.length)}
+          hint={t("tutor.dashboard.gradesHint")}
+        />
+        <StatCard
+          title={t("tutor.dashboard.pending")}
+          value={loading ? "..." : formatNumber(pendientes.length)}
+          hint={t("tutor.dashboard.pendingHint")}
+        />
       </section>
 
       <section className="bg-white p-6 rounded-xl shadow">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold">Mis cursos</h2>
-          <Link href="/tutor/cursos" className="text-sm text-purple-700 hover:underline">Ver todos</Link>
+          <h2 className="text-lg font-semibold">{t("tutor.dashboard.myCourses")}</h2>
+          <Link href="/tutor/cursos" className="text-sm text-purple-700 hover:underline">{t("common.viewAll")}</Link>
         </div>
-        {loading ? <p className="text-gray-500">Cargando...</p> : cursosResumen.length === 0 ? <p className="text-gray-500">No tienes cursos asignados.</p> : (
+        {loading ? <p className="text-gray-500">{t("common.loading")}</p> : cursosResumen.length === 0 ? <p className="text-gray-500">{t("tutor.dashboard.noCourses")}</p> : (
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm">
+              <caption className="sr-only">{t("tutor.dashboard.myCourses")}</caption>
               <thead className="bg-gray-50 text-gray-700">
                 <tr>
-                  <th className="text-left px-4 py-3">Curso</th>
-                  <th className="text-left px-4 py-3">Año</th>
-                  <th className="text-left px-4 py-3">Semestre</th>
-                  <th className="text-left px-4 py-3">Estudiantes</th>
-                  <th className="text-left px-4 py-3">Pendientes</th>
-                  <th className="text-left px-4 py-3">Acción</th>
+                  <th scope="col" className="text-left px-4 py-3">{t("tutor.dashboard.course")}</th>
+                  <th scope="col" className="text-left px-4 py-3">{t("tutor.dashboard.year")}</th>
+                  <th scope="col" className="text-left px-4 py-3">{t("tutor.dashboard.semester")}</th>
+                  <th scope="col" className="text-left px-4 py-3">{t("tutor.dashboard.studentsShort")}</th>
+                  <th scope="col" className="text-left px-4 py-3">{t("tutor.dashboard.pendingShort")}</th>
+                  <th scope="col" className="text-left px-4 py-3">{t("tutor.dashboard.action")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -88,12 +107,12 @@ export default function TeacherDashboard() {
                     <td className="px-4 py-3 font-medium text-gray-800">{c.nombre_curso}</td>
                     <td className="px-4 py-3">{c.year_curso}</td>
                     <td className="px-4 py-3">{c.semestre_curso}</td>
-                    <td className="px-4 py-3">{c.estudiantes}</td>
+                    <td className="px-4 py-3">{formatNumber(c.estudiantes)}</td>
                     <td className="px-4 py-3">
-                      <span className={`inline-flex px-2 py-1 rounded-full text-xs ${c.pendientes > 0 ? "bg-amber-100 text-amber-700" : "bg-green-100 text-green-700"}`}>{c.pendientes}</span>
+                      <span className={`inline-flex px-2 py-1 rounded-full text-xs ${c.pendientes > 0 ? "bg-amber-100 text-amber-700" : "bg-green-100 text-green-700"}`}>{formatNumber(c.pendientes)}</span>
                     </td>
                     <td className="px-4 py-3">
-                      <Link href={`/tutor/notas?curso=${c.id_curso}`} className="text-purple-700 hover:underline">Calificar</Link>
+                      <Link href={`/tutor/notas?curso=${c.id_curso}`} className="text-purple-700 hover:underline">{t("tutor.dashboard.grade")}</Link>
                     </td>
                   </tr>
                 ))}
@@ -105,18 +124,20 @@ export default function TeacherDashboard() {
 
       <section className="bg-white p-6 rounded-xl shadow">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold">Pendientes por calificar</h2>
-          <Link href="/tutor/notas" className="text-sm text-purple-700 hover:underline">Ir a notas</Link>
+          <h2 className="text-lg font-semibold">{t("tutor.dashboard.pendingTitle")}</h2>
+          <Link href="/tutor/notas" className="text-sm text-purple-700 hover:underline">{t("tutor.dashboard.goGrades")}</Link>
         </div>
-        {loading ? <p className="text-gray-500">Cargando...</p> : pendientes.length === 0 ? <p className="text-gray-500">No hay pendientes. ¡Todo al día!</p> : (
+        {loading ? <p className="text-gray-500">{t("common.loading")}</p> : pendientes.length === 0 ? <p className="text-gray-500">{t("tutor.dashboard.noPending")}</p> : (
           <ul className="divide-y">
             {pendientes.slice(0, 6).map((m) => (
               <li key={m.id_matricula} className="py-3 flex items-center justify-between gap-4">
                 <div>
                   <p className="font-medium text-gray-800">{m.estudiante_nombre} {m.estudiante_apellido}</p>
-                  <p className="text-sm text-gray-500">{m.nombre_curso} ? Semestre {m.semestre}</p>
+                  <p className="text-sm text-gray-500">
+                    {m.nombre_curso} · {t("tutor.dashboard.semesterLabel")} {m.semestre}
+                  </p>
                 </div>
-                <Link href={`/tutor/notas?curso=${m.id_curso}`} className="text-sm text-purple-700 hover:underline">Calificar</Link>
+                <Link href={`/tutor/notas?curso=${m.id_curso}`} className="text-sm text-purple-700 hover:underline">{t("tutor.dashboard.grade")}</Link>
               </li>
             ))}
           </ul>

@@ -1,19 +1,29 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { getMyStudent, updateMyStudent } from "@/api/students";
 import { useNotify } from "@/hooks/useNotify";
+import { useI18n } from "@/i18n";
+
+const EMAIL_PATTERN = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
 
 export default function MisDatosPage() {
   const [loading, setLoading] = useState(true);
   const [editable, setEditable] = useState(false);
   const [student, setStudent] = useState(null);
   const notify = useNotify();
+  const { t, formatDate } = useI18n();
 
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm({
     defaultValues: { first_name: "", last_name: "", correo_std: "", city_std: "", fecha_nac: "", gender: "O" },
   });
+
+  const rules = useMemo(() => ({
+    first_name: { required: t("student.data.nameRequired") },
+    last_name: { required: t("student.data.lastNameRequired") },
+    correo_std: { pattern: { value: EMAIL_PATTERN, message: t("student.data.invalidEmail") } },
+  }), [t]);
 
   useEffect(() => {
     const loadStudent = async () => {
@@ -30,13 +40,13 @@ export default function MisDatosPage() {
         });
       } catch (err) {
         console.error("Error cargando datos del estudiante", err);
-        notify.error("No se pudieron cargar tus datos");
+        notify.error(t("student.data.loadError"));
       } finally {
         setLoading(false);
       }
     };
     loadStudent();
-  }, [notify, reset]);
+  }, [notify, reset, t]);
 
   const onSubmit = async (data) => {
     try {
@@ -57,13 +67,13 @@ export default function MisDatosPage() {
         fecha_nac: res.data.fecha_nac || "",
         gender: res.data.gender || "O",
       });
-      notify.success("Datos actualizados correctamente");
+      notify.success(t("student.data.saved"));
       setEditable(false);
     } catch (err) {
       console.error("Error actualizando datos", err);
       const detail = err?.response?.data;
       const msg = detail && typeof detail === "object" ? Object.values(detail).flat().join(" ") : null;
-      notify.error(msg || "No se pudieron actualizar tus datos");
+      notify.error(msg || t("student.data.saveError"));
     }
   };
 
@@ -86,72 +96,75 @@ export default function MisDatosPage() {
       <main className="w-full max-w-3xl bg-white shadow-md rounded-lg p-8">
         <div className="flex justify-between items-center mb-6">
           <div>
-            <h1 className="text-2xl font-bold">Mis datos</h1>
-            <p className="text-sm text-gray-500 mt-1">Actualiza tu información personal y de contacto.</p>
+            <h1 className="text-2xl font-bold">{t("student.data.title")}</h1>
+            <p className="text-sm text-slate-600 mt-1">{t("student.data.subtitle")}</p>
           </div>
           <div className="flex gap-2">
             {editable ? (
               <>
                 <button type="button" onClick={handleSubmit(onSubmit)} disabled={isSubmitting} className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 duration-300 disabled:opacity-60">
-                  {isSubmitting ? "Guardando..." : "Guardar cambios"}
+                  {isSubmitting ? t("common.saving") : t("student.data.save")}
                 </button>
-                <button type="button" onClick={onCancel} className="px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 duration-300">Cancelar</button>
+                <button type="button" onClick={onCancel} className="px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 duration-300">{t("common.cancel")}</button>
               </>
             ) : (
-              <button type="button" onClick={() => setEditable(true)} disabled={loading || !student} className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 duration-300 disabled:opacity-60">Editar</button>
+              <button type="button" onClick={() => setEditable(true)} disabled={loading || !student} className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 duration-300 disabled:opacity-60">{t("student.data.edit")}</button>
             )}
           </div>
         </div>
 
         {loading ? (
-          <p className="text-gray-500 text-center py-10">Cargando datos...</p>
+          <p className="text-slate-600 text-center py-10">{t("common.loading")}</p>
         ) : !student ? (
-          <p className="text-gray-600 text-center py-10">No se encontraron datos del estudiante.</p>
+          <p className="text-gray-600 text-center py-10">{t("student.data.notFound")}</p>
         ) : (
           <form className="grid grid-cols-1 md:grid-cols-2 gap-6" onSubmit={handleSubmit(onSubmit)}>
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1">Nombre</label>
-              <input type="text" {...register("first_name", { required: "El nombre es obligatorio" })} readOnly={!editable} className={`block w-full rounded-md border border-gray-300 shadow-sm p-2 ${editable ? "bg-white" : "bg-gray-100"}`} />
-              {errors.first_name && <p className="mt-1 text-sm text-red-500">{errors.first_name.message}</p>}
+              <label htmlFor="student-data-first-name" className="block text-sm font-semibold text-gray-700 mb-1">{t("student.data.name")}</label>
+              <input id="student-data-first-name" type="text" {...register("first_name", rules.first_name)} readOnly={!editable} aria-invalid={errors.first_name ? "true" : undefined} className={`block w-full rounded-md border border-gray-300 shadow-sm p-2 ${editable ? "bg-white" : "bg-gray-100"}`} />
+              {errors.first_name && <p className="mt-1 text-sm text-red-600">{errors.first_name.message}</p>}
             </div>
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1">Apellido</label>
-              <input type="text" {...register("last_name", { required: "El apellido es obligatorio" })} readOnly={!editable} className={`block w-full rounded-md border border-gray-300 shadow-sm p-2 ${editable ? "bg-white" : "bg-gray-100"}`} />
-              {errors.last_name && <p className="mt-1 text-sm text-red-500">{errors.last_name.message}</p>}
+              <label htmlFor="student-data-last-name" className="block text-sm font-semibold text-gray-700 mb-1">{t("student.data.lastName")}</label>
+              <input id="student-data-last-name" type="text" {...register("last_name", rules.last_name)} readOnly={!editable} aria-invalid={errors.last_name ? "true" : undefined} className={`block w-full rounded-md border border-gray-300 shadow-sm p-2 ${editable ? "bg-white" : "bg-gray-100"}`} />
+              {errors.last_name && <p className="mt-1 text-sm text-red-600">{errors.last_name.message}</p>}
             </div>
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1">Correo</label>
-              <input type="email" {...register("correo_std", { pattern: { value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i, message: "Correo no válido" } })} readOnly={!editable} placeholder="Ej: juan.perez@correo.com" className={`block w-full rounded-md border border-gray-300 shadow-sm p-2 ${editable ? "bg-white" : "bg-gray-100"}`} />
-              {errors.correo_std && <p className="mt-1 text-sm text-red-500">{errors.correo_std.message}</p>}
+              <label htmlFor="student-data-email" className="block text-sm font-semibold text-gray-700 mb-1">{t("student.data.email")}</label>
+              <input id="student-data-email" type="email" {...register("correo_std", rules.correo_std)} readOnly={!editable} aria-invalid={errors.correo_std ? "true" : undefined} placeholder={t("common.email")} className={`block w-full rounded-md border border-gray-300 shadow-sm p-2 ${editable ? "bg-white" : "bg-gray-100"}`} />
+              {errors.correo_std && <p className="mt-1 text-sm text-red-600">{errors.correo_std.message}</p>}
             </div>
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1">Ciudad</label>
-              <input type="text" {...register("city_std")} readOnly={!editable} placeholder="Ej: Managua" className={`block w-full rounded-md border border-gray-300 shadow-sm p-2 ${editable ? "bg-white" : "bg-gray-100"}`} />
+              <label htmlFor="student-data-city" className="block text-sm font-semibold text-gray-700 mb-1">{t("student.data.city")}</label>
+              <input id="student-data-city" type="text" {...register("city_std")} readOnly={!editable} placeholder={t("student.data.cityPlaceholder")} className={`block w-full rounded-md border border-gray-300 shadow-sm p-2 ${editable ? "bg-white" : "bg-gray-100"}`} />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1">Fecha de nacimiento</label>
-              <input type="date" {...register("fecha_nac")} readOnly={!editable} className={`block w-full rounded-md border border-gray-300 shadow-sm p-2 ${editable ? "bg-white" : "bg-gray-100"}`} />
+              <label htmlFor="student-data-birth" className="block text-sm font-semibold text-gray-700 mb-1">{t("student.data.birth")}</label>
+              <input id="student-data-birth" type="date" {...register("fecha_nac")} readOnly={!editable} className={`block w-full rounded-md border border-gray-300 shadow-sm p-2 ${editable ? "bg-white" : "bg-gray-100"}`} />
+              {!editable && student.fecha_nac ? (
+                <p className="mt-1 text-xs text-slate-500">{formatDate(student.fecha_nac)}</p>
+              ) : null}
             </div>
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1">Género</label>
-              <select {...register("gender")} disabled={!editable} className={`block w-full rounded-md border border-gray-300 shadow-sm p-2 ${editable ? "bg-white" : "bg-gray-100"}`}>
-                <option value="M">Masculino</option>
-                <option value="F">Femenino</option>
-                <option value="O">Otro</option>
+              <label htmlFor="student-data-gender" className="block text-sm font-semibold text-gray-700 mb-1">{t("student.data.gender")}</label>
+              <select id="student-data-gender" {...register("gender")} disabled={!editable} className={`block w-full rounded-md border border-gray-300 shadow-sm p-2 ${editable ? "bg-white" : "bg-gray-100"}`}>
+                <option value="M">{t("gender.Male")}</option>
+                <option value="F">{t("gender.Female")}</option>
+                <option value="O">{t("gender.Other")}</option>
               </select>
             </div>
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1">Usuario de la cuenta</label>
-              <input type="text" value={student.username || ""} readOnly className="block w-full rounded-md border border-gray-300 shadow-sm p-2 bg-gray-100" />
-              <p className="mt-1 text-xs text-gray-500">Este dato lo gestiona el administrador.</p>
+              <label htmlFor="student-data-username" className="block text-sm font-semibold text-gray-700 mb-1">{t("student.data.accountUser")}</label>
+              <input id="student-data-username" type="text" value={student.username || ""} readOnly className="block w-full rounded-md border border-gray-300 shadow-sm p-2 bg-gray-100" />
+              <p className="mt-1 text-xs text-slate-500">{t("student.data.managed")}</p>
             </div>
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1">Correo de la cuenta</label>
-              <input type="text" value={student.user_email || ""} readOnly className="block w-full rounded-md border border-gray-300 shadow-sm p-2 bg-gray-100" />
+              <label htmlFor="student-data-account-email" className="block text-sm font-semibold text-gray-700 mb-1">{t("student.data.accountEmail")}</label>
+              <input id="student-data-account-email" type="text" value={student.user_email || ""} readOnly className="block w-full rounded-md border border-gray-300 shadow-sm p-2 bg-gray-100" />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1">Estado</label>
-              <input type="text" value={student.is_active ? "Activo" : "Inactivo"} readOnly className="block w-full rounded-md border border-gray-300 shadow-sm p-2 bg-gray-100" />
+              <label htmlFor="student-data-status" className="block text-sm font-semibold text-gray-700 mb-1">{t("student.data.status")}</label>
+              <input id="student-data-status" type="text" value={student.is_active ? t("status.activo") : t("status.inactivo")} readOnly className="block w-full rounded-md border border-gray-300 shadow-sm p-2 bg-gray-100" />
             </div>
           </form>
         )}

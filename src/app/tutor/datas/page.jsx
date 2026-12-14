@@ -4,12 +4,14 @@ import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { getMyTutor, updateMyTutor } from "@/api/tutors";
 import { useNotify } from "@/hooks/useNotify";
+import { useI18n } from "@/i18n";
 
 export default function MisDatosPage() {
   const [loading, setLoading] = useState(true);
   const [editable, setEditable] = useState(false);
   const [tutor, setTutor] = useState(null);
   const notify = useNotify();
+  const { t } = useI18n();
 
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm({
     defaultValues: { first_name: "", last_name: "", correo_tutor: "", gender: "O" },
@@ -28,13 +30,13 @@ export default function MisDatosPage() {
         });
       } catch (err) {
         console.error("Error cargando datos del tutor", err);
-        notify.error("No se pudieron cargar tus datos");
+        notify.error(t("tutor.data.loadError"));
       } finally {
         setLoading(false);
       }
     };
     loadTutor();
-  }, [notify, reset]);
+  }, [notify, reset, t]);
 
   const onSubmit = async (data) => {
     try {
@@ -45,16 +47,16 @@ export default function MisDatosPage() {
       };
       const res = await updateMyTutor(payload);
       setTutor(res.data);
-      notify.success("Datos actualizados correctamente");
+      notify.success(t("tutor.data.saved"));
       setEditable(false);
     } catch (err) {
       console.error("Error actualizando datos", err);
       const detail = err?.response?.data;
       if (detail && typeof detail === "object") {
         const msg = Object.values(detail).flat().join(" ");
-        notify.error(msg || "No se pudieron actualizar tus datos");
+        notify.error(msg || t("tutor.data.saveError"));
       } else {
-        notify.error("No se pudieron actualizar tus datos");
+        notify.error(t("tutor.data.saveError"));
       }
     }
   };
@@ -76,8 +78,8 @@ export default function MisDatosPage() {
       <main className="w-full max-w-3xl bg-white shadow-md rounded-lg p-8">
         <div className="flex justify-between items-center mb-6">
           <div>
-            <h1 className="text-2xl font-bold">Mis datos</h1>
-            <p className="text-sm text-gray-500 mt-1">Actualiza tu información de contacto y perfil.</p>
+            <h1 className="text-2xl font-bold">{t("tutor.data.title")}</h1>
+            <p className="text-sm text-gray-500 mt-1">{t("tutor.data.subtitle")}</p>
           </div>
           <div className="flex gap-2">
             {editable ? (
@@ -88,14 +90,14 @@ export default function MisDatosPage() {
                   disabled={isSubmitting}
                   className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 duration-300 disabled:opacity-60"
                 >
-                  {isSubmitting ? "Guardando..." : "Guardar cambios"}
+                  {isSubmitting ? t("common.saving") : t("tutor.data.save")}
                 </button>
                 <button
                   type="button"
                   onClick={onCancel}
                   className="px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 duration-300"
                 >
-                  Cancelar
+                  {t("common.cancel")}
                 </button>
               </>
             ) : (
@@ -105,23 +107,24 @@ export default function MisDatosPage() {
                 disabled={loading || !tutor}
                 className="px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 duration-300 disabled:opacity-60"
               >
-                Editar
+                {t("tutor.data.edit")}
               </button>
             )}
           </div>
         </div>
 
         {loading ? (
-          <p className="text-gray-500 text-center py-10">Cargando datos...</p>
+          <p className="text-gray-500 text-center py-10">{t("common.loading")}</p>
         ) : !tutor ? (
-          <p className="text-gray-600 text-center py-10">No se encontraron datos del tutor.</p>
+          <p className="text-gray-600 text-center py-10">{t("tutor.data.notFound")}</p>
         ) : (
           <form className="grid grid-cols-1 md:grid-cols-2 gap-6" onSubmit={handleSubmit(onSubmit)}>
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1">Nombre</label>
+              <label htmlFor="tutor-first-name" className="block text-sm font-semibold text-gray-700 mb-1">{t("tutor.data.name")}</label>
               <input
+                id="tutor-first-name"
                 type="text"
-                {...register("first_name", { required: "El nombre es obligatorio" })}
+                {...register("first_name", { required: t("tutor.data.nameRequired") })}
                 readOnly={!editable}
                 className={`block w-full rounded-md border border-gray-300 shadow-sm p-2 ${editable ? "bg-white" : "bg-gray-100"}`}
               />
@@ -129,10 +132,11 @@ export default function MisDatosPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1">Apellido</label>
+              <label htmlFor="tutor-last-name" className="block text-sm font-semibold text-gray-700 mb-1">{t("tutor.data.lastName")}</label>
               <input
+                id="tutor-last-name"
                 type="text"
-                {...register("last_name", { required: "El apellido es obligatorio" })}
+                {...register("last_name", { required: t("tutor.data.lastNameRequired") })}
                 readOnly={!editable}
                 className={`block w-full rounded-md border border-gray-300 shadow-sm p-2 ${editable ? "bg-white" : "bg-gray-100"}`}
               />
@@ -140,46 +144,50 @@ export default function MisDatosPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1">Correo</label>
+              <label htmlFor="tutor-email" className="block text-sm font-semibold text-gray-700 mb-1">{t("tutor.data.email")}</label>
               <input
+                id="tutor-email"
                 type="email"
                 {...register("correo_tutor", {
-                  pattern: { value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i, message: "Correo no válido" },
+                  pattern: { value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i, message: t("tutor.data.invalidEmail") },
                 })}
                 readOnly={!editable}
-                placeholder="Ej: maria.lopez@correo.com"
+                placeholder={t("tutor.data.emailPlaceholder")}
                 className={`block w-full rounded-md border border-gray-300 shadow-sm p-2 ${editable ? "bg-white" : "bg-gray-100"}`}
               />
               {errors.correo_tutor && <p className="mt-1 text-sm text-red-500">{errors.correo_tutor.message}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1">Género</label>
+              <label htmlFor="tutor-gender" className="block text-sm font-semibold text-gray-700 mb-1">{t("tutor.data.gender")}</label>
               <select
+                id="tutor-gender"
                 {...register("gender")}
                 disabled={!editable}
                 className={`block w-full rounded-md border border-gray-300 shadow-sm p-2 ${editable ? "bg-white" : "bg-gray-100"}`}
               >
-                <option value="M">Masculino</option>
-                <option value="F">Femenino</option>
-                <option value="O">Otro</option>
+                <option value="M">{t("gender.Male")}</option>
+                <option value="F">{t("gender.Female")}</option>
+                <option value="O">{t("gender.Other")}</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1">Usuario de la cuenta</label>
+              <label htmlFor="tutor-account-user" className="block text-sm font-semibold text-gray-700 mb-1">{t("tutor.data.accountUser")}</label>
               <input
+                id="tutor-account-user"
                 type="text"
                 value={tutor.username || ""}
                 readOnly
                 className="block w-full rounded-md border border-gray-300 shadow-sm p-2 bg-gray-100"
               />
-              <p className="mt-1 text-xs text-gray-500">Este dato lo gestiona el administrador.</p>
+              <p className="mt-1 text-xs text-slate-600">{t("tutor.data.managed")}</p>
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1">Correo de la cuenta</label>
+              <label htmlFor="tutor-account-email" className="block text-sm font-semibold text-gray-700 mb-1">{t("tutor.data.accountEmail")}</label>
               <input
+                id="tutor-account-email"
                 type="text"
                 value={tutor.user_email || ""}
                 readOnly
@@ -188,10 +196,11 @@ export default function MisDatosPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1">Estado</label>
+              <label htmlFor="tutor-status" className="block text-sm font-semibold text-gray-700 mb-1">{t("tutor.data.status")}</label>
               <input
+                id="tutor-status"
                 type="text"
-                value={tutor.is_active ? "Activo" : "Inactivo"}
+                value={tutor.is_active ? t("status.activo") : t("status.inactivo")}
                 readOnly
                 className="block w-full rounded-md border border-gray-300 shadow-sm p-2 bg-gray-100"
               />

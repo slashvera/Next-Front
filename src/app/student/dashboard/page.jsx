@@ -4,19 +4,21 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { getMatriculas } from "@/api/matriculas";
 import { getNotas } from "@/api/notas";
+import { useI18n } from "@/i18n";
 
 function StatCard({ title, value, hint, tone = "bg-green-500" }) {
   return (
     <div className="bg-white rounded-xl shadow p-5">
-      <p className="text-sm text-gray-500">{title}</p>
+      <p className="text-sm text-slate-600">{title}</p>
       <p className="text-3xl font-bold text-gray-800 mt-2">{value}</p>
-      {hint ? <p className="text-xs text-gray-400 mt-2">{hint}</p> : null}
+      {hint ? <p className="text-xs text-slate-500 mt-2">{hint}</p> : null}
       <div className={`mt-3 h-1.5 w-12 rounded-full ${tone}`} />
     </div>
   );
 }
 
 export default function Home() {
+  const { t, formatNumber } = useI18n();
   const [loading, setLoading] = useState(true);
   const [matriculas, setMatriculas] = useState([]);
   const [notas, setNotas] = useState([]);
@@ -50,53 +52,82 @@ export default function Home() {
 
   const activas = rows.filter((r) => String(r.estado).toUpperCase() === "ACTIVA");
   const promedios = rows.map((r) => r.avg).filter((v) => v !== null && v !== undefined).map(Number);
-  const promedioGeneral = promedios.length ? (promedios.reduce((a, b) => a + b, 0) / promedios.length).toFixed(2) : "-";
+  const promedioGeneral = promedios.length ? (promedios.reduce((a, b) => a + b, 0) / promedios.length).toFixed(2) : null;
   const pendientes = rows.filter((r) => r.avg === null || r.avg === undefined);
   const creditos = activas.reduce((sum, r) => sum + Number(r.curso_creditos || 0), 0);
+
+  const promedioLabel = promedioGeneral === null
+    ? t("common.notAvailable")
+    : formatNumber(promedioGeneral, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   return (
     <div className="p-6 space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Mi panel</h1>
-        <p className="text-sm text-gray-500 mt-1">Resumen de tus cursos y calificaciones.</p>
+        <h1 className="text-2xl font-bold">{t("student.dashboard.title")}</h1>
+        <p className="text-sm text-slate-600 mt-1">{t("student.dashboard.subtitle")}</p>
       </div>
 
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard title="Cursos activos" value={loading ? "..." : activas.length} hint="Matrículas activas" tone="bg-green-500" />
-        <StatCard title="Créditos inscritos" value={loading ? "..." : creditos} hint="En cursos activos" tone="bg-blue-500" />
-        <StatCard title="Promedio general" value={loading ? "..." : promedioGeneral} hint="Promedio de notas registradas" tone="bg-emerald-500" />
-        <StatCard title="Notas pendientes" value={loading ? "..." : pendientes.length} hint="Cursos sin nota registrada" tone="bg-amber-500" />
+        <StatCard
+          title={t("student.dashboard.courses")}
+          value={loading ? "..." : formatNumber(activas.length)}
+          hint={t("student.dashboard.coursesHint")}
+          tone="bg-green-500"
+        />
+        <StatCard
+          title={t("student.dashboard.credits")}
+          value={loading ? "..." : formatNumber(creditos)}
+          hint={t("student.dashboard.creditsHint")}
+          tone="bg-blue-500"
+        />
+        <StatCard
+          title={t("student.dashboard.average")}
+          value={loading ? "..." : promedioLabel}
+          hint={t("student.dashboard.averageHint")}
+          tone="bg-emerald-500"
+        />
+        <StatCard
+          title={t("student.dashboard.pending")}
+          value={loading ? "..." : formatNumber(pendientes.length)}
+          hint={t("student.dashboard.pendingHint")}
+          tone="bg-amber-500"
+        />
       </section>
 
       <section className="bg-white p-6 rounded-xl shadow">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold">Mis cursos</h2>
-          <Link href="/student/cursos" className="text-sm text-green-700 hover:underline">Ver todos</Link>
+          <h2 className="text-lg font-semibold">{t("student.dashboard.myCourses")}</h2>
+          <Link href="/student/cursos" className="text-sm text-green-700 hover:underline">{t("common.viewAll")}</Link>
         </div>
-        {loading ? <p className="text-gray-500">Cargando...</p> : rows.length === 0 ? <p className="text-gray-500">Aún no estás inscrito en cursos.</p> : (
+        {loading ? <p className="text-slate-600">{t("common.loading")}</p> : rows.length === 0 ? <p className="text-slate-600">{t("student.dashboard.noCourses")}</p> : (
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm">
+              <caption className="sr-only">{t("student.dashboard.myCourses")}</caption>
               <thead className="bg-gray-50 text-gray-700">
                 <tr>
-                  <th className="text-left px-4 py-3">Curso</th>
-                  <th className="text-left px-4 py-3">Docente</th>
-                  <th className="text-left px-4 py-3">Semestre</th>
-                  <th className="text-left px-4 py-3">Estado</th>
-                  <th className="text-left px-4 py-3">Promedio</th>
+                  <th scope="col" className="text-left px-4 py-3">{t("student.dashboard.course")}</th>
+                  <th scope="col" className="text-left px-4 py-3">{t("student.dashboard.teacher")}</th>
+                  <th scope="col" className="text-left px-4 py-3">{t("student.dashboard.semester")}</th>
+                  <th scope="col" className="text-left px-4 py-3">{t("student.dashboard.state")}</th>
+                  <th scope="col" className="text-left px-4 py-3">{t("student.dashboard.averageShort")}</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.slice(0, 6).map((r) => (
                   <tr key={r.id_matricula} className="border-t">
                     <td className="px-4 py-3 font-medium text-gray-800">{r.nombre_curso}</td>
-                    <td className="px-4 py-3">{r.profesor_nombre || "Sin asignar"}</td>
-                    <td className="px-4 py-3">{r.semestre}</td>
+                    <td className="px-4 py-3">{r.profesor_nombre || t("student.dashboard.noTeacher")}</td>
+                    <td className="px-4 py-3">{formatNumber(r.semestre)}</td>
                     <td className="px-4 py-3">
                       <span className={`inline-flex px-2 py-1 rounded-full text-xs ${String(r.estado).toUpperCase() === "ACTIVA" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>
-                        {String(r.estado).toUpperCase() === "ACTIVA" ? "Activa" : "Inactiva"}
+                        {String(r.estado).toUpperCase() === "ACTIVA" ? t("status.activa") : t("status.inactiva")}
                       </span>
                     </td>
-                    <td className="px-4 py-3">{r.avg ?? <span className="text-amber-600">Pendiente</span>}</td>
+                    <td className="px-4 py-3">
+                      {r.avg === null || r.avg === undefined
+                        ? <span className="text-amber-600">{t("status.pendiente")}</span>
+                        : formatNumber(r.avg)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -107,18 +138,20 @@ export default function Home() {
 
       <section className="bg-white p-6 rounded-xl shadow">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold">Notas pendientes</h2>
-          <Link href="/student/notas" className="text-sm text-green-700 hover:underline">Ver mis notas</Link>
+          <h2 className="text-lg font-semibold">{t("student.dashboard.pendingTitle")}</h2>
+          <Link href="/student/notas" className="text-sm text-green-700 hover:underline">{t("student.dashboard.viewGrades")}</Link>
         </div>
-        {loading ? <p className="text-gray-500">Cargando...</p> : pendientes.length === 0 ? <p className="text-gray-500">No tienes notas pendientes.</p> : (
+        {loading ? <p className="text-slate-600">{t("common.loading")}</p> : pendientes.length === 0 ? <p className="text-slate-600">{t("student.dashboard.noPending")}</p> : (
           <ul className="divide-y">
             {pendientes.slice(0, 6).map((r) => (
               <li key={r.id_matricula} className="py-3 flex items-center justify-between gap-4">
                 <div>
                   <p className="font-medium text-gray-800">{r.nombre_curso}</p>
-                  <p className="text-sm text-gray-500">Semestre {r.semestre} · {r.profesor_nombre || "Sin docente asignado"}</p>
+                  <p className="text-sm text-slate-600">
+                    {t("student.dashboard.semester")} {formatNumber(r.semestre)} · {r.profesor_nombre || t("student.dashboard.noTeacher")}
+                  </p>
                 </div>
-                <span className="text-xs px-2 py-1 rounded-full bg-amber-100 text-amber-700">Pendiente</span>
+                <span className="text-xs px-2 py-1 rounded-full bg-amber-100 text-amber-700">{t("status.pendiente")}</span>
               </li>
             ))}
           </ul>

@@ -1,26 +1,26 @@
 "use client";
+
 import { useState } from "react";
 import { User, Lock, Loader2, ShieldUser } from "lucide-react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import { useI18n } from "@/i18n";
 
 export default function LoginPage() {
   const router = useRouter();
+  const { t } = useI18n();
 
-  // 1. Estados definidos correctamente (Solución de tu amigo)
-  const [formData, setFormData] = useState({ 
-    username: "", 
-    password: "" 
+  const [formData, setFormData] = useState({
+    username: "",
+    password: "",
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // 2. Manejador de entrada (Solución de tu amigo)
   const handleInput = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  // 3. Manejador de envío ( redirección por rol real)
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -33,17 +33,15 @@ export default function LoginPage() {
     });
 
     if (result?.error) {
-      setError("Credenciales incorrectas");
+      setError(t("auth.invalid"));
       setLoading(false);
     } else {
-      // OBTENEMOS EL ROL REAL DESDE LA SESIÓN (No del formulario)
       const res = await fetch("/api/auth/session");
       const session = await res.json();
-      
+
       const role = session?.user?.role;
       const isSuper = session?.user?.is_superuser;
 
-      // Redirección inteligente
       if (role === "admin" || isSuper) {
         router.push("/administrador/dashboard");
       } else if (role === "tutors") {
@@ -57,19 +55,20 @@ export default function LoginPage() {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 text-gray-800">
+    <form onSubmit={handleSubmit} className="space-y-6 text-slate-800">
       <div className="text-center">
-        <ShieldUser size={48} className="mx-auto text-blue-600" />
-        <h2 className="text-3xl font-bold mt-2">Bienvenido</h2>
-        <p className="text-gray-500 text-sm">Inicia sesión para continuar</p>
+        <ShieldUser size={48} className="mx-auto text-blue-600" aria-hidden="true" />
+        <h2 className="mt-2 text-3xl font-bold">{t("auth.welcome")}</h2>
+        <p className="text-sm text-slate-500">{t("auth.subtitle")}</p>
       </div>
 
-      <div className="flex items-center gap-3 border p-3 rounded-xl focus-within:ring-2 focus-within:ring-blue-500 bg-gray-50">
-        <User size={20} className="text-gray-500" />
+      <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 focus-within:ring-2 focus-within:ring-blue-500">
+        <User size={20} className="text-slate-500" aria-hidden="true" />
         <input
           type="text"
           name="username"
-          placeholder="Usuario"
+          placeholder={t("auth.username")}
+          aria-label={t("auth.username")}
           value={formData.username}
           onChange={handleInput}
           className="w-full bg-transparent outline-none"
@@ -77,12 +76,13 @@ export default function LoginPage() {
         />
       </div>
 
-      <div className="flex items-center gap-3 border p-3 rounded-xl focus-within:ring-2 focus-within:ring-blue-500 bg-gray-50">
-        <Lock size={20} className="text-gray-500" />
+      <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 focus-within:ring-2 focus-within:ring-blue-500">
+        <Lock size={20} className="text-slate-500" aria-hidden="true" />
         <input
           type="password"
           name="password"
-          placeholder="Contraseña"
+          placeholder={t("auth.password")}
+          aria-label={t("auth.password")}
           value={formData.password}
           onChange={handleInput}
           className="w-full bg-transparent outline-none"
@@ -93,14 +93,17 @@ export default function LoginPage() {
       <button
         type="submit"
         disabled={loading}
-        className="bg-blue-600 w-full text-white p-3 rounded-xl font-semibold hover:bg-blue-700 transition flex items-center justify-center gap-2 disabled:bg-blue-400"
+        className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 p-3 font-semibold text-white transition hover:bg-blue-700 disabled:bg-blue-400"
       >
-        {loading && <Loader2 className="animate-spin" />}
-        {loading ? "Entrando..." : "Iniciar sesión"}
+        {loading && <Loader2 className="animate-spin" aria-hidden="true" />}
+        {loading ? t("auth.submitting") : t("auth.submit")}
       </button>
 
       {error && (
-        <div className="text-red-600 text-center bg-red-100 p-2 rounded-lg border border-red-300">
+        <div
+          role="alert"
+          className="rounded-lg border border-red-300 bg-red-100 p-2 text-center text-red-700"
+        >
           {error}
         </div>
       )}
