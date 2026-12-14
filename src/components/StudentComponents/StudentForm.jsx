@@ -45,14 +45,14 @@ const CIUDADES = [
 
 export default function StudentForm({ studentId, onClose, onSuccess }) {
   const notify = useNotify();
-  const { t } = useI18n();
+  const { t, tList } = useI18n();
   const [step, setStep] = useState(1);
   const [formError, setFormError] = useState(null);
   const [users, setUsers] = useState([]);
   const [takenUserIds, setTakenUserIds] = useState(new Set());
   const [currentUser, setCurrentUser] = useState(null);
 
-  const steps = useMemo(() => t("admin.forms.student.steps"), [t]);
+  const steps = useMemo(() => tList("admin.forms.student.steps"), [tList]);
 
   const {
     register,

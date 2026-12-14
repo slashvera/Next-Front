@@ -22,11 +22,11 @@ const STEP_FIELDS = {
 
 export default function UserCreateForm({ onClose, onSuccess }) {
   const notify = useNotify();
-  const { t } = useI18n();
+  const { t, tList } = useI18n();
   const [step, setStep] = useState(1);
   const [formError, setFormError] = useState(null);
 
-  const steps = useMemo(() => t("admin.forms.user.steps"), [t]);
+  const steps = useMemo(() => tList("admin.forms.user.steps"), [tList]);
   const passwordRules = useMemo(
     () => ({
       required: t("admin.forms.validation.passwordRequired"),

@@ -31,7 +31,7 @@ export function getDictionary(locale) {
   return dictionaries[resolveLocale(locale)];
 }
 
-export function translate(locale, key, vars) {
+function resolveValue(locale, key) {
   const dictionary = getDictionary(locale);
   const parts = String(key).split(".");
   let value = dictionary;
@@ -41,26 +41,58 @@ export function translate(locale, key, vars) {
     value = value[part];
   }
 
-  let message = value;
-  if (isPlainObject(message)) {
-    const count = Number(vars?.count);
-    const rule =
-      typeof Intl !== "undefined" && Intl.PluralRules
-        ? new Intl.PluralRules(resolveLocale(locale)).select(Number.isFinite(count) ? count : 0)
-        : "other";
-    message = message[rule] ?? message.other ?? message.one ?? "";
-  }
+  return value;
+}
 
-  if (typeof message !== "string") {
-    if (process.env.NODE_ENV !== "production") {
-      console.warn(`[i18n] Falta la clave "${key}" para "${locale}"`);
-    }
-    return key;
-  }
+function selectPlural(message, locale, vars) {
+  const count = Number(vars?.count);
+  const rule =
+    typeof Intl !== "undefined" && Intl.PluralRules
+      ? new Intl.PluralRules(resolveLocale(locale)).select(Number.isFinite(count) ? count : 0)
+      : "other";
+  return message[rule] ?? message.other ?? message.one ?? "";
+}
 
+function interpolate(message, vars) {
   if (!vars) return message;
   return message.replace(/\{(\w+)\}/g, (match, name) => {
     const replacement = vars[name];
     return replacement === undefined || replacement === null ? match : String(replacement);
   });
+}
+
+export function translate(locale, key, vars) {
+  let message = resolveValue(locale, key);
+  if (isPlainObject(message)) message = selectPlural(message, locale, vars);
+
+  if (typeof message !== "string") {
+    if (process.env.NODE_ENV !== "production") {
+      if (Array.isArray(message)) {
+        console.warn(`[i18n] "${key}" es una lista; usa tList(...) en lugar de t(...)`);
+      } else {
+        console.warn(`[i18n] Falta la clave "${key}" para "${locale}"`);
+      }
+    }
+    return key;
+  }
+
+  return interpolate(message, vars);
+}
+
+/**
+ * Traduce claves cuyo valor es una lista de textos (por ejemplo, los pasos de
+ * un formulario). `t()` solo devuelve strings; para arrays se usa esta función.
+ * Si la clave no existe o no es una lista, devuelve `[]` para no romper la UI.
+ */
+export function translateList(locale, key, vars) {
+  const value = resolveValue(locale, key);
+
+  if (Array.isArray(value)) {
+    return value.map((item) => (typeof item === "string" ? interpolate(item, vars) : item));
+  }
+
+  if (process.env.NODE_ENV !== "production") {
+    console.warn(`[i18n] La clave "${key}" no es una lista para "${locale}"`);
+  }
+  return [];
 }

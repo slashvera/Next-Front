@@ -8,7 +8,7 @@ import {
   getIntlLocale,
   resolveLocale,
 } from "./config";
-import { getDictionary, translate } from "./messages";
+import { getDictionary, translate, translateList } from "./messages";
 
 const STORAGE_KEY = "nym_locale";
 const I18nContext = createContext(null);
@@ -60,6 +60,11 @@ export function I18nProvider({ initialLocale = DEFAULT_LOCALE, children }) {
 
   const t = useCallback(
     (key, vars) => translate(locale, key, vars),
+    [locale]
+  );
+
+  const tList = useCallback(
+    (key, vars) => translateList(locale, key, vars),
     [locale]
   );
 
@@ -117,6 +122,7 @@ export function I18nProvider({ initialLocale = DEFAULT_LOCALE, children }) {
       locale,
       setLocale,
       t,
+      tList,
       formatDate,
       formatDateTime,
       formatNumber,
@@ -124,7 +130,7 @@ export function I18nProvider({ initialLocale = DEFAULT_LOCALE, children }) {
       meta: LOCALE_META[locale],
       dictionary: getDictionary(locale),
     }),
-    [locale, setLocale, t, formatDate, formatDateTime, formatNumber, months]
+    [locale, setLocale, t, tList, formatDate, formatDateTime, formatNumber, months]
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

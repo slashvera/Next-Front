@@ -26,12 +26,12 @@ const toNumberOrNull = (value) =>
 
 export default function CursoForm({ cursoId, onClose, onSuccess }) {
   const notify = useNotify();
-  const { t } = useI18n();
+  const { t, tList } = useI18n();
   const [step, setStep] = useState(1);
   const [formError, setFormError] = useState(null);
   const [tutors, setTutors] = useState([]);
 
-  const steps = useMemo(() => t("admin.forms.course.steps"), [t]);
+  const steps = useMemo(() => tList("admin.forms.course.steps"), [tList]);
 
   const {
     register,

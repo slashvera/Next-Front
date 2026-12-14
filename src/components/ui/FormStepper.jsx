@@ -5,11 +5,15 @@ import { useI18n } from "@/i18n";
 
 export default function FormStepper({ steps, currentStep, onStepClick }) {
   const { t } = useI18n();
+  // Si la traducción de los pasos falta o no es una lista, no rompemos el modal.
+  const list = Array.isArray(steps) ? steps : [];
+
+  if (list.length === 0) return null;
 
   return (
     <div className="mb-5">
       <ol className="flex items-center gap-2" aria-label={t("admin.forms.formStepsLabel")}>
-        {steps.map((label, index) => {
+        {list.map((label, index) => {
           const stepNumber = index + 1;
           const isActive = stepNumber === currentStep;
           const isDone = stepNumber < currentStep;
@@ -60,7 +64,7 @@ export default function FormStepper({ steps, currentStep, onStepClick }) {
                 </div>
               )}
 
-              {index < steps.length - 1 ? (
+              {index < list.length - 1 ? (
                 <span
                   aria-hidden="true"
                   className={`h-1 flex-1 rounded-full transition ${
@@ -74,8 +78,8 @@ export default function FormStepper({ steps, currentStep, onStepClick }) {
       </ol>
 
       <p className="mt-3 text-xs text-slate-500" aria-live="polite">
-        {t("admin.forms.formProgress", { current: currentStep, total: steps.length })} ·{" "}
-        {steps[currentStep - 1]}
+        {t("admin.forms.formProgress", { current: currentStep, total: list.length })} ·{" "}
+        {list[currentStep - 1]}
       </p>
     </div>
   );
