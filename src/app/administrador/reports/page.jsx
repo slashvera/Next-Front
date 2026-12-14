@@ -31,7 +31,7 @@ import Badge from "@/components/ui/Badge";
 import PageHeader from "@/components/ui/PageHeader";
 import EmptyState from "@/components/ui/EmptyState";
 import { useI18n } from "@/i18n";
-import { usePreferences } from "@/preferences";
+import { DEFAULT_PREFERENCES, usePreferences } from "@/preferences";
 
 const ICONS = {
   users: Users,
@@ -748,7 +748,12 @@ export default function AdminReportsPage() {
                     <SignatureBlock label={t("admin.reports.signatureTutor")} name={tutorFirma} />
                   ) : null}
                   <SignatureBlock
-                    label={preferences.coordination || t("admin.reports.signatureCoordination")}
+                    label={
+                      preferences.coordination &&
+                      preferences.coordination !== DEFAULT_PREFERENCES.coordination
+                        ? preferences.coordination
+                        : t("admin.reports.signatureCoordination")
+                    }
                     name={t("roles.admin")}
                   />
                 </div>
