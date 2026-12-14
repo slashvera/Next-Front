@@ -5,9 +5,11 @@ import Link from "next/link";
 import {
   BarChart3,
   CalendarDays,
+  ChevronDown,
   ClipboardList,
   Download,
   FileText,
+  Filter,
   ListOrdered,
   Loader2,
   Printer,
@@ -24,7 +26,12 @@ import { useNotify } from "@/hooks/useNotify";
 import { DOCUMENTOS, buildDocumento, yearsDisponibles } from "@/lib/reports/metrics";
 import { UMBRAL_APROBACION, descargarCsv } from "@/lib/reports/format";
 import Select from "@/components/ui/Select";
-import { primaryButton, secondaryButton } from "@/components/ui/fieldStyles";
+import Button from "@/components/ui/Button";
+import Badge from "@/components/ui/Badge";
+import PageHeader from "@/components/ui/PageHeader";
+import EmptyState from "@/components/ui/EmptyState";
+import { useI18n } from "@/i18n";
+import { usePreferences } from "@/preferences";
 
 const ICONS = {
   users: Users,
@@ -33,6 +40,15 @@ const ICONS = {
   calendar: CalendarDays,
   teacher: UserRound,
   chart: BarChart3,
+};
+
+const CODE_TOKENS = {
+  "lista-estudiantes": "LIST",
+  "roster-curso": "ROST",
+  "acta-curso": "ACTA",
+  "matriculas-periodo": "MATR",
+  "tutores-carga": "TUTR",
+  "rendimiento-curso": "REND",
 };
 
 const FILTROS_INICIALES = {
@@ -45,76 +61,35 @@ const FILTROS_INICIALES = {
   estadoTutor: "activos",
 };
 
-function Label({ htmlFor, children }) {
+function FilterField({ htmlFor, label, children }) {
   return (
-    <label
-      htmlFor={htmlFor}
-      className="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-500"
-    >
+    <div>
+      <label htmlFor={htmlFor} className="mb-1 block text-xs font-medium text-slate-600">
+        {label}
+      </label>
       {children}
-    </label>
+    </div>
   );
 }
 
-function EstadoChip({ value }) {
-  const texto = String(value || "—");
-  const activo = ["activo", "activa"].includes(texto.toLowerCase());
-  const inactivo = ["inactivo", "inactiva"].includes(texto.toLowerCase());
-
-  if (!activo && !inactivo) return <span>{texto}</span>;
-
+function SignatureBlock({ label, name }) {
   return (
-    <span
-      className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
-        activo
-          ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-          : "border-rose-200 bg-rose-50 text-rose-700"
-      }`}
-    >
-      {texto}
-    </span>
-  );
-}
-
-function ResultadoChip({ value }) {
-  const texto = String(value || "Sin nota");
-  const clases =
-    texto === "Aprobado"
-      ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-      : texto === "Reprobado"
-        ? "border-rose-200 bg-rose-50 text-rose-700"
-        : "border-gray-200 bg-gray-50 text-gray-500";
-
-  return (
-    <span className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold ${clases}`}>
-      {texto}
-    </span>
-  );
-}
-
-function EmptyDocument({ requiereCurso }) {
-  return (
-    <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50 px-4 py-12 text-center">
-      <FileText size={28} className="mx-auto text-gray-400" aria-hidden="true" />
-      <p className="mt-3 text-sm font-medium text-gray-700">
-        {requiereCurso
-          ? "Selecciona un curso para generar este documento."
-          : "No hay datos para los filtros seleccionados."}
-      </p>
-      <p className="mt-1 text-xs text-gray-500">
-        {requiereCurso
-          ? "Elige un curso en el panel de filtros."
-          : "Prueba cambiando el año o el semestre."}
-      </p>
+    <div className="text-center text-[11px] text-slate-600">
+      <div className="border-t border-slate-500 pt-1 font-semibold">{name || "\u00A0"}</div>
+      <div className="mt-0.5">{label}</div>
     </div>
   );
 }
 
 export default function AdminReportsPage() {
   const notify = useNotify();
+  const { t, formatDate, formatNumber } = useI18n();
+  const { preferences } = usePreferences();
+
   const [loading, setLoading] = useState(true);
   const [documentoId, setDocumentoId] = useState(DOCUMENTOS[0].id);
-  const [filtros, setFiltros] = useState(FILTROS_INICIALES);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [manualFilters, setManualFilters] = useState(null);
   const [data, setData] = useState({
     cursos: [],
     estudiantes: [],
@@ -157,7 +132,7 @@ export default function AdminReportsPage() {
         });
       } catch (error) {
         console.error("Error cargando reportes:", error.response?.data || error);
-        if (active) notify.error("No se pudieron cargar los datos del reporte.");
+        if (active) notify.error(t("admin.reports.exportEmpty"));
       } finally {
         if (active) setLoading(false);
       }
@@ -169,6 +144,18 @@ export default function AdminReportsPage() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // El periodo por defecto de Preferencias actúa como fallback hasta que el
+  // usuario toca los filtros (incluido "todos").
+  const filtros = useMemo(
+    () =>
+      manualFilters ?? {
+        ...FILTROS_INICIALES,
+        year: preferences.defaultYear || "",
+        semestre: preferences.defaultSemester || "",
+      },
+    [manualFilters, preferences.defaultYear, preferences.defaultSemester]
+  );
 
   const documentoMeta = DOCUMENTOS.find((item) => item.id === documentoId) || DOCUMENTOS[0];
   const years = useMemo(
@@ -193,10 +180,11 @@ export default function AdminReportsPage() {
 
   const necesitaCurso = documentoMeta.requiereCurso && !documento.curso;
   const sinFilas = documento.filas.length === 0;
+  const ancho = documento.ancho === "wide";
 
   const setFiltro = (clave, valor) => {
-    setFiltros((actual) => {
-      const siguiente = { ...actual, [clave]: valor };
+    setManualFilters((actual) => {
+      const siguiente = { ...(actual ?? filtros), [clave]: valor };
       // Al cambiar de curso, el semestre del filtro se alinea con el del curso
       // solo si el usuario aún no eligió uno.
       if (clave === "cursoId" && !actual.semestre && valor) {
@@ -207,70 +195,278 @@ export default function AdminReportsPage() {
     });
   };
 
+  const valorCelda = (fila, columna) => {
+    const raw = fila[columna.key];
+    if (columna.key === "estado" || columna.key === "resultado") {
+      return t(`status.${raw}`);
+    }
+    if (columna.key === "generoKey") return t(`gender.${raw}`);
+    if (columna.date) return formatDate(raw);
+    if (typeof raw === "number") return formatNumber(raw);
+    return raw ?? t("common.notAvailable");
+  };
+
   const exportar = () => {
     if (sinFilas) {
-      notify.warning("No hay filas para exportar con los filtros actuales.");
+      notify.warning(t("admin.reports.exportEmpty"));
       return;
     }
 
     const filas = [
-      documento.columnas.map((columna) => columna.label),
+      documento.columnas.map((columna) => t(columna.labelKey)),
       ...documento.filas.map((fila) =>
-        documento.columnas.map((columna) => fila[columna.key])
+        documento.columnas.map((columna) => valorCelda(fila, columna))
       ),
     ];
     const sufijo = [filtros.year || "todos", filtros.semestre ? `s${filtros.semestre}` : ""]
       .filter(Boolean)
       .join("-");
     descargarCsv(`${documentoId}-${sufijo}.csv`, filas);
-    notify.success("Documento exportado en CSV.");
+    notify.success(t("admin.reports.exported"));
   };
 
   const imprimir = () => {
     if (sinFilas) {
-      notify.warning("No hay filas para imprimir con los filtros actuales.");
+      notify.warning(t("admin.reports.printEmpty"));
       return;
     }
+
+    const anterior = document.title;
+    document.title = `${t(`reports.docs.${documentoId}.title`)} · NYM`;
+    const restaurar = () => {
+      document.title = anterior;
+      window.removeEventListener("afterprint", restaurar);
+    };
+    window.addEventListener("afterprint", restaurar);
     window.print();
+    setTimeout(restaurar, 1000);
   };
 
   const filtrosVisibles = documentoMeta.filtros || [];
-  const fechaEmision = new Date().toLocaleDateString("es-NI", {
+  const tituloDocumento = t(`reports.docs.${documentoId}.title`);
+  const descripcionDocumento = t(`reports.docs.${documentoId}.desc`);
+  const fechaEmision = formatDate(new Date(), {
     day: "2-digit",
     month: "long",
     year: "numeric",
   });
+  const codigoDocumento = `NYM-${CODE_TOKENS[documentoId] || "DOC"}-${
+    documento.periodo.year || "TODOS"
+  }-${documento.periodo.semestre || "0"}`;
+
+  const periodoTexto = [
+    documento.periodo.year
+      ? t("admin.reports.periodYear", { year: documento.periodo.year })
+      : t("admin.reports.periodAllYears"),
+    documento.periodo.semestre
+      ? t("admin.reports.periodSemester", { semester: documento.periodo.semestre })
+      : t("admin.reports.periodAllSemesters"),
+    documento.curso
+      ? `${documento.curso.codigo_curso ? `${documento.curso.codigo_curso} · ` : ""}${
+          documento.curso.nombre_curso
+        }`
+      : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  const tutorFirma = documento.detalle?.tutor || "";
+
+  const renderFiltro = () => {
+    const campos = [];
+
+    if (filtrosVisibles.includes("year")) {
+      campos.push(
+        <FilterField key="year" htmlFor="filtro-year" label={t("admin.reports.filterYear")}>
+          <Select
+            id="filtro-year"
+            value={filtros.year}
+            onChange={(event) => setFiltro("year", event.target.value)}
+            className="py-2"
+          >
+            <option value="">{t("common.allYears")}</option>
+            {years.map((year) => (
+              <option key={year} value={year}>
+                {year}
+              </option>
+            ))}
+          </Select>
+        </FilterField>
+      );
+    }
+
+    if (filtrosVisibles.includes("semestre")) {
+      campos.push(
+        <FilterField
+          key="semestre"
+          htmlFor="filtro-semestre"
+          label={t("admin.reports.filterSemester")}
+        >
+          <Select
+            id="filtro-semestre"
+            value={filtros.semestre}
+            onChange={(event) => setFiltro("semestre", event.target.value)}
+            className="py-2"
+          >
+            <option value="">{t("common.allSemesters")}</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+          </Select>
+        </FilterField>
+      );
+    }
+
+    if (filtrosVisibles.includes("curso")) {
+      campos.push(
+        <FilterField key="curso" htmlFor="filtro-curso" label={t("admin.reports.filterCourse")}>
+          <Select
+            id="filtro-curso"
+            value={cursoIdEfectivo}
+            onChange={(event) => setFiltro("cursoId", event.target.value)}
+            className="py-2"
+          >
+            {data.cursos.length === 0 ? (
+              <option value="">{t("admin.reports.noCourses")}</option>
+            ) : null}
+            {data.cursos.map((curso) => (
+              <option key={curso.id_curso} value={curso.id_curso}>
+                {curso.codigo_curso ? `${curso.codigo_curso} · ` : ""}
+                {curso.nombre_curso}
+              </option>
+            ))}
+          </Select>
+        </FilterField>
+      );
+    }
+
+    if (filtrosVisibles.includes("estado")) {
+      campos.push(
+        <FilterField key="estado" htmlFor="filtro-estado" label={t("admin.reports.filterState")}>
+          <Select
+            id="filtro-estado"
+            value={filtros.estado}
+            onChange={(event) => setFiltro("estado", event.target.value)}
+            className="py-2"
+          >
+            <option value="">{t("common.all")}</option>
+            <option value="ACTIVA">{t("status.activa")}</option>
+            <option value="INACTIVA">{t("status.inactiva")}</option>
+          </Select>
+        </FilterField>
+      );
+    }
+
+    if (filtrosVisibles.includes("conMatricula")) {
+      campos.push(
+        <FilterField
+          key="conMatricula"
+          htmlFor="filtro-matricula"
+          label={t("admin.reports.filterWithEnrollment")}
+        >
+          <Select
+            id="filtro-matricula"
+            value={filtros.conMatricula}
+            onChange={(event) => setFiltro("conMatricula", event.target.value)}
+            className="py-2"
+          >
+            <option value="no">{t("admin.reports.withEnrollmentAll")}</option>
+            <option value="si">{t("admin.reports.withEnrollmentOnly")}</option>
+          </Select>
+        </FilterField>
+      );
+    }
+
+    if (filtrosVisibles.includes("estadoEstudiante")) {
+      campos.push(
+        <FilterField
+          key="estadoEstudiante"
+          htmlFor="filtro-estudiante"
+          label={t("admin.reports.filterStudents")}
+        >
+          <Select
+            id="filtro-estudiante"
+            value={filtros.estadoEstudiante}
+            onChange={(event) => setFiltro("estadoEstudiante", event.target.value)}
+            className="py-2"
+          >
+            <option value="activos">{t("admin.reports.studentsActive")}</option>
+            <option value="todos">{t("admin.reports.studentsAll")}</option>
+          </Select>
+        </FilterField>
+      );
+    }
+
+    if (filtrosVisibles.includes("estadoTutor")) {
+      campos.push(
+        <FilterField
+          key="estadoTutor"
+          htmlFor="filtro-tutor"
+          label={t("admin.reports.filterTutors")}
+        >
+          <Select
+            id="filtro-tutor"
+            value={filtros.estadoTutor}
+            onChange={(event) => setFiltro("estadoTutor", event.target.value)}
+            className="py-2"
+          >
+            <option value="activos">{t("admin.reports.studentsActive")}</option>
+            <option value="todos">{t("admin.reports.studentsAll")}</option>
+          </Select>
+        </FilterField>
+      );
+    }
+
+    return campos;
+  };
 
   return (
     <div className="space-y-6">
-      <div className="print-hidden flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-blue-600">
-            <FileText size={14} aria-hidden="true" />
-            Centro de documentos
-          </p>
-          <h1 className="mt-1 text-2xl font-bold text-gray-900">Reportes imprimibles</h1>
-          <p className="mt-1 max-w-2xl text-sm text-gray-500">
-            Genera listas oficiales, actas y resúmenes en formato A4. Puedes imprimirlos o
-            guardarlos como PDF desde el diálogo del navegador, y exportar los datos en CSV.
-          </p>
-        </div>
-        <Link
-          href="/administrador/dashboard"
-          className="text-sm font-semibold text-blue-600 hover:underline"
-        >
-          ← Volver al panel
-        </Link>
-      </div>
+      <PageHeader
+        eyebrow={t("admin.reports.eyebrow")}
+        icon={FileText}
+        title={t("admin.reports.title")}
+        description={t("admin.reports.subtitle")}
+        className="print-hidden"
+        actions={
+          <Link
+            href="/administrador/dashboard"
+            className="text-sm font-semibold text-blue-700 hover:underline"
+          >
+            ← {t("common.backToPanel")}
+          </Link>
+        }
+      />
 
-      <div className="print:block lg:grid lg:grid-cols-[320px,minmax(0,1fr)] lg:items-start lg:gap-6">
+      <div className="print:block lg:grid lg:grid-cols-[300px_minmax(0,1fr)] lg:items-start lg:gap-6">
         {/* Catálogo + filtros */}
         <aside className="print-hidden space-y-4">
-          <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-              Documentos disponibles
+          <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+              {t("admin.reports.catalog")}
             </h2>
-            <ul className="mt-3 space-y-1.5">
+
+            <div className="mt-3 lg:hidden">
+              <label htmlFor="documento-select" className="sr-only">
+                {t("admin.reports.selectDocument")}
+              </label>
+              <Select
+                id="documento-select"
+                value={documentoId}
+                onChange={(event) => setDocumentoId(event.target.value)}
+                className="py-2"
+              >
+                {DOCUMENTOS.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {t(`reports.docs.${item.id}.title`)}
+                  </option>
+                ))}
+              </Select>
+              <p className="mt-2 text-xs leading-snug text-slate-600">
+                {descripcionDocumento}
+              </p>
+            </div>
+
+            <ul className="mt-3 hidden space-y-1.5 lg:block">
               {DOCUMENTOS.map((item) => {
                 const Icon = ICONS[item.icono] || FileText;
                 const activo = item.id === documentoId;
@@ -280,15 +476,15 @@ export default function AdminReportsPage() {
                       type="button"
                       onClick={() => setDocumentoId(item.id)}
                       aria-pressed={activo}
-                      className={`flex w-full items-start gap-3 rounded-lg border p-3 text-left transition focus:outline-none focus:ring-4 focus:ring-blue-500/15 ${
+                      className={`flex w-full items-start gap-3 rounded-lg border p-3 text-left transition focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/15 ${
                         activo
                           ? "border-blue-300 bg-blue-50/70"
-                          : "border-transparent hover:border-gray-200 hover:bg-gray-50"
+                          : "border-transparent hover:border-slate-200 hover:bg-slate-50"
                       }`}
                     >
                       <span
                         className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
-                          activo ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-500"
+                          activo ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-500"
                         }`}
                       >
                         <Icon size={16} aria-hidden="true" />
@@ -296,13 +492,13 @@ export default function AdminReportsPage() {
                       <span className="min-w-0">
                         <span
                           className={`block text-sm font-semibold ${
-                            activo ? "text-blue-800" : "text-gray-800"
+                            activo ? "text-blue-800" : "text-slate-800"
                           }`}
                         >
-                          {item.titulo}
+                          {t(`reports.docs.${item.id}.title`)}
                         </span>
-                        <span className="mt-0.5 block text-xs leading-snug text-gray-500">
-                          {item.descripcion}
+                        <span className="mt-0.5 block text-xs leading-snug text-slate-600">
+                          {t(`reports.docs.${item.id}.desc`)}
                         </span>
                       </span>
                     </button>
@@ -312,223 +508,132 @@ export default function AdminReportsPage() {
             </ul>
           </section>
 
-          <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm lg:sticky lg:top-0">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-                Filtros
-              </h2>
+          <section className="rounded-xl border border-slate-200 bg-white shadow-sm lg:sticky lg:top-0">
+            <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-4 py-3">
               <button
                 type="button"
-                onClick={() => setFiltros(FILTROS_INICIALES)}
-                className="inline-flex items-center gap-1 text-xs font-medium text-gray-500 transition hover:text-gray-800"
+                onClick={() => setFiltersOpen((open) => !open)}
+                aria-expanded={filtersOpen}
+                aria-controls="reportes-filtros"
+                className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-600 lg:pointer-events-none"
+              >
+                <Filter size={14} aria-hidden="true" />
+                {t("admin.reports.filters")}
+                <ChevronDown
+                  size={14}
+                  aria-hidden="true"
+                  className={`lg:hidden ${filtersOpen ? "rotate-180" : ""}`}
+                />
+              </button>
+              <button
+                type="button"
+                onClick={() => setManualFilters(FILTROS_INICIALES)}
+                className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 transition hover:text-slate-800"
               >
                 <RotateCcw size={12} aria-hidden="true" />
-                Limpiar
+                {t("common.clear")}
               </button>
             </div>
 
-            <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-1">
-              {filtrosVisibles.includes("year") ? (
-                <div>
-                  <Label htmlFor="filtro-year">Año académico</Label>
-                  <Select
-                    id="filtro-year"
-                    value={filtros.year}
-                    onChange={(event) => setFiltro("year", event.target.value)}
-                    className="py-2"
-                  >
-                    <option value="">Todos los años</option>
-                    {years.map((year) => (
-                      <option key={year} value={year}>
-                        {year}
-                      </option>
-                    ))}
-                  </Select>
-                </div>
-              ) : null}
+            <div
+              id="reportes-filtros"
+              className={`${filtersOpen ? "block" : "hidden"} px-4 py-3 lg:block`}
+            >
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">{renderFiltro()}</div>
 
-              {filtrosVisibles.includes("semestre") ? (
-                <div>
-                  <Label htmlFor="filtro-semestre">Semestre</Label>
-                  <Select
-                    id="filtro-semestre"
-                    value={filtros.semestre}
-                    onChange={(event) => setFiltro("semestre", event.target.value)}
-                    className="py-2"
-                  >
-                    <option value="">Todos</option>
-                    <option value="1">Semestre 1</option>
-                    <option value="2">Semestre 2</option>
-                  </Select>
-                </div>
-              ) : null}
-
-              {filtrosVisibles.includes("curso") ? (
-                <div>
-                  <Label htmlFor="filtro-curso">Curso</Label>
-                  <Select
-                    id="filtro-curso"
-                    value={cursoIdEfectivo}
-                    onChange={(event) => setFiltro("cursoId", event.target.value)}
-                    className="py-2"
-                  >
-                    {data.cursos.length === 0 ? (
-                      <option value="">Sin cursos registrados</option>
-                    ) : null}
-                    {data.cursos.map((curso) => (
-                      <option key={curso.id_curso} value={curso.id_curso}>
-                        {curso.codigo_curso ? `${curso.codigo_curso} · ` : ""}
-                        {curso.nombre_curso}
-                      </option>
-                    ))}
-                  </Select>
-                </div>
-              ) : null}
-
-              {filtrosVisibles.includes("estado") ? (
-                <div>
-                  <Label htmlFor="filtro-estado">Estado de matrícula</Label>
-                  <Select
-                    id="filtro-estado"
-                    value={filtros.estado}
-                    onChange={(event) => setFiltro("estado", event.target.value)}
-                    className="py-2"
-                  >
-                    <option value="">Todos</option>
-                    <option value="ACTIVA">Activas</option>
-                    <option value="INACTIVA">Inactivas</option>
-                  </Select>
-                </div>
-              ) : null}
-
-              {filtrosVisibles.includes("conMatricula") ? (
-                <div>
-                  <Label htmlFor="filtro-matricula">Matrículas activas</Label>
-                  <Select
-                    id="filtro-matricula"
-                    value={filtros.conMatricula}
-                    onChange={(event) => setFiltro("conMatricula", event.target.value)}
-                    className="py-2"
-                  >
-                    <option value="no">Incluir a todos</option>
-                    <option value="si">Solo con matrícula activa</option>
-                  </Select>
-                </div>
-              ) : null}
-
-              {filtrosVisibles.includes("estadoEstudiante") ? (
-                <div>
-                  <Label htmlFor="filtro-estudiante">Estudiantes</Label>
-                  <Select
-                    id="filtro-estudiante"
-                    value={filtros.estadoEstudiante}
-                    onChange={(event) => setFiltro("estadoEstudiante", event.target.value)}
-                    className="py-2"
-                  >
-                    <option value="activos">Solo activos</option>
-                    <option value="todos">Activos e inactivos</option>
-                  </Select>
-                </div>
-              ) : null}
-
-              {filtrosVisibles.includes("estadoTutor") ? (
-                <div>
-                  <Label htmlFor="filtro-tutor">Tutores</Label>
-                  <Select
-                    id="filtro-tutor"
-                    value={filtros.estadoTutor}
-                    onChange={(event) => setFiltro("estadoTutor", event.target.value)}
-                    className="py-2"
-                  >
-                    <option value="activos">Solo activos</option>
-                    <option value="todos">Activos e inactivos</option>
-                  </Select>
-                </div>
+              {documentoMeta.requiereCurso && data.cursos.length === 0 ? (
+                <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                  {t("admin.reports.noCoursesHint")}
+                </p>
               ) : null}
             </div>
-
-            {documentoMeta.requiereCurso && data.cursos.length === 0 ? (
-              <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
-                Este documento requiere un curso. Crea un curso para poder generarlo.
-              </p>
-            ) : null}
           </section>
         </aside>
 
         {/* Vista previa */}
         <div className="min-w-0 print:block">
-          <div className="print-hidden mb-3 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
+          <div className="print-hidden sticky top-0 z-10 mb-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white/95 px-4 py-3 shadow-sm backdrop-blur">
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
                 onClick={imprimir}
                 disabled={loading || sinFilas}
-                className={primaryButton}
+                icon={Printer}
+                loading={loading}
               >
-                {loading ? (
-                  <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-                ) : (
-                  <Printer size={16} aria-hidden="true" />
-                )}
-                Imprimir / PDF
-              </button>
-              <button
-                type="button"
+                {loading ? t("common.loading") : t("admin.reports.printAction")}
+              </Button>
+              <Button
+                variant="secondary"
                 onClick={exportar}
                 disabled={loading || sinFilas}
-                className={secondaryButton}
+                icon={Download}
               >
-                <Download size={16} aria-hidden="true" />
-                Exportar CSV
-              </button>
+                {t("common.exportCsv")}
+              </Button>
             </div>
-            <p className="text-xs text-gray-500">
-              {documento.filas.length} fila(s) · A4 vertical ·{" "}
-              <span className="font-medium">Guardar como PDF</span> en el diálogo de impresión.
-            </p>
+            <div className="text-right">
+              <p className="text-xs font-medium text-slate-700" aria-live="polite">
+                {t("common.rowCount", { count: documento.filas.length })}
+              </p>
+              <p className="text-[11px] text-slate-500">
+                {ancho
+                  ? t("admin.reports.orientationLandscape")
+                  : t("admin.reports.orientationPortrait")}{" "}
+                · {t("admin.reports.printHint")}
+              </p>
+            </div>
           </div>
 
-          <article className="print-sheet print-area mx-auto w-full max-w-[820px] rounded-xl border border-gray-200 bg-white px-4 py-6 shadow-sm sm:px-8 sm:py-8">
-            <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-gray-900 pb-4">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-blue-700">
-                  NYM · Plataforma académica
+          <article
+            className={`print-sheet print-area ${ancho ? "print-sheet-wide" : ""}`}
+            aria-label={tituloDocumento}
+          >
+            <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-slate-900 pb-4">
+              <div className="min-w-0">
+                <p className="text-[11px] font-bold tracking-[0.18em] text-blue-700">
+                  {t("common.appName")} · {t("common.platform")}
                 </p>
-                <h2 className="mt-1 text-xl font-bold text-gray-900">{documento.titulo}</h2>
-                <p className="mt-0.5 text-sm text-gray-500">{documento.periodo}</p>
+                <h1 className="mt-1 text-xl font-bold text-slate-900">{tituloDocumento}</h1>
+                <p className="mt-0.5 text-sm text-slate-600">{periodoTexto}</p>
               </div>
-              <div className="text-right text-[11px] leading-relaxed text-gray-500">
+              <div className="text-right text-[11px] leading-relaxed text-slate-600">
                 <p>
-                  Emitido:{" "}
-                  <span className="font-semibold text-gray-700">{fechaEmision}</span>
+                  <span className="font-semibold text-slate-500">{t("admin.reports.issued")}: </span>
+                  <span className="font-semibold text-slate-800">{fechaEmision}</span>
                 </p>
                 <p>
-                  Umbral de aprobación:{" "}
-                  <span className="font-semibold text-gray-700">{UMBRAL_APROBACION}</span>
+                  <span className="font-semibold text-slate-500">{t("admin.reports.issuedBy")}: </span>
+                  <span className="font-semibold text-slate-800">
+                    {t("roles.admin")} NYM
+                  </span>
                 </p>
-                <p className="mt-1 max-w-[180px] text-[10px] text-gray-400">
-                  Documento generado automáticamente por el sistema.
+                <p>
+                  <span className="font-semibold text-slate-500">{t("admin.reports.threshold")}: </span>
+                  <span className="font-semibold text-slate-800">{UMBRAL_APROBACION}</span>
                 </p>
+                <p className="mt-1 font-mono text-[10px] text-slate-500">{codigoDocumento}</p>
               </div>
             </header>
 
             {documento.id === "acta-curso" && documento.curso ? (
-              <div className="mt-4 grid grid-cols-2 gap-2 text-[11px] sm:grid-cols-4">
-                <div className="rounded border border-gray-200 bg-gray-50 px-3 py-2">
-                  <p className="font-semibold uppercase tracking-wide text-gray-400">Tutor</p>
-                  <p className="mt-0.5 font-medium text-gray-800">{documento.detalle.tutor}</p>
+              <div className="print-block mt-4 grid grid-cols-2 gap-2 text-[11px] sm:grid-cols-4">
+                <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2">
+                  <p className="font-semibold text-slate-500">{t("admin.reports.tutor")}</p>
+                  <p className="mt-0.5 font-medium text-slate-800">
+                    {documento.detalle.tutor || t("common.notAvailable")}
+                  </p>
                 </div>
-                <div className="rounded border border-gray-200 bg-gray-50 px-3 py-2">
-                  <p className="font-semibold uppercase tracking-wide text-gray-400">Créditos</p>
-                  <p className="mt-0.5 font-medium text-gray-800">{documento.detalle.creditos}</p>
+                <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2">
+                  <p className="font-semibold text-slate-500">{t("admin.reports.credits")}</p>
+                  <p className="mt-0.5 font-medium text-slate-800">{documento.detalle.creditos}</p>
                 </div>
-                <div className="rounded border border-gray-200 bg-gray-50 px-3 py-2">
-                  <p className="font-semibold uppercase tracking-wide text-gray-400">Inscritos</p>
-                  <p className="mt-0.5 font-medium text-gray-800">{documento.filas.length}</p>
+                <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2">
+                  <p className="font-semibold text-slate-500">{t("admin.reports.enrolled")}</p>
+                  <p className="mt-0.5 font-medium text-slate-800">{documento.filas.length}</p>
                 </div>
-                <div className="rounded border border-gray-200 bg-gray-50 px-3 py-2">
-                  <p className="font-semibold uppercase tracking-wide text-gray-400">Semestre</p>
-                  <p className="mt-0.5 font-medium text-gray-800">
+                <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2">
+                  <p className="font-semibold text-slate-500">{t("admin.reports.semester")}</p>
+                  <p className="mt-0.5 font-medium text-slate-800">
                     {documento.curso.semestre_curso}
                   </p>
                 </div>
@@ -537,51 +642,71 @@ export default function AdminReportsPage() {
 
             <div className="mt-5 overflow-x-auto">
               {loading ? (
-                <div className="flex items-center justify-center gap-2 rounded-lg border border-dashed border-gray-200 py-12 text-sm text-gray-500">
+                <div className="flex items-center justify-center gap-2 rounded-lg border border-dashed border-slate-200 py-12 text-sm text-slate-600">
                   <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-                  Generando documento...
+                  {t("admin.reports.generating")}
                 </div>
               ) : sinFilas ? (
-                <EmptyDocument requiereCurso={necesitaCurso} />
+                <EmptyState
+                  icon={FileText}
+                  title={
+                    necesitaCurso
+                      ? t("admin.reports.emptyNeedCourse")
+                      : t("admin.reports.empty")
+                  }
+                  description={
+                    necesitaCurso
+                      ? t("admin.reports.emptyNeedCourseHint")
+                      : t("admin.reports.emptyHint")
+                  }
+                />
               ) : (
-                <table className="w-full border-collapse text-xs">
+                <table>
+                  <caption className="sr-only">
+                    {tituloDocumento} · {periodoTexto}
+                  </caption>
                   <thead>
-                    <tr className="bg-gray-100 text-[10px] uppercase tracking-wide text-gray-600">
+                    <tr>
                       {documento.columnas.map((columna) => (
                         <th
                           key={columna.key}
                           scope="col"
-                          className={`border border-gray-300 px-2 py-2 font-semibold ${
-                            columna.align === "center" ? "text-center" : "text-left"
-                          } ${columna.width || ""}`}
+                          className={`${columna.align === "center" ? "text-center" : "text-left"} ${
+                            columna.width || ""
+                          }`}
                         >
-                          {columna.label}
+                          {t(columna.labelKey)}
                         </th>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
                     {documento.filas.map((fila, index) => (
-                      <tr
-                        key={fila.numero ?? index}
-                        className={index % 2 === 0 ? "bg-white" : "bg-gray-50/60"}
-                      >
+                      <tr key={fila.numero ?? index}>
                         {documento.columnas.map((columna) => {
-                          const valor = fila[columna.key];
+                          const raw = fila[columna.key];
+                          const clase = `${
+                            columna.align === "center" ? "text-center" : "text-left"
+                          }${columna.numeric ? " tabular" : ""}`;
+
+                          if (columna.key === "estado" || columna.key === "resultado") {
+                            const activo = ["activo", "activa", "aprobado"].includes(raw);
+                            const inactivo = ["inactivo", "inactiva", "reprobado"].includes(raw);
+                            return (
+                              <td key={columna.key} className={clase}>
+                                <Badge
+                                  variant={activo ? "positive" : inactivo ? "negative" : "neutral"}
+                                  print
+                                >
+                                  {t(`status.${raw}`)}
+                                </Badge>
+                              </td>
+                            );
+                          }
+
                           return (
-                            <td
-                              key={columna.key}
-                              className={`border border-gray-300 px-2 py-1.5 align-top text-gray-700 ${
-                                columna.align === "center" ? "text-center" : "text-left"
-                              }`}
-                            >
-                              {columna.key === "estado" ? (
-                                <EstadoChip value={valor} />
-                              ) : columna.key === "resultado" ? (
-                                <ResultadoChip value={valor} />
-                              ) : (
-                                (valor ?? "—")
-                              )}
+                            <td key={columna.key} className={clase}>
+                              {valorCelda(fila, columna)}
                             </td>
                           );
                         })}
@@ -596,35 +721,52 @@ export default function AdminReportsPage() {
               <div className="print-block mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {documento.resumen.map((item) => (
                   <div
-                    key={item.label}
-                    className="rounded border border-gray-200 bg-gray-50 px-3 py-2 text-center"
+                    key={item.labelKey}
+                    className="rounded border border-slate-200 bg-slate-50 px-3 py-2 text-center"
                   >
-                    <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
-                      {item.label}
+                    <p className="text-[10px] font-semibold text-slate-500">
+                      {t(item.labelKey)}
                     </p>
-                    <p className="mt-1 text-lg font-bold tabular-nums text-gray-900">
-                      {item.value}
+                    <p className="mt-1 text-lg font-bold tabular text-slate-900">
+                      {typeof item.value === "number"
+                        ? formatNumber(item.value)
+                        : item.value}
                     </p>
                   </div>
                 ))}
               </div>
             ) : null}
 
-            {documento.id === "acta-curso" && !sinFilas ? (
-              <div className="print-block mt-10 grid grid-cols-2 gap-10">
-                <div className="text-center text-[11px] text-gray-600">
-                  <div className="border-t border-gray-500 pt-1">Firma del tutor</div>
-                </div>
-                <div className="text-center text-[11px] text-gray-600">
-                  <div className="border-t border-gray-500 pt-1">Coordinación académica</div>
+            {preferences.signatures && !loading && !sinFilas ? (
+              <div className="print-signatures mt-10">
+                <p className="text-[11px] text-slate-600">
+                  <span className="font-semibold">{t("admin.reports.placeDate")}: </span>
+                  {preferences.place || "Nicaragua"}, {fechaEmision}
+                </p>
+                <div className="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2">
+                  {tutorFirma ? (
+                    <SignatureBlock label={t("admin.reports.signatureTutor")} name={tutorFirma} />
+                  ) : null}
+                  <SignatureBlock
+                    label={preferences.coordination || t("admin.reports.signatureCoordination")}
+                    name={t("roles.admin")}
+                  />
                 </div>
               </div>
             ) : null}
 
-            <footer className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-gray-200 pt-2 text-[10px] text-gray-400">
-              <span>NYM · NicaparaNica</span>
-              <span>{documento.titulo}</span>
+            <footer className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2 text-[10px] text-slate-500">
+              <span>{t("admin.reports.footerOrg")}</span>
+              <span>{tituloDocumento}</span>
             </footer>
+
+            <div className="print-footer" aria-hidden="true">
+              <span>{t("admin.reports.footerOrg")}</span>
+              <span>{codigoDocumento}</span>
+              <span>
+                {tituloDocumento} · {fechaEmision}
+              </span>
+            </div>
           </article>
         </div>
       </div>

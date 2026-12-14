@@ -1,26 +1,5 @@
 export const UMBRAL_APROBACION = 60;
 
-export const GENERO_ES = {
-  Male: "Masculino",
-  Female: "Femenino",
-  Other: "Otro",
-};
-
-export const MESES_CORTOS = [
-  "ene",
-  "feb",
-  "mar",
-  "abr",
-  "may",
-  "jun",
-  "jul",
-  "ago",
-  "sep",
-  "oct",
-  "nov",
-  "dic",
-];
-
 export function toNumber(value) {
   if (value === null || value === undefined || value === "") return null;
   const parsed = Number(value);
@@ -52,37 +31,19 @@ export function fmtPorcentaje(value) {
   return parsed === null ? "—" : `${parsed.toFixed(1)}%`;
 }
 
-export function fmtFecha(value) {
-  if (!value) return "—";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleDateString("es-NI", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  });
+export function resultadoToken(value) {
+  const numero = toNumber(value);
+  if (numero === null) return "sinNota";
+  return numero >= UMBRAL_APROBACION ? "aprobado" : "reprobado";
 }
 
-export function fmtFechaHora(value) {
-  if (!value) return "—";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleString("es-NI", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+export function generoKey(persona) {
+  return persona?.gender_display || persona?.gender || "unknown";
 }
 
 export function nombreCompleto(persona) {
   if (!persona) return "—";
   return `${persona.first_name || ""} ${persona.last_name || ""}`.trim() || "—";
-}
-
-export function genero(persona) {
-  return GENERO_ES[persona?.gender_display] || persona?.gender_display || "Sin dato";
 }
 
 export function descargarCsv(nombreArchivo, filas) {
@@ -97,7 +58,7 @@ export function descargarCsv(nombreArchivo, filas) {
     )
     .join("\r\n");
 
-  // BOM para que Excel respete los acentos.
+  // BOM para que Excel respete acentos y hangul.
   const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const enlace = document.createElement("a");

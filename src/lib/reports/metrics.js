@@ -1,14 +1,12 @@
 import {
-  GENERO_ES,
-  MESES_CORTOS,
   UMBRAL_APROBACION,
-  fmtFecha,
   fmtNota,
   fmtPromedio,
-  genero,
+  generoKey as rawGeneroKey,
   isActiva,
   nombreCompleto,
   promedio,
+  resultadoToken,
   toNumber,
 } from "./format";
 
@@ -52,12 +50,6 @@ export function filtrarMatriculas(
   });
 }
 
-function resultadoNota(valor) {
-  const numero = toNumber(valor);
-  if (numero === null) return "Sin nota";
-  return numero >= UMBRAL_APROBACION ? "Aprobado" : "Reprobado";
-}
-
 function promedioMatriculas(matriculas, notasPorMatricula) {
   const valores = matriculas
     .map((matricula) => notasPorMatricula.get(Number(matricula.id_matricula))?.promedio)
@@ -83,14 +75,25 @@ function conteoAprobacion(matriculas, notasPorMatricula) {
 
 /* ======================= Dashboard */
 
-export function buildDashboard({
-  estudiantes = [],
-  cursos = [],
-  tutores = [],
-  matriculas = [],
-  notas = [],
-  usuarios = [],
-}) {
+const DEFAULT_STATUS = {
+  activa: "Activas",
+  inactiva: "Inactivas",
+  aprobado: "Aprobados",
+  reprobado: "Reprobados",
+  sinNota: "Sin nota",
+};
+
+export function buildDashboard(
+  { estudiantes = [], cursos = [], tutores = [], matriculas = [], notas = [], usuarios = [] },
+  labels = {}
+) {
+  const status = { ...DEFAULT_STATUS, ...(labels.status || {}) };
+  const genderLabel =
+    labels.genderLabel || ((key) => (key === "unknown" ? "Sin dato" : key));
+  const months = labels.months || [
+    "ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic",
+  ];
+
   const notasPorMatricula = indexNotas(notas);
   const activas = matriculas.filter(isActiva);
   const evaluadas = activas.filter(
@@ -158,21 +161,21 @@ export function buildDashboard({
       const [year, month] = clave.split("-");
       return {
         id: clave,
-        label: `${MESES_CORTOS[Number(month) - 1]} ${year.slice(2)}`,
+        label: `${months[Number(month) - 1]} ${year.slice(2)}`,
         value: cantidad,
       };
     });
 
   const generos = new Map();
   estudiantes.forEach((estudiante) => {
-    const clave = genero(estudiante);
+    const clave = rawGeneroKey(estudiante);
     generos.set(clave, (generos.get(clave) || 0) + 1);
   });
 
   const generoData = [...generos.entries()]
     .sort((a, b) => b[1] - a[1])
-    .map(([label, value], index) => ({
-      label,
+    .map(([key, value], index) => ({
+      label: genderLabel(key),
       value,
       color: ["#2563eb", "#f43f5e", "#8b5cf6", "#10b981"][index % 4],
     }));
@@ -216,17 +219,17 @@ export function buildDashboard({
     matriculaPorMes,
     promediosPorCurso,
     estadoMatriculas: [
-      { label: "Activas", value: activas.length, color: "#10b981" },
+      { label: status.activa, value: activas.length, color: "#10b981" },
       {
-        label: "Inactivas",
+        label: status.inactiva,
         value: Math.max(matriculas.length - activas.length, 0),
         color: "#f43f5e",
       },
     ],
     aprobacion: [
-      { label: "Aprobados", value: aprobados, color: "#10b981" },
-      { label: "Reprobados", value: reprobados, color: "#f43f5e" },
-      { label: "Sin nota", value: sinNota, color: "#cbd5e1" },
+      { label: status.aprobado, value: aprobados, color: "#10b981" },
+      { label: status.reprobado, value: reprobados, color: "#f43f5e" },
+      { label: status.sinNota, value: sinNota, color: "#cbd5e1" },
     ],
     genero: generoData,
     enRiesgo,
@@ -238,69 +241,55 @@ export function buildDashboard({
 export const DOCUMENTOS = [
   {
     id: "lista-estudiantes",
-    titulo: "Lista oficial de estudiantes",
-    descripcion: "Padrón de estudiantes con contacto, ciudad y matrículas activas.",
     icono: "users",
+    ancho: "wide",
     filtros: ["year", "semestre", "conMatricula", "estadoEstudiante"],
   },
   {
     id: "roster-curso",
-    titulo: "Roster por curso",
-    descripcion: "Nómina de inscritos activos en un curso, con promedio y resultado.",
     icono: "list",
     requiereCurso: true,
     filtros: ["curso", "year", "semestre"],
   },
   {
     id: "acta-curso",
-    titulo: "Acta de calificaciones",
-    descripcion: "Acta oficial por curso con parciales, examen final y promedio.",
     icono: "clipboard",
     requiereCurso: true,
     filtros: ["curso", "year", "semestre"],
   },
   {
     id: "matriculas-periodo",
-    titulo: "Matrículas por periodo",
-    descripcion: "Movimientos de matrícula del periodo con estado y tutor.",
     icono: "calendar",
+    ancho: "wide",
     filtros: ["year", "semestre", "curso", "estado"],
   },
   {
     id: "tutores-carga",
-    titulo: "Tutores y carga académica",
-    descripcion: "Tutores con cursos asignados, créditos y estudiantes activos.",
     icono: "teacher",
     filtros: ["year", "estadoTutor"],
   },
   {
     id: "rendimiento-curso",
-    titulo: "Rendimiento por curso",
-    descripcion: "Resumen comparativo de aprobación y promedio por curso.",
     icono: "chart",
+    ancho: "wide",
     filtros: ["year"],
   },
 ];
 
-function periodoTexto(filtros = {}, curso = null) {
-  const partes = [];
-  if (curso) {
-    partes.push(curso.codigo_curso ? `${curso.codigo_curso} · ${curso.nombre_curso}` : curso.nombre_curso);
-  }
-  partes.push(filtros.year ? `Año ${filtros.year}` : "Todos los años");
-  partes.push(filtros.semestre ? `Semestre ${filtros.semestre}` : "Todos los semestres");
-  return partes.join(" · ");
-}
-
-function baseDocumento(id, titulo, filtros, curso) {
+function baseDocumento(id, filtros, curso) {
   return {
     id,
-    titulo,
-    periodo: periodoTexto(filtros, curso),
+    filtros,
+    periodo: {
+      year: filtros.year || "",
+      semestre: filtros.semestre || "",
+      curso: curso || null,
+    },
     columnas: [],
     filas: [],
     resumen: [],
     curso: curso || null,
+    ancho: DOCUMENTOS.find((item) => item.id === id)?.ancho || "normal",
   };
 }
 
@@ -324,8 +313,8 @@ export function buildListaEstudiantes({ estudiantes = [], matriculas = [] }, fil
         nombre: nombreCompleto(estudiante),
         correo: estudiante.correo_std || "—",
         ciudad: estudiante.city_std || "—",
-        genero: genero(estudiante),
-        estado: estudiante.is_active ? "Activo" : "Inactivo",
+        generoKey: rawGeneroKey(estudiante),
+        estado: estudiante.is_active ? "activo" : "inactivo",
         matriculasActivas: activas.length,
         activo: Boolean(estudiante.is_active),
       };
@@ -333,34 +322,33 @@ export function buildListaEstudiantes({ estudiantes = [], matriculas = [] }, fil
     .filter((fila) => (soloConMatricula ? fila.matriculasActivas > 0 : true))
     .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
 
-  const documento = baseDocumento(
-    "lista-estudiantes",
-    "Lista oficial de estudiantes",
-    filtros
-  );
+  const documento = baseDocumento("lista-estudiantes", filtros);
   documento.columnas = [
-    { key: "numero", label: "N°", align: "center", width: "w-10" },
-    { key: "id_std", label: "ID", align: "left", width: "w-16" },
-    { key: "nombre", label: "Estudiante", align: "left" },
-    { key: "correo", label: "Correo", align: "left" },
-    { key: "ciudad", label: "Ciudad", align: "left" },
-    { key: "genero", label: "Género", align: "left" },
-    { key: "estado", label: "Estado", align: "center" },
-    { key: "matriculasActivas", label: "Matrículas", align: "center" },
+    { key: "numero", labelKey: "reports.columns.numero", align: "center", width: "w-10" },
+    { key: "id_std", labelKey: "reports.columns.id_std", align: "left", width: "w-14" },
+    { key: "nombre", labelKey: "reports.columns.nombre", align: "left" },
+    { key: "correo", labelKey: "reports.columns.correo", align: "left" },
+    { key: "ciudad", labelKey: "reports.columns.ciudad", align: "left" },
+    { key: "generoKey", labelKey: "reports.columns.genero", align: "left" },
+    { key: "estado", labelKey: "reports.columns.estado", align: "center" },
+    {
+      key: "matriculasActivas",
+      labelKey: "reports.columns.matriculasActivas",
+      align: "center",
+      numeric: true,
+    },
   ];
   documento.filas = filas.map((fila, index) => ({ ...fila, numero: index + 1 }));
   documento.resumen = [
-    { label: "Estudiantes listados", value: filas.length },
-    { label: "Activos", value: filas.filter((fila) => fila.activo).length },
-    { label: "Inactivos", value: filas.filter((fila) => !fila.activo).length },
+    { labelKey: "reports.summary.listed", value: filas.length },
+    { labelKey: "reports.summary.active", value: filas.filter((fila) => fila.activo).length },
+    { labelKey: "reports.summary.inactive", value: filas.filter((fila) => !fila.activo).length },
   ];
   return documento;
 }
 
 function cursoSeleccionado(cursos, filtros) {
-  return (
-    cursos.find((curso) => String(curso.id_curso) === String(filtros.cursoId)) || null
-  );
+  return cursos.find((curso) => String(curso.id_curso) === String(filtros.cursoId)) || null;
 }
 
 function matriculasDelCurso(matriculas, curso, filtros) {
@@ -372,10 +360,7 @@ function matriculasDelCurso(matriculas, curso, filtros) {
   }).filter(isActiva);
 }
 
-export function buildRoster(
-  { cursos = [], matriculas = [], notas = [] },
-  filtros = {}
-) {
+export function buildRoster({ cursos = [], matriculas = [], notas = [] }, filtros = {}) {
   const curso = cursoSeleccionado(cursos, filtros);
   const notasPorMatricula = indexNotas(notas);
   const inscritas = matriculasDelCurso(matriculas, curso, filtros);
@@ -390,38 +375,31 @@ export function buildRoster(
         correo: matricula.estudiante_correo || "—",
         semestre: matricula.semestre,
         promedio: fmtNota(valor),
-        resultado: resultadoNota(valor),
+        resultado: resultadoToken(valor),
         aprobado: valor !== null ? valor >= UMBRAL_APROBACION : null,
       };
     })
     .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
 
-  const documento = baseDocumento(
-    "roster-curso",
-    "Roster por curso",
-    filtros,
-    curso
-  );
+  const documento = baseDocumento("roster-curso", filtros, curso);
   documento.columnas = [
-    { key: "numero", label: "N°", align: "center", width: "w-10" },
-    { key: "nombre", label: "Estudiante", align: "left" },
-    { key: "correo", label: "Correo", align: "left" },
-    { key: "semestre", label: "Semestre", align: "center" },
-    { key: "promedio", label: "Promedio", align: "center" },
-    { key: "resultado", label: "Resultado", align: "center" },
+    { key: "numero", labelKey: "reports.columns.numero", align: "center", width: "w-10" },
+    { key: "nombre", labelKey: "reports.columns.nombre", align: "left" },
+    { key: "correo", labelKey: "reports.columns.correo", align: "left" },
+    { key: "semestre", labelKey: "reports.columns.semestre", align: "center" },
+    { key: "promedio", labelKey: "reports.columns.promedio", align: "center", numeric: true },
+    { key: "resultado", labelKey: "reports.columns.resultado", align: "center" },
   ];
   documento.filas = filas.map((fila, index) => ({ ...fila, numero: index + 1 }));
   documento.resumen = [
-    { label: "Inscritos activos", value: filas.length },
+    { labelKey: "reports.summary.enrolled", value: filas.length },
     {
-      label: "Con nota",
+      labelKey: "reports.summary.withGrade",
       value: filas.filter((fila) => fila.promedio !== "—").length,
     },
     {
-      label: "Promedio del curso",
-      value: fmtNota(
-        promedio(filas.map((fila) => (fila.promedio === "—" ? null : fila.promedio)))
-      ),
+      labelKey: "reports.summary.courseAverage",
+      value: fmtNota(promedio(filas.map((fila) => (fila.promedio === "—" ? null : fila.promedio)))),
     },
   ];
   return documento;
@@ -448,7 +426,7 @@ export function buildActa(
         parcial2: fmtNota(nota?.parcial_2),
         final: fmtNota(nota?.examen_final),
         promedio: fmtNota(valor),
-        resultado: resultadoNota(valor),
+        resultado: resultadoToken(valor),
         aprobado: valor !== null ? valor >= UMBRAL_APROBACION : null,
         valor,
       };
@@ -460,32 +438,27 @@ export function buildActa(
   const sinNota = filas.filter((fila) => fila.aprobado === null).length;
   const tutor = curso?.id_tutor ? tutoresPorId.get(Number(curso.id_tutor)) : null;
 
-  const documento = baseDocumento(
-    "acta-curso",
-    "Acta de calificaciones",
-    filtros,
-    curso
-  );
+  const documento = baseDocumento("acta-curso", filtros, curso);
   documento.columnas = [
-    { key: "numero", label: "N°", align: "center", width: "w-10" },
-    { key: "nombre", label: "Estudiante", align: "left" },
-    { key: "parcial1", label: "Parcial 1", align: "center" },
-    { key: "parcial2", label: "Parcial 2", align: "center" },
-    { key: "final", label: "Examen final", align: "center" },
-    { key: "promedio", label: "Promedio", align: "center" },
-    { key: "resultado", label: "Resultado", align: "center" },
+    { key: "numero", labelKey: "reports.columns.numero", align: "center", width: "w-10" },
+    { key: "nombre", labelKey: "reports.columns.nombre", align: "left" },
+    { key: "parcial1", labelKey: "reports.columns.parcial1", align: "center", numeric: true },
+    { key: "parcial2", labelKey: "reports.columns.parcial2", align: "center", numeric: true },
+    { key: "final", labelKey: "reports.columns.final", align: "center", numeric: true },
+    { key: "promedio", labelKey: "reports.columns.promedio", align: "center", numeric: true },
+    { key: "resultado", labelKey: "reports.columns.resultado", align: "center" },
   ];
   documento.filas = filas.map((fila, index) => ({ ...fila, numero: index + 1 }));
   documento.detalle = {
-    tutor: tutor ? nombreCompleto(tutor) : "Sin tutor asignado",
+    tutor: tutor ? nombreCompleto(tutor) : "",
     creditos: curso?.creditos_curso ?? "—",
     umbral: UMBRAL_APROBACION,
   };
   documento.resumen = [
-    { label: "Inscritos", value: filas.length },
-    { label: "Aprobados", value: aprobados },
-    { label: "Reprobados", value: reprobados },
-    { label: "Sin nota", value: sinNota },
+    { labelKey: "reports.summary.totalEnrolled", value: filas.length },
+    { labelKey: "reports.summary.approved", value: aprobados },
+    { labelKey: "reports.summary.failed", value: reprobados },
+    { labelKey: "reports.summary.noGrade", value: sinNota },
   ];
   return documento;
 }
@@ -500,48 +473,44 @@ export function buildMatriculasPeriodo({ matriculas = [] }, filtros = {}) {
 
   const filas = filtradas.map((matricula, index) => ({
     numero: index + 1,
-    fecha: fmtFecha(matricula.fecha_matricula),
+    fecha: matricula.fecha_matricula || "",
     nombre: `${matricula.estudiante_nombre || ""} ${
       matricula.estudiante_apellido || ""
     }`.trim(),
     curso: matricula.nombre_curso,
     codigo: matricula.curso_codigo || "—",
     semestre: matricula.semestre,
-    estado: isActiva(matricula) ? "Activa" : "Inactiva",
+    estado: isActiva(matricula) ? "activa" : "inactiva",
     tutor: matricula.profesor_nombre || "—",
   }));
 
-  const documento = baseDocumento(
-    "matriculas-periodo",
-    "Matrículas por periodo",
-    filtros
-  );
+  const documento = baseDocumento("matriculas-periodo", filtros);
   documento.columnas = [
-    { key: "numero", label: "N°", align: "center", width: "w-10" },
-    { key: "fecha", label: "Fecha", align: "left" },
-    { key: "nombre", label: "Estudiante", align: "left" },
-    { key: "curso", label: "Curso", align: "left" },
-    { key: "codigo", label: "Código", align: "left" },
-    { key: "semestre", label: "Sem.", align: "center" },
-    { key: "estado", label: "Estado", align: "center" },
-    { key: "tutor", label: "Tutor", align: "left" },
+    { key: "numero", labelKey: "reports.columns.numero", align: "center", width: "w-10" },
+    { key: "fecha", labelKey: "reports.columns.fecha", align: "left", date: true },
+    { key: "nombre", labelKey: "reports.columns.nombre", align: "left" },
+    { key: "curso", labelKey: "reports.columns.curso", align: "left" },
+    { key: "codigo", labelKey: "reports.columns.codigo", align: "left" },
+    { key: "semestre", labelKey: "reports.columns.semestre", align: "center" },
+    { key: "estado", labelKey: "reports.columns.estado", align: "center" },
+    { key: "tutor", labelKey: "reports.columns.tutor", align: "left" },
   ];
   documento.filas = filas;
   documento.resumen = [
-    { label: "Matrículas", value: filas.length },
-    { label: "Activas", value: filas.filter((fila) => fila.estado === "Activa").length },
+    { labelKey: "reports.summary.enrollments", value: filas.length },
     {
-      label: "Inactivas",
-      value: filas.filter((fila) => fila.estado === "Inactiva").length,
+      labelKey: "reports.summary.active",
+      value: filas.filter((fila) => fila.estado === "activa").length,
+    },
+    {
+      labelKey: "reports.summary.inactive",
+      value: filas.filter((fila) => fila.estado === "inactiva").length,
     },
   ];
   return documento;
 }
 
-export function buildTutoresCarga(
-  { tutores = [], cursos = [], matriculas = [] },
-  filtros = {}
-) {
+export function buildTutoresCarga({ tutores = [], cursos = [], matriculas = [] }, filtros = {}) {
   const cursosPeriodo = cursos.filter(
     (curso) => !filtros.year || String(curso.year_curso) === String(filtros.year)
   );
@@ -561,7 +530,7 @@ export function buildTutoresCarga(
       return {
         nombre: nombreCompleto(tutor),
         correo: tutor.correo_tutor || "—",
-        estado: tutor.is_active ? "Activo" : "Inactivo",
+        estado: tutor.is_active ? "activo" : "inactivo",
         cursos: cursosTutor.length,
         estudiantes,
         creditos: cursosTutor.reduce(
@@ -573,25 +542,26 @@ export function buildTutoresCarga(
     })
     .sort((a, b) => b.estudiantes - a.estudiantes || a.nombre.localeCompare(b.nombre, "es"));
 
-  const documento = baseDocumento(
-    "tutores-carga",
-    "Tutores y carga académica",
-    filtros
-  );
+  const documento = baseDocumento("tutores-carga", filtros);
   documento.columnas = [
-    { key: "numero", label: "N°", align: "center", width: "w-10" },
-    { key: "nombre", label: "Tutor", align: "left" },
-    { key: "correo", label: "Correo", align: "left" },
-    { key: "estado", label: "Estado", align: "center" },
-    { key: "cursos", label: "Cursos", align: "center" },
-    { key: "estudiantes", label: "Estudiantes activos", align: "center" },
-    { key: "creditos", label: "Créditos", align: "center" },
+    { key: "numero", labelKey: "reports.columns.numero", align: "center", width: "w-10" },
+    { key: "nombre", labelKey: "reports.columns.tutor", align: "left" },
+    { key: "correo", labelKey: "reports.columns.correo", align: "left" },
+    { key: "estado", labelKey: "reports.columns.estado", align: "center" },
+    { key: "cursos", labelKey: "reports.columns.cursos", align: "center", numeric: true },
+    {
+      key: "estudiantes",
+      labelKey: "reports.columns.estudiantes",
+      align: "center",
+      numeric: true,
+    },
+    { key: "creditos", labelKey: "reports.columns.creditos", align: "center", numeric: true },
   ];
   documento.filas = filas.map((fila, index) => ({ ...fila, numero: index + 1 }));
   documento.resumen = [
-    { label: "Tutores listados", value: filas.length },
-    { label: "Cursos asignados", value: cursosPeriodo.length },
-    { label: "Matrículas activas", value: activas.length },
+    { labelKey: "reports.summary.tutorsListed", value: filas.length },
+    { labelKey: "reports.summary.assignedCourses", value: cursosPeriodo.length },
+    { labelKey: "reports.summary.activeEnrollments", value: activas.length },
   ];
   return documento;
 }
@@ -613,17 +583,14 @@ export function buildRendimientoCursos(
         year: filtros.year,
       });
       const activas = delCurso.filter(isActiva);
-      const { aprobados, reprobados, sinNota } = conteoAprobacion(
-        activas,
-        notasPorMatricula
-      );
+      const { aprobados, reprobados, sinNota } = conteoAprobacion(activas, notasPorMatricula);
       const evaluados = activas.length - sinNota;
       const notaPromedio = promedioMatriculas(activas, notasPorMatricula);
       const tutor = curso.id_tutor ? tutoresPorId.get(Number(curso.id_tutor)) : null;
       return {
         codigo: curso.codigo_curso || "—",
         nombre: curso.nombre_curso,
-        tutor: tutor ? nombreCompleto(tutor) : "Sin tutor",
+        tutor: tutor ? nombreCompleto(tutor) : "—",
         activas: activas.length,
         evaluados,
         promedio: fmtNota(notaPromedio),
@@ -636,36 +603,31 @@ export function buildRendimientoCursos(
     })
     .sort((a, b) => b.activas - a.activas);
 
-  const documento = baseDocumento(
-    "rendimiento-curso",
-    "Rendimiento por curso",
-    filtros
-  );
+  const documento = baseDocumento("rendimiento-curso", filtros);
   documento.columnas = [
-    { key: "codigo", label: "Código", align: "left", width: "w-20" },
-    { key: "nombre", label: "Curso", align: "left" },
-    { key: "tutor", label: "Tutor", align: "left" },
-    { key: "activas", label: "Activas", align: "center" },
-    { key: "evaluados", label: "Evaluados", align: "center" },
-    { key: "promedio", label: "Promedio", align: "center" },
-    { key: "aprobados", label: "Aprobados", align: "center" },
-    { key: "reprobados", label: "Reprobados", align: "center" },
-    { key: "sinNota", label: "Sin nota", align: "center" },
-    { key: "aprobacion", label: "% Aprobación", align: "center" },
+    { key: "codigo", labelKey: "reports.columns.codigo", align: "left", width: "w-20" },
+    { key: "nombre", labelKey: "reports.columns.curso", align: "left" },
+    { key: "tutor", labelKey: "reports.columns.tutor", align: "left" },
+    { key: "activas", labelKey: "reports.columns.activas", align: "center", numeric: true },
+    { key: "evaluados", labelKey: "reports.columns.evaluados", align: "center", numeric: true },
+    { key: "promedio", labelKey: "reports.columns.promedio", align: "center", numeric: true },
+    { key: "aprobados", labelKey: "reports.columns.aprobados", align: "center", numeric: true },
+    { key: "reprobados", labelKey: "reports.columns.reprobados", align: "center", numeric: true },
+    { key: "sinNota", labelKey: "reports.columns.sinNota", align: "center", numeric: true },
+    { key: "aprobacion", labelKey: "reports.columns.aprobacion", align: "center", numeric: true },
   ];
   documento.filas = filas.map((fila) => ({
     ...fila,
-    aprobacion:
-      fila.aprobacion === null ? "—" : `${fila.aprobacion.toFixed(1)}%`,
+    aprobacion: fila.aprobacion === null ? "—" : `${fila.aprobacion.toFixed(1)}%`,
   }));
   documento.resumen = [
-    { label: "Cursos", value: filas.length },
+    { labelKey: "reports.summary.courses", value: filas.length },
     {
-      label: "Matrículas activas",
+      labelKey: "reports.summary.activeEnrollments",
       value: filas.reduce((suma, fila) => suma + fila.activas, 0),
     },
     {
-      label: "Promedio general",
+      labelKey: "reports.summary.average",
       value: fmtPromedio(promedio(filas.map((fila) => fila.numPromedio))),
     },
   ];
@@ -690,6 +652,3 @@ export function buildDocumento(ctx, id, filtros = {}) {
       return buildListaEstudiantes(ctx, filtros);
   }
 }
-
-/* Etiquetas auxiliares usadas por la página de reportes */
-export const GENERO_LABELS = GENERO_ES;
