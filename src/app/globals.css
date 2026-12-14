@@ -91,10 +91,6 @@ html[data-density="compact"] .data-card {
   line-height: 1.45;
 }
 
-.print-sheet-wide {
-  max-width: 297mm;
-}
-
 .print-sheet .print-chip {
   display: inline-flex;
   align-items: center;
@@ -157,21 +153,59 @@ html[data-density="compact"] .data-card {
   font-variant-numeric: tabular-nums;
 }
 
-.print-footer {
-  display: none;
+.print-doc-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-top: 1.5rem;
+  border-top: 1px solid #e2e8f0;
+  padding-top: 0.5rem;
+  font-size: 0.625rem;
+  color: #64748b;
+}
+
+/* ======================= Animaciones */
+@keyframes menu-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.menu-pop {
+  transform-origin: top right;
+  animation: menu-pop 160ms ease-out;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.fade-in {
+  animation: fade-in 200ms ease-out;
 }
 
 /* ======================= Impresión de documentos A4
-   Los documentos anchos usan @page wide (horizontal). Si el navegador no
-   admite páginas con nombre, se imprimen en vertical con la tabla ajustada. */
-@page {
-  size: A4 portrait;
-  margin: 12mm 10mm 16mm;
+   Todos los documentos salen en A4 vertical. El documento se monta en
+   #print-root (dentro de body); al imprimir se oculta el resto de la app. */
+#print-root {
+  display: none;
 }
 
-@page wide {
-  size: A4 landscape;
-  margin: 10mm 12mm 14mm;
+@page {
+  size: A4 portrait;
+  margin: 14mm 11mm;
 }
 
 @media print {
@@ -183,36 +217,21 @@ html[data-density="compact"] .data-card {
   }
 
   body {
-    font-size: 10.5pt;
+    font-size: 9.5pt;
+  }
+
+  /* Solo el documento llega al PDF: nada de sidebar, header ni filtros. */
+  body > *:not(#print-root) {
+    display: none !important;
+  }
+
+  #print-root {
+    display: block !important;
   }
 
   .print-hidden,
   .skip-link {
     display: none !important;
-  }
-
-  /* El shell del admin usa h-screen + overflow-hidden; en impresión debe fluir */
-  .admin-shell,
-  .admin-main,
-  .app-shell,
-  .app-main {
-    display: block !important;
-    height: auto !important;
-    max-height: none !important;
-    min-height: 0 !important;
-    overflow: visible !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    background: #fff !important;
-  }
-
-  .admin-shell .print-hidden,
-  .app-shell .print-hidden {
-    display: none !important;
-  }
-
-  .print-area {
-    display: block !important;
   }
 
   .print-sheet {
@@ -226,30 +245,41 @@ html[data-density="compact"] .data-card {
     box-shadow: none !important;
     background: #fff !important;
     color: #111827 !important;
-    font-size: 10.5pt;
+    font-size: 9.5pt;
     line-height: 1.35;
   }
 
-  .print-sheet-wide {
-    page: wide;
+  .print-sheet h1 {
+    font-size: 14pt;
+    line-height: 1.2;
   }
 
   .print-sheet table {
     width: 100% !important;
-    font-size: 9.5pt;
+    font-size: 8pt;
     table-layout: fixed;
+  }
+
+  .print-sheet table.print-dense {
+    font-size: 7.5pt;
+  }
+
+  .print-sheet table.print-dense thead th {
+    font-size: 7pt;
   }
 
   .print-sheet th,
   .print-sheet td {
-    padding: 2.5pt 4pt;
-    border: 1px solid #d1d5db;
+    padding: 2pt 3pt;
+    border: 1px solid #cbd5e1;
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
 
   .print-sheet thead th {
     background: #f3f4f6 !important;
     color: #111827 !important;
-    font-size: 8.5pt;
+    font-size: 7.5pt;
     font-weight: 700 !important;
     letter-spacing: 0 !important;
     text-transform: none !important;
@@ -260,6 +290,7 @@ html[data-density="compact"] .data-card {
   }
 
   .print-sheet .print-chip {
+    display: inline !important;
     border: 0 !important;
     background: transparent !important;
     padding: 0 !important;
@@ -280,7 +311,8 @@ html[data-density="compact"] .data-card {
   }
 
   .print-sheet .overflow-x-auto,
-  .print-area .overflow-x-auto {
+  .print-sheet .overflow-hidden,
+  #print-root .overflow-x-auto {
     overflow: visible !important;
   }
 
@@ -307,23 +339,29 @@ html[data-density="compact"] .data-card {
     page-break-after: avoid;
   }
 
-  .print-break {
-    break-before: page;
-    page-break-before: always;
+  .print-sheet .print-block {
+    margin-top: 4mm !important;
   }
 
-  .print-footer {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    border-top: 1px solid #d1d5db;
-    padding-top: 2mm;
+  .print-sheet .print-signatures {
+    margin-top: 6mm !important;
+  }
+
+  .print-sheet .print-signatures > div {
+    margin-top: 8mm !important;
+  }
+
+  .print-doc-footer {
+    margin-top: 4mm !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-doc-footer {
+    margin-top: 5mm;
     font-size: 7.5pt;
     color: #4b5563;
+    border-top: 1px solid #d1d5db;
   }
 
   * {
@@ -331,3 +369,4 @@ html[data-density="compact"] .data-card {
     print-color-adjust: exact !important;
   }
 }
+

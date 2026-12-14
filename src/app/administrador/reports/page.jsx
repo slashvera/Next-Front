@@ -11,7 +11,6 @@ import {
   FileText,
   Filter,
   ListOrdered,
-  Loader2,
   Printer,
   RotateCcw,
   UserRound,
@@ -24,14 +23,14 @@ import { getMatriculas } from "@/api/matriculas";
 import { getNotas } from "@/api/notas";
 import { useNotify } from "@/hooks/useNotify";
 import { DOCUMENTOS, buildDocumento, yearsDisponibles } from "@/lib/reports/metrics";
-import { UMBRAL_APROBACION, descargarCsv } from "@/lib/reports/format";
+import { descargarCsv } from "@/lib/reports/format";
 import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
-import Badge from "@/components/ui/Badge";
 import PageHeader from "@/components/ui/PageHeader";
-import EmptyState from "@/components/ui/EmptyState";
+import PrintPortal from "@/components/PrintPortal";
+import ReportDocument from "@/components/foradmin/ReportDocument";
 import { useI18n } from "@/i18n";
-import { DEFAULT_PREFERENCES, usePreferences } from "@/preferences";
+import { usePreferences } from "@/preferences";
 
 const ICONS = {
   users: Users,
@@ -68,15 +67,6 @@ function FilterField({ htmlFor, label, children }) {
         {label}
       </label>
       {children}
-    </div>
-  );
-}
-
-function SignatureBlock({ label, name }) {
-  return (
-    <div className="text-center text-[11px] text-slate-600">
-      <div className="border-t border-slate-500 pt-1 font-semibold">{name || "\u00A0"}</div>
-      <div className="mt-0.5">{label}</div>
     </div>
   );
 }
@@ -180,7 +170,6 @@ export default function AdminReportsPage() {
 
   const necesitaCurso = documentoMeta.requiereCurso && !documento.curso;
   const sinFilas = documento.filas.length === 0;
-  const ancho = documento.ancho === "wide";
 
   const setFiltro = (clave, valor) => {
     setManualFilters((actual) => {
@@ -269,8 +258,6 @@ export default function AdminReportsPage() {
   ]
     .filter(Boolean)
     .join(" · ");
-
-  const tutorFirma = documento.detalle?.tutor || "";
 
   const renderFiltro = () => {
     const campos = [];
@@ -422,7 +409,6 @@ export default function AdminReportsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow={t("admin.reports.eyebrow")}
         icon={FileText}
         title={t("admin.reports.title")}
         description={t("admin.reports.subtitle")}
@@ -575,206 +561,35 @@ export default function AdminReportsPage() {
               <p className="text-xs font-medium text-slate-700" aria-live="polite">
                 {t("common.rowCount", { count: documento.filas.length })}
               </p>
-              <p className="text-[11px] text-slate-500">
-                {ancho
-                  ? t("admin.reports.orientationLandscape")
-                  : t("admin.reports.orientationPortrait")}{" "}
-                · {t("admin.reports.printHint")}
-              </p>
+              <p className="text-[11px] text-slate-500">{t("admin.reports.printHint")}</p>
             </div>
           </div>
 
-          <article
-            className={`print-sheet print-area ${ancho ? "print-sheet-wide" : ""}`}
-            aria-label={tituloDocumento}
-          >
-            <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-slate-900 pb-4">
-              <div className="min-w-0">
-                <p className="text-[11px] font-bold tracking-[0.18em] text-blue-700">
-                  {t("common.appName")} · {t("common.platform")}
-                </p>
-                <h1 className="mt-1 text-xl font-bold text-slate-900">{tituloDocumento}</h1>
-                <p className="mt-0.5 text-sm text-slate-600">{periodoTexto}</p>
-              </div>
-              <div className="text-right text-[11px] leading-relaxed text-slate-600">
-                <p>
-                  <span className="font-semibold text-slate-500">{t("admin.reports.issued")}: </span>
-                  <span className="font-semibold text-slate-800">{fechaEmision}</span>
-                </p>
-                <p>
-                  <span className="font-semibold text-slate-500">{t("admin.reports.issuedBy")}: </span>
-                  <span className="font-semibold text-slate-800">
-                    {t("roles.admin")} NYM
-                  </span>
-                </p>
-                <p>
-                  <span className="font-semibold text-slate-500">{t("admin.reports.threshold")}: </span>
-                  <span className="font-semibold text-slate-800">{UMBRAL_APROBACION}</span>
-                </p>
-                <p className="mt-1 font-mono text-[10px] text-slate-500">{codigoDocumento}</p>
-              </div>
-            </header>
-
-            {documento.id === "acta-curso" && documento.curso ? (
-              <div className="print-block mt-4 grid grid-cols-2 gap-2 text-[11px] sm:grid-cols-4">
-                <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2">
-                  <p className="font-semibold text-slate-500">{t("admin.reports.tutor")}</p>
-                  <p className="mt-0.5 font-medium text-slate-800">
-                    {documento.detalle.tutor || t("common.notAvailable")}
-                  </p>
-                </div>
-                <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2">
-                  <p className="font-semibold text-slate-500">{t("admin.reports.credits")}</p>
-                  <p className="mt-0.5 font-medium text-slate-800">{documento.detalle.creditos}</p>
-                </div>
-                <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2">
-                  <p className="font-semibold text-slate-500">{t("admin.reports.enrolled")}</p>
-                  <p className="mt-0.5 font-medium text-slate-800">{documento.filas.length}</p>
-                </div>
-                <div className="rounded border border-slate-200 bg-slate-50 px-3 py-2">
-                  <p className="font-semibold text-slate-500">{t("admin.reports.semester")}</p>
-                  <p className="mt-0.5 font-medium text-slate-800">
-                    {documento.curso.semestre_curso}
-                  </p>
-                </div>
-              </div>
-            ) : null}
-
-            <div className="mt-5 overflow-x-auto">
-              {loading ? (
-                <div className="flex items-center justify-center gap-2 rounded-lg border border-dashed border-slate-200 py-12 text-sm text-slate-600">
-                  <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-                  {t("admin.reports.generating")}
-                </div>
-              ) : sinFilas ? (
-                <EmptyState
-                  icon={FileText}
-                  title={
-                    necesitaCurso
-                      ? t("admin.reports.emptyNeedCourse")
-                      : t("admin.reports.empty")
-                  }
-                  description={
-                    necesitaCurso
-                      ? t("admin.reports.emptyNeedCourseHint")
-                      : t("admin.reports.emptyHint")
-                  }
-                />
-              ) : (
-                <table>
-                  <caption className="sr-only">
-                    {tituloDocumento} · {periodoTexto}
-                  </caption>
-                  <thead>
-                    <tr>
-                      {documento.columnas.map((columna) => (
-                        <th
-                          key={columna.key}
-                          scope="col"
-                          className={`${columna.align === "center" ? "text-center" : "text-left"} ${
-                            columna.width || ""
-                          }`}
-                        >
-                          {t(columna.labelKey)}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {documento.filas.map((fila, index) => (
-                      <tr key={fila.numero ?? index}>
-                        {documento.columnas.map((columna) => {
-                          const raw = fila[columna.key];
-                          const clase = `${
-                            columna.align === "center" ? "text-center" : "text-left"
-                          }${columna.numeric ? " tabular" : ""}`;
-
-                          if (columna.key === "estado" || columna.key === "resultado") {
-                            const activo = ["activo", "activa", "aprobado"].includes(raw);
-                            const inactivo = ["inactivo", "inactiva", "reprobado"].includes(raw);
-                            return (
-                              <td key={columna.key} className={clase}>
-                                <Badge
-                                  variant={activo ? "positive" : inactivo ? "negative" : "neutral"}
-                                  print
-                                >
-                                  {t(`status.${raw}`)}
-                                </Badge>
-                              </td>
-                            );
-                          }
-
-                          return (
-                            <td key={columna.key} className={clase}>
-                              {valorCelda(fila, columna)}
-                            </td>
-                          );
-                        })}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-            </div>
-
-            {!loading && !sinFilas && documento.resumen.length > 0 ? (
-              <div className="print-block mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {documento.resumen.map((item) => (
-                  <div
-                    key={item.labelKey}
-                    className="rounded border border-slate-200 bg-slate-50 px-3 py-2 text-center"
-                  >
-                    <p className="text-[10px] font-semibold text-slate-500">
-                      {t(item.labelKey)}
-                    </p>
-                    <p className="mt-1 text-lg font-bold tabular text-slate-900">
-                      {typeof item.value === "number"
-                        ? formatNumber(item.value)
-                        : item.value}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            ) : null}
-
-            {preferences.signatures && !loading && !sinFilas ? (
-              <div className="print-signatures mt-10">
-                <p className="text-[11px] text-slate-600">
-                  <span className="font-semibold">{t("admin.reports.placeDate")}: </span>
-                  {preferences.place || "Nicaragua"}, {fechaEmision}
-                </p>
-                <div className="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2">
-                  {tutorFirma ? (
-                    <SignatureBlock label={t("admin.reports.signatureTutor")} name={tutorFirma} />
-                  ) : null}
-                  <SignatureBlock
-                    label={
-                      preferences.coordination &&
-                      preferences.coordination !== DEFAULT_PREFERENCES.coordination
-                        ? preferences.coordination
-                        : t("admin.reports.signatureCoordination")
-                    }
-                    name={t("roles.admin")}
-                  />
-                </div>
-              </div>
-            ) : null}
-
-            <footer className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2 text-[10px] text-slate-500">
-              <span>{t("admin.reports.footerOrg")}</span>
-              <span>{tituloDocumento}</span>
-            </footer>
-
-            <div className="print-footer" aria-hidden="true">
-              <span>{t("admin.reports.footerOrg")}</span>
-              <span>{codigoDocumento}</span>
-              <span>
-                {tituloDocumento} · {fechaEmision}
-              </span>
-            </div>
-          </article>
+          <ReportDocument
+            documento={documento}
+            tituloDocumento={tituloDocumento}
+            periodoTexto={periodoTexto}
+            fechaEmision={fechaEmision}
+            codigoDocumento={codigoDocumento}
+            loading={loading}
+            sinFilas={sinFilas}
+            necesitaCurso={necesitaCurso}
+          />
         </div>
       </div>
+
+      <PrintPortal>
+        <ReportDocument
+          documento={documento}
+          tituloDocumento={tituloDocumento}
+          periodoTexto={periodoTexto}
+          fechaEmision={fechaEmision}
+          codigoDocumento={codigoDocumento}
+          loading={loading}
+          sinFilas={sinFilas}
+          necesitaCurso={necesitaCurso}
+        />
+      </PrintPortal>
     </div>
   );
 }

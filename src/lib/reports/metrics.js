@@ -242,7 +242,6 @@ export const DOCUMENTOS = [
   {
     id: "lista-estudiantes",
     icono: "users",
-    ancho: "wide",
     filtros: ["year", "semestre", "conMatricula", "estadoEstudiante"],
   },
   {
@@ -260,7 +259,6 @@ export const DOCUMENTOS = [
   {
     id: "matriculas-periodo",
     icono: "calendar",
-    ancho: "wide",
     filtros: ["year", "semestre", "curso", "estado"],
   },
   {
@@ -271,7 +269,6 @@ export const DOCUMENTOS = [
   {
     id: "rendimiento-curso",
     icono: "chart",
-    ancho: "wide",
     filtros: ["year"],
   },
 ];
@@ -289,7 +286,6 @@ function baseDocumento(id, filtros, curso) {
     filas: [],
     resumen: [],
     curso: curso || null,
-    ancho: DOCUMENTOS.find((item) => item.id === id)?.ancho || "normal",
   };
 }
 
@@ -324,18 +320,19 @@ export function buildListaEstudiantes({ estudiantes = [], matriculas = [] }, fil
 
   const documento = baseDocumento("lista-estudiantes", filtros);
   documento.columnas = [
-    { key: "numero", labelKey: "reports.columns.numero", align: "center", width: "w-10" },
-    { key: "id_std", labelKey: "reports.columns.id_std", align: "left", width: "w-14" },
-    { key: "nombre", labelKey: "reports.columns.nombre", align: "left" },
-    { key: "correo", labelKey: "reports.columns.correo", align: "left" },
-    { key: "ciudad", labelKey: "reports.columns.ciudad", align: "left" },
-    { key: "generoKey", labelKey: "reports.columns.genero", align: "left" },
-    { key: "estado", labelKey: "reports.columns.estado", align: "center" },
+    { key: "numero", labelKey: "reports.columns.numero", align: "center", width: "5%" },
+    { key: "id_std", labelKey: "reports.columns.id_std", align: "left", width: "6%" },
+    { key: "nombre", labelKey: "reports.columns.nombre", align: "left", width: "20%" },
+    { key: "correo", labelKey: "reports.columns.correo", align: "left", width: "24%" },
+    { key: "ciudad", labelKey: "reports.columns.ciudad", align: "left", width: "12%" },
+    { key: "generoKey", labelKey: "reports.columns.genero", align: "left", width: "10%" },
+    { key: "estado", labelKey: "reports.columns.estado", align: "center", width: "11%" },
     {
       key: "matriculasActivas",
       labelKey: "reports.columns.matriculasActivas",
       align: "center",
       numeric: true,
+      width: "12%",
     },
   ];
   documento.filas = filas.map((fila, index) => ({ ...fila, numero: index + 1 }));
@@ -383,12 +380,12 @@ export function buildRoster({ cursos = [], matriculas = [], notas = [] }, filtro
 
   const documento = baseDocumento("roster-curso", filtros, curso);
   documento.columnas = [
-    { key: "numero", labelKey: "reports.columns.numero", align: "center", width: "w-10" },
-    { key: "nombre", labelKey: "reports.columns.nombre", align: "left" },
-    { key: "correo", labelKey: "reports.columns.correo", align: "left" },
-    { key: "semestre", labelKey: "reports.columns.semestre", align: "center" },
-    { key: "promedio", labelKey: "reports.columns.promedio", align: "center", numeric: true },
-    { key: "resultado", labelKey: "reports.columns.resultado", align: "center" },
+    { key: "numero", labelKey: "reports.columns.numero", align: "center", width: "6%" },
+    { key: "nombre", labelKey: "reports.columns.nombre", align: "left", width: "28%" },
+    { key: "correo", labelKey: "reports.columns.correo", align: "left", width: "30%" },
+    { key: "semestre", labelKey: "reports.columns.semestre", align: "center", width: "10%" },
+    { key: "promedio", labelKey: "reports.columns.promedio", align: "center", numeric: true, width: "10%" },
+    { key: "resultado", labelKey: "reports.columns.resultado", align: "center", width: "16%" },
   ];
   documento.filas = filas.map((fila, index) => ({ ...fila, numero: index + 1 }));
   documento.resumen = [
@@ -440,13 +437,13 @@ export function buildActa(
 
   const documento = baseDocumento("acta-curso", filtros, curso);
   documento.columnas = [
-    { key: "numero", labelKey: "reports.columns.numero", align: "center", width: "w-10" },
-    { key: "nombre", labelKey: "reports.columns.nombre", align: "left" },
-    { key: "parcial1", labelKey: "reports.columns.parcial1", align: "center", numeric: true },
-    { key: "parcial2", labelKey: "reports.columns.parcial2", align: "center", numeric: true },
-    { key: "final", labelKey: "reports.columns.final", align: "center", numeric: true },
-    { key: "promedio", labelKey: "reports.columns.promedio", align: "center", numeric: true },
-    { key: "resultado", labelKey: "reports.columns.resultado", align: "center" },
+    { key: "numero", labelKey: "reports.columns.numero", align: "center", width: "6%" },
+    { key: "nombre", labelKey: "reports.columns.nombre", align: "left", width: "30%" },
+    { key: "parcial1", labelKey: "reports.columns.parcial1", align: "center", numeric: true, width: "10%" },
+    { key: "parcial2", labelKey: "reports.columns.parcial2", align: "center", numeric: true, width: "10%" },
+    { key: "final", labelKey: "reports.columns.final", align: "center", numeric: true, width: "10%" },
+    { key: "promedio", labelKey: "reports.columns.promedio", align: "center", numeric: true, width: "12%" },
+    { key: "resultado", labelKey: "reports.columns.resultado", align: "center", width: "22%" },
   ];
   documento.filas = filas.map((fila, index) => ({ ...fila, numero: index + 1 }));
   documento.detalle = {
@@ -486,14 +483,14 @@ export function buildMatriculasPeriodo({ matriculas = [] }, filtros = {}) {
 
   const documento = baseDocumento("matriculas-periodo", filtros);
   documento.columnas = [
-    { key: "numero", labelKey: "reports.columns.numero", align: "center", width: "w-10" },
-    { key: "fecha", labelKey: "reports.columns.fecha", align: "left", date: true },
-    { key: "nombre", labelKey: "reports.columns.nombre", align: "left" },
-    { key: "curso", labelKey: "reports.columns.curso", align: "left" },
-    { key: "codigo", labelKey: "reports.columns.codigo", align: "left" },
-    { key: "semestre", labelKey: "reports.columns.semestre", align: "center" },
-    { key: "estado", labelKey: "reports.columns.estado", align: "center" },
-    { key: "tutor", labelKey: "reports.columns.tutor", align: "left" },
+    { key: "numero", labelKey: "reports.columns.numero", align: "center", width: "5%" },
+    { key: "fecha", labelKey: "reports.columns.fecha", align: "left", date: true, width: "11%" },
+    { key: "nombre", labelKey: "reports.columns.nombre", align: "left", width: "22%" },
+    { key: "curso", labelKey: "reports.columns.curso", align: "left", width: "22%" },
+    { key: "codigo", labelKey: "reports.columns.codigo", align: "left", width: "10%" },
+    { key: "semestre", labelKey: "reports.columns.semestre", align: "center", width: "8%" },
+    { key: "estado", labelKey: "reports.columns.estado", align: "center", width: "10%" },
+    { key: "tutor", labelKey: "reports.columns.tutor", align: "left", width: "12%" },
   ];
   documento.filas = filas;
   documento.resumen = [
@@ -544,18 +541,19 @@ export function buildTutoresCarga({ tutores = [], cursos = [], matriculas = [] }
 
   const documento = baseDocumento("tutores-carga", filtros);
   documento.columnas = [
-    { key: "numero", labelKey: "reports.columns.numero", align: "center", width: "w-10" },
-    { key: "nombre", labelKey: "reports.columns.tutor", align: "left" },
-    { key: "correo", labelKey: "reports.columns.correo", align: "left" },
-    { key: "estado", labelKey: "reports.columns.estado", align: "center" },
-    { key: "cursos", labelKey: "reports.columns.cursos", align: "center", numeric: true },
+    { key: "numero", labelKey: "reports.columns.numero", align: "center", width: "6%" },
+    { key: "nombre", labelKey: "reports.columns.tutor", align: "left", width: "24%" },
+    { key: "correo", labelKey: "reports.columns.correo", align: "left", width: "28%" },
+    { key: "estado", labelKey: "reports.columns.estado", align: "center", width: "12%" },
+    { key: "cursos", labelKey: "reports.columns.cursos", align: "center", numeric: true, width: "10%" },
     {
       key: "estudiantes",
       labelKey: "reports.columns.estudiantes",
       align: "center",
       numeric: true,
+      width: "10%",
     },
-    { key: "creditos", labelKey: "reports.columns.creditos", align: "center", numeric: true },
+    { key: "creditos", labelKey: "reports.columns.creditos", align: "center", numeric: true, width: "10%" },
   ];
   documento.filas = filas.map((fila, index) => ({ ...fila, numero: index + 1 }));
   documento.resumen = [
@@ -605,16 +603,16 @@ export function buildRendimientoCursos(
 
   const documento = baseDocumento("rendimiento-curso", filtros);
   documento.columnas = [
-    { key: "codigo", labelKey: "reports.columns.codigo", align: "left", width: "w-20" },
-    { key: "nombre", labelKey: "reports.columns.curso", align: "left" },
-    { key: "tutor", labelKey: "reports.columns.tutor", align: "left" },
-    { key: "activas", labelKey: "reports.columns.activas", align: "center", numeric: true },
-    { key: "evaluados", labelKey: "reports.columns.evaluados", align: "center", numeric: true },
-    { key: "promedio", labelKey: "reports.columns.promedio", align: "center", numeric: true },
-    { key: "aprobados", labelKey: "reports.columns.aprobados", align: "center", numeric: true },
-    { key: "reprobados", labelKey: "reports.columns.reprobados", align: "center", numeric: true },
-    { key: "sinNota", labelKey: "reports.columns.sinNota", align: "center", numeric: true },
-    { key: "aprobacion", labelKey: "reports.columns.aprobacion", align: "center", numeric: true },
+    { key: "codigo", labelKey: "reports.columns.codigo", align: "left", width: "9%" },
+    { key: "nombre", labelKey: "reports.columns.curso", align: "left", width: "21%" },
+    { key: "tutor", labelKey: "reports.columns.tutor", align: "left", width: "18%" },
+    { key: "activas", labelKey: "reports.columns.activas", align: "center", numeric: true, width: "7%" },
+    { key: "evaluados", labelKey: "reports.columns.evaluados", align: "center", numeric: true, width: "7%" },
+    { key: "promedio", labelKey: "reports.columns.promedio", align: "center", numeric: true, width: "8%" },
+    { key: "aprobados", labelKey: "reports.columns.aprobados", align: "center", numeric: true, width: "8%" },
+    { key: "reprobados", labelKey: "reports.columns.reprobados", align: "center", numeric: true, width: "8%" },
+    { key: "sinNota", labelKey: "reports.columns.sinNota", align: "center", numeric: true, width: "7%" },
+    { key: "aprobacion", labelKey: "reports.columns.aprobacion", align: "center", numeric: true, width: "7%" },
   ];
   documento.filas = filas.map((fila) => ({
     ...fila,
