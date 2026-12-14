@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
+import { useI18n } from "@/i18n";
 
 const SIZES = {
   sm: "sm:max-w-md",
@@ -19,6 +20,7 @@ export default function Modal({
   children,
 }) {
   const panelRef = useRef(null);
+  const { t } = useI18n();
 
   useEffect(() => {
     if (!open) return undefined;
@@ -75,7 +77,7 @@ export default function Modal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Cerrar"
+            aria-label={t("common.close")}
             className="rounded-lg p-1.5 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200"
           >
             <X size={20} />

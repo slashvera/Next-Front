@@ -3,12 +3,175 @@
   themes: false;
 }
 
+@theme {
+  --font-sans: "Inter Variable", "Noto Sans KR Variable", ui-sans-serif, system-ui,
+    -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background-color: #f8fafc;
+  color: #0f172a;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+::selection {
+  background: #bfdbfe;
+  color: #1e3a8a;
+}
+
+:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* ======================= Accesibilidad y densidad */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  transform: translateY(-200%);
+  border-radius: 0.5rem;
+  background: #1d4ed8;
+  color: #fff;
+  padding: 0.6rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.25);
+  transition: transform 150ms ease;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+html[data-density="compact"] .data-table th,
+html[data-density="compact"] .data-table td {
+  padding-top: 0.35rem;
+  padding-bottom: 0.35rem;
+}
+
+html[data-density="compact"] .data-card {
+  padding: 0.85rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ======================= Vista previa de documentos */
+.print-sheet {
+  width: 100%;
+  max-width: 210mm;
+  margin-inline: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  background: #fff;
+  padding: 2rem;
+  box-shadow: 0 10px 30px rgb(15 23 42 / 0.08);
+  color: #111827;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.print-sheet-wide {
+  max-width: 297mm;
+}
+
+.print-sheet .print-chip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  padding: 0.05rem 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.print-sheet .print-chip-positive {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+  color: #166534;
+}
+
+.print-sheet .print-chip-negative {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.print-sheet .print-chip-neutral {
+  border-color: #e2e8f0;
+  background: #f8fafc;
+  color: #475569;
+}
+
+.print-sheet table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.print-sheet th,
+.print-sheet td {
+  border: 1px solid #d1d5db;
+  padding: 0.3rem 0.4rem;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.print-sheet thead th {
+  background: #f3f4f6;
+  color: #111827;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.print-sheet tbody tr {
+  background: #fff !important;
+}
+
+.print-sheet .tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.print-footer {
+  display: none;
+}
+
 /* ======================= Impresión de documentos A4
-   La vista previa de reportes usa clases .print-sheet y .print-only.
-   El shell del administrador se oculta con .print-hidden. */
+   Los documentos anchos usan @page wide (horizontal). Si el navegador no
+   admite páginas con nombre, se imprimen en vertical con la tabla ajustada. */
 @page {
   size: A4 portrait;
-  margin: 12mm 10mm;
+  margin: 12mm 10mm 16mm;
+}
+
+@page wide {
+  size: A4 landscape;
+  margin: 10mm 12mm 14mm;
 }
 
 @media print {
@@ -19,14 +182,20 @@
     overflow: visible !important;
   }
 
-  .print-hidden {
+  body {
+    font-size: 10.5pt;
+  }
+
+  .print-hidden,
+  .skip-link {
     display: none !important;
   }
 
-  /* El layout del admin usa h-screen + overflow-hidden; en impresión debe fluir */
+  /* El shell del admin usa h-screen + overflow-hidden; en impresión debe fluir */
   .admin-shell,
-  .admin-shell > *,
-  .admin-main {
+  .admin-main,
+  .app-shell,
+  .app-main {
     display: block !important;
     height: auto !important;
     max-height: none !important;
@@ -37,23 +206,77 @@
     background: #fff !important;
   }
 
+  .admin-shell .print-hidden,
+  .app-shell .print-hidden {
+    display: none !important;
+  }
+
   .print-area {
     display: block !important;
   }
 
   .print-sheet {
-    box-shadow: none !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    margin: 0 !important;
     width: 100% !important;
     max-width: none !important;
     min-height: 0 !important;
+    margin: 0 !important;
     padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    color: #111827 !important;
+    font-size: 10.5pt;
+    line-height: 1.35;
+  }
+
+  .print-sheet-wide {
+    page: wide;
   }
 
   .print-sheet table {
     width: 100% !important;
+    font-size: 9.5pt;
+    table-layout: fixed;
+  }
+
+  .print-sheet th,
+  .print-sheet td {
+    padding: 2.5pt 4pt;
+    border: 1px solid #d1d5db;
+  }
+
+  .print-sheet thead th {
+    background: #f3f4f6 !important;
+    color: #111827 !important;
+    font-size: 8.5pt;
+    font-weight: 700 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+  }
+
+  .print-sheet tbody tr {
+    background: #fff !important;
+  }
+
+  .print-sheet .print-chip {
+    border: 0 !important;
+    background: transparent !important;
+    padding: 0 !important;
+    color: inherit !important;
+    font-weight: 600;
+  }
+
+  .print-sheet .print-chip-positive {
+    color: #166534 !important;
+  }
+
+  .print-sheet .print-chip-negative {
+    color: #991b1b !important;
+  }
+
+  .print-sheet .print-chip-neutral {
+    color: #475569 !important;
   }
 
   .print-sheet .overflow-x-auto,
@@ -71,7 +294,8 @@
 
   .print-sheet tr,
   .print-sheet img,
-  .print-block {
+  .print-sheet .print-block,
+  .print-sheet .print-signatures {
     break-inside: avoid;
     page-break-inside: avoid;
   }
@@ -86,6 +310,20 @@
   .print-break {
     break-before: page;
     page-break-before: always;
+  }
+
+  .print-footer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    border-top: 1px solid #d1d5db;
+    padding-top: 2mm;
+    font-size: 7.5pt;
+    color: #4b5563;
   }
 
   * {

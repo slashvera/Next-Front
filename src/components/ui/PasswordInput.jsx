@@ -1,15 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { controlClass } from "./fieldStyles";
+import { useI18n } from "@/i18n";
 
-const LEVELS = [
-  { label: "Muy débil", bar: "bg-red-500", text: "text-red-600" },
-  { label: "Débil", bar: "bg-orange-500", text: "text-orange-600" },
-  { label: "Aceptable", bar: "bg-amber-500", text: "text-amber-600" },
-  { label: "Buena", bar: "bg-emerald-500", text: "text-emerald-600" },
-  { label: "Excelente", bar: "bg-emerald-600", text: "text-emerald-700" },
+const LEVEL_STYLES = [
+  { bar: "bg-red-500", text: "text-red-600", key: "veryWeak" },
+  { bar: "bg-orange-500", text: "text-orange-600", key: "weak" },
+  { bar: "bg-amber-500", text: "text-amber-600", key: "fair" },
+  { bar: "bg-emerald-500", text: "text-emerald-600", key: "good" },
+  { bar: "bg-emerald-600", text: "text-emerald-700", key: "excellent" },
 ];
 
 function strengthScore(value = "") {
@@ -28,9 +29,14 @@ export default function PasswordInput({
   className = "",
   ...props
 }) {
+  const { t } = useI18n();
   const [visible, setVisible] = useState(false);
   const value = typeof props.value === "string" ? props.value : "";
-  const level = LEVELS[strengthScore(value)];
+  const level = LEVEL_STYLES[strengthScore(value)];
+  const levelLabel = useMemo(
+    () => t(`password.levels.${level.key}`),
+    [t, level.key]
+  );
 
   return (
     <div>
@@ -44,7 +50,7 @@ export default function PasswordInput({
         <button
           type="button"
           onClick={() => setVisible((v) => !v)}
-          aria-label={visible ? "Ocultar contraseña" : "Mostrar contraseña"}
+          aria-label={visible ? t("password.hide") : t("password.show")}
           className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-2 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600"
         >
           {visible ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -64,7 +70,7 @@ export default function PasswordInput({
             ))}
           </div>
           <p className={`mt-1 text-xs font-medium ${level.text}`}>
-            Seguridad: {level.label}
+            {t("password.strength")}: {levelLabel}
           </p>
         </div>
       ) : null}

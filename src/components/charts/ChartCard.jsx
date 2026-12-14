@@ -1,5 +1,7 @@
 "use client";
 
+import { useI18n } from "@/i18n";
+
 /**
  * Tarjeta contenedora de gráficos.
  * Maneja estado de carga (skeleton), vacío y acciones del encabezado.
@@ -10,10 +12,12 @@ export default function ChartCard({
   action,
   loading = false,
   empty = false,
-  emptyMessage = "Todavía no hay datos para mostrar.",
+  emptyMessage,
   className = "",
   children,
 }) {
+  const { t } = useI18n();
+
   return (
     <section
       className={`flex flex-col rounded-xl border border-gray-200 bg-white p-5 shadow-sm ${className}`}
@@ -33,7 +37,9 @@ export default function ChartCard({
           <ChartSkeleton />
         ) : empty ? (
           <div className="flex h-32 items-center justify-center rounded-lg border border-dashed border-gray-200 bg-gray-50/60 px-4 text-center">
-            <p className="text-sm text-gray-500">{emptyMessage}</p>
+            <p className="text-sm text-gray-500">
+              {emptyMessage || t("admin.dashboard.emptyMessage")}
+            </p>
           </div>
         ) : (
           children

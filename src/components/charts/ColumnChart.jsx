@@ -1,5 +1,7 @@
 "use client";
 
+import { useI18n } from "@/i18n";
+
 const DEFAULT_COLORS = [
   "bg-blue-500",
   "bg-emerald-500",
@@ -20,6 +22,7 @@ export default function ColumnChart({
   heightClass = "h-40",
   maxOverride,
 }) {
+  const { t } = useI18n();
   const max = Math.max(
     ...data.map((item) => Number(item.value) || 0),
     Number(maxOverride) || 0,
@@ -28,7 +31,11 @@ export default function ColumnChart({
 
   return (
     <div>
-      <div className={`flex items-end gap-2 ${heightClass}`} role="img" aria-label="Gráfico de columnas">
+      <div
+        className={`flex items-end gap-2 ${heightClass}`}
+        role="img"
+        aria-label={t("charts.column")}
+      >
         {data.map((item, index) => {
           const value = Number(item.value) || 0;
           const percent = max > 0 ? (value / max) * 100 : 0;

@@ -2,6 +2,7 @@ import axios from "axios";
 import { getSession } from "@/api/getSession";
 import { signOut } from "next-auth/react";
 import { notify } from "@/hooks/useNotify";
+import { translateOutsideReact } from "@/i18n/clientTranslate";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -9,7 +10,7 @@ function attachAuth(instance) {
   instance.interceptors.request.use(async (config) => {
     const session = await getSession();
     if (session?.error === "RefreshAccessTokenError") {
-      notify.error("Tu sesión ha expirado. Inicia sesión nuevamente.");
+      notify.error(translateOutsideReact("auth.sessionExpired"));
       await signOut({ redirect: false });
       window.location.assign("/authentication/login");
       return config;
@@ -33,7 +34,7 @@ function attachAuth(instance) {
           original.headers.Authorization = `Bearer ${session.user.accessToken}`;
           return instance(original);
         }
-        notify.error("Tu sesión ha expirado. Inicia sesión nuevamente.");
+        notify.error(translateOutsideReact("auth.sessionExpired"));
         await signOut({ redirect: false });
       window.location.assign("/authentication/login");
       }

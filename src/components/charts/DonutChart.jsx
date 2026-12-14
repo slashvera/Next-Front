@@ -1,5 +1,7 @@
 "use client";
 
+import { useI18n } from "@/i18n";
+
 const DEFAULT_COLORS = [
   "#2563eb",
   "#10b981",
@@ -20,11 +22,12 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
  */
 export default function DonutChart({
   data = [],
-  centerLabel = "Total",
+  centerLabel,
   valueFormatter = (value) => value,
   colors = DEFAULT_COLORS,
   showLegend = true,
 }) {
+  const { t } = useI18n();
   const segments = data.filter((item) => Number(item.value) > 0);
   const total = segments.reduce((sum, item) => sum + (Number(item.value) || 0), 0);
 
@@ -51,7 +54,7 @@ export default function DonutChart({
           height={SIZE}
           viewBox={`0 0 ${SIZE} ${SIZE}`}
           role="img"
-          aria-label={`Distribución: ${segments
+          aria-label={`${t("charts.distribution")}: ${segments
             .map((item) => `${item.label} ${valueFormatter(item.value, item)}`)
             .join(", ")}`}
         >
@@ -89,7 +92,7 @@ export default function DonutChart({
             {valueFormatter(total)}
           </span>
           <span className="px-6 text-[11px] font-medium uppercase tracking-wide text-gray-500">
-            {centerLabel}
+            {centerLabel || t("charts.total")}
           </span>
         </div>
       </div>

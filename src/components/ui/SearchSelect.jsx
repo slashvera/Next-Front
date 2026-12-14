@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, Search } from "lucide-react";
 import { controlClass } from "./fieldStyles";
+import { useI18n } from "@/i18n";
 
 export default function SearchSelect({
   id,
@@ -10,19 +11,23 @@ export default function SearchSelect({
   onChange,
   onBlur,
   options = [],
-  placeholder = "Buscar...",
-  searchPlaceholder = "Escribe para filtrar...",
-  emptyMessage = "Sin resultados",
+  placeholder,
+  searchPlaceholder,
+  emptyMessage,
   invalid = false,
   disabled = false,
   className = "",
 }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const boxRef = useRef(null);
   const inputRef = useRef(null);
 
   const selected = options.find((option) => String(option.value) === String(value)) || null;
+  const placeholderText = placeholder || t("common.searchPlaceholder");
+  const searchPlaceholderText = searchPlaceholder || t("common.searchPlaceholder");
+  const emptyMessageText = emptyMessage || t("common.noResults");
 
   useEffect(() => {
     if (!open) return undefined;
@@ -80,7 +85,7 @@ export default function SearchSelect({
         )}
       >
         <span className={`truncate ${selected ? "text-gray-900" : "text-gray-400"}`}>
-          {selected ? selected.label : placeholder}
+          {selected ? selected.label : placeholderText}
         </span>
         <ChevronDown
           size={16}
@@ -107,14 +112,14 @@ export default function SearchSelect({
                   choose(filtered.find((option) => !option.disabled));
                 }
               }}
-              placeholder={searchPlaceholder}
+              placeholder={searchPlaceholderText}
               className="w-full bg-transparent text-sm text-gray-800 outline-none placeholder:text-gray-400"
             />
           </div>
 
-          <ul role="listbox" aria-label={placeholder} className="max-h-56 overflow-y-auto py-1">
+          <ul role="listbox" aria-label={placeholderText} className="max-h-56 overflow-y-auto py-1">
             {filtered.length === 0 ? (
-              <li className="px-3 py-2 text-sm text-gray-500">{emptyMessage}</li>
+              <li className="px-3 py-2 text-sm text-gray-500">{emptyMessageText}</li>
             ) : (
               filtered.map((option) => {
                 const isSelected = String(option.value) === String(value);
