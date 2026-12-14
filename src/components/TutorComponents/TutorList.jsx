@@ -75,7 +75,6 @@ export default function TutorList({ onAdd, onEdit, refreshKey = 0 }) {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow={t("nav.tutors")}
         icon={GraduationCap}
         title={t("admin.tutors.title")}
         description={t("admin.tutors.subtitle")}

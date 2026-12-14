@@ -176,7 +176,6 @@ export default function AdminDashboard() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow={t("admin.dashboard.eyebrow")}
         icon={LayoutDashboard}
         title={t("admin.dashboard.title")}
         description={t("admin.dashboard.description")}

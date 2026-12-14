@@ -75,7 +75,6 @@ export default function UserList({ onAdd, onEdit, refreshKey = 0 }) {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow={t("nav.users")}
         icon={UserCog}
         title={t("admin.users.title")}
         description={t("admin.users.subtitle")}

@@ -15,7 +15,7 @@ export default function AdminShell({ children }) {
   const { t } = useI18n();
 
   return (
-    <div className="admin-shell flex h-screen w-full overflow-hidden bg-slate-50">
+    <div className="admin-shell flex min-h-dvh w-full overflow-x-clip bg-slate-50">
       <a href="#admin-main" className="skip-link">
         {t("common.skipToContent")}
       </a>
@@ -25,7 +25,7 @@ export default function AdminShell({ children }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <AdminHeader onOpenMenu={() => setOpenPath(pathname)} />
 
-        <main id="admin-main" className="admin-main flex-1 overflow-y-auto">
+        <main id="admin-main" className="admin-main flex-1">
           <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">{children}</div>
         </main>
       </div>

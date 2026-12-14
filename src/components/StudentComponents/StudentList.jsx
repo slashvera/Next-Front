@@ -75,7 +75,6 @@ export default function StudentList({ onAdd, onEdit, refreshKey = 0 }) {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow={t("nav.students")}
         icon={Users}
         title={t("admin.students.title")}
         description={t("admin.students.subtitle")}

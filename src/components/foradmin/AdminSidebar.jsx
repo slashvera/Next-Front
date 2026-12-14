@@ -6,21 +6,17 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import logo from "@/assets/logo-side.svg";
+import { LayoutDashboard, LogOut, SlidersHorizontal, X } from "lucide-react";
 import {
-  ChevronLeft,
-  ChevronRight,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  SlidersHorizontal,
-  X,
-} from "lucide-react";
+  MdMenuOpen,
+  MdOutlineClass,
+  MdOutlineAppRegistration,
+} from "react-icons/md";
 import {
   PiChalkboardTeacher,
   PiStudentBold,
   PiUserBold,
 } from "react-icons/pi";
-import { MdOutlineClass, MdOutlineAppRegistration } from "react-icons/md";
 import { TbReportSearch } from "react-icons/tb";
 import { useI18n } from "@/i18n";
 
@@ -40,6 +36,16 @@ function isActivePath(pathname, path) {
   return pathname === path || pathname.startsWith(`${path}/`);
 }
 
+function itemClasses(active, showText) {
+  return `group flex min-h-10 items-center gap-3 rounded-lg border-l-4 py-2 text-sm font-medium transition-colors duration-200 focus:outline-none focus-visible:ring-4 focus-visible:ring-white/30 ${
+    showText ? "px-3" : "justify-center px-1"
+  } ${
+    active
+      ? "border-white bg-blue-800 text-white shadow-lg"
+      : "border-transparent text-blue-50 hover:bg-blue-600 hover:text-white"
+  }`;
+}
+
 function NavContent({ collapsed, onNavigate, onCollapse, onCloseMobile, mobile }) {
   const pathname = usePathname();
   const { t } = useI18n();
@@ -50,24 +56,31 @@ function NavContent({ collapsed, onNavigate, onCollapse, onCloseMobile, mobile }
   };
 
   const showText = mobile || !collapsed;
+  const labelClasses = showText
+    ? "max-w-40 opacity-100"
+    : "max-w-0 opacity-0";
 
   return (
     <>
-      <div className="flex h-16 items-center justify-between gap-2 px-3">
+      <div
+        className={`flex h-16 items-center gap-2 ${
+          !mobile && collapsed ? "justify-center px-1" : "justify-between px-3"
+        }`}
+      >
         <Link
           href="/administrador/dashboard"
-          className="flex min-w-0 items-center gap-2 rounded-md focus:outline-none focus-visible:ring-4 focus-visible:ring-white/30"
+          className={`min-w-0 items-center gap-2 rounded-md focus:outline-none focus-visible:ring-4 focus-visible:ring-white/30 ${
+            !mobile && collapsed ? "hidden" : "flex"
+          }`}
           onClick={onNavigate}
         >
           <Image
             src={logo}
             alt="NYM"
-            className="h-9 w-9 rounded-md bg-white object-contain p-0.5"
+            className="h-9 w-9 shrink-0 rounded-md bg-white object-contain p-0.5"
           />
           <span
-            className={`truncate text-sm font-semibold tracking-wide text-white ${
-              showText ? "" : "hidden"
-            }`}
+            className={`overflow-hidden whitespace-nowrap text-sm font-semibold tracking-wide text-white transition-all duration-300 ease-out ${labelClasses}`}
           >
             NYM
           </span>
@@ -78,7 +91,7 @@ function NavContent({ collapsed, onNavigate, onCollapse, onCloseMobile, mobile }
             type="button"
             onClick={onCloseMobile}
             aria-label={t("common.closeMenu")}
-            className="rounded-md p-2 text-white/90 transition hover:bg-blue-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-white/30"
+            className="rounded-md p-2 text-white/90 transition-colors duration-200 hover:bg-blue-600 focus:outline-none focus-visible:ring-4 focus-visible:ring-white/30"
           >
             <X size={20} aria-hidden="true" />
           </button>
@@ -88,13 +101,15 @@ function NavContent({ collapsed, onNavigate, onCollapse, onCloseMobile, mobile }
             onClick={onCollapse}
             aria-label={collapsed ? t("common.openMenu") : t("common.closeMenu")}
             aria-expanded={!collapsed}
-            className="hidden rounded-md p-2 text-white/90 transition hover:bg-blue-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-white/30 lg:inline-flex"
+            className="hidden rounded-md p-2 text-white/90 transition-colors duration-200 hover:bg-blue-600 focus:outline-none focus-visible:ring-4 focus-visible:ring-white/30 lg:inline-flex"
           >
-            {collapsed ? (
-              <ChevronRight size={18} aria-hidden="true" />
-            ) : (
-              <ChevronLeft size={18} aria-hidden="true" />
-            )}
+            <MdMenuOpen
+              size={22}
+              aria-hidden="true"
+              className={`transition-transform duration-300 ease-out ${
+                collapsed ? "rotate-180" : ""
+              }`}
+            />
           </button>
         )}
       </div>
@@ -114,16 +129,16 @@ function NavContent({ collapsed, onNavigate, onCollapse, onCloseMobile, mobile }
                   aria-current={active ? "page" : undefined}
                   aria-label={!showText ? label : undefined}
                   title={!showText ? label : undefined}
-                  className={`group flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition focus:outline-none focus-visible:ring-4 focus-visible:ring-white/30 ${
-                    active
-                      ? "bg-blue-900 text-white shadow-inner"
-                      : "text-blue-50 hover:bg-blue-700"
-                  }`}
+                  className={itemClasses(active, showText)}
                 >
                   <span className="shrink-0">
                     <Icon size={21} aria-hidden="true" />
                   </span>
-                  <span className={`truncate ${showText ? "" : "sr-only"}`}>{label}</span>
+                  <span
+                    className={`overflow-hidden whitespace-nowrap transition-all duration-300 ease-out ${labelClasses}`}
+                  >
+                    {label}
+                  </span>
                 </Link>
               </li>
             );
@@ -138,14 +153,15 @@ function NavContent({ collapsed, onNavigate, onCollapse, onCloseMobile, mobile }
           aria-current={isActivePath(pathname, "/administrador/settings") ? "page" : undefined}
           aria-label={!showText ? t("nav.preferences") : undefined}
           title={!showText ? t("nav.preferences") : undefined}
-          className={`flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition focus:outline-none focus-visible:ring-4 focus-visible:ring-white/30 ${
-            isActivePath(pathname, "/administrador/settings")
-              ? "bg-blue-900 text-white"
-              : "text-blue-50 hover:bg-blue-700"
-          }`}
+          className={itemClasses(
+            isActivePath(pathname, "/administrador/settings"),
+            showText
+          )}
         >
-          <SlidersHorizontal size={20} aria-hidden="true" />
-          <span className={`truncate ${showText ? "" : "sr-only"}`}>
+          <SlidersHorizontal size={20} aria-hidden="true" className="shrink-0" />
+          <span
+            className={`overflow-hidden whitespace-nowrap transition-all duration-300 ease-out ${labelClasses}`}
+          >
             {t("nav.preferences")}
           </span>
         </Link>
@@ -155,10 +171,16 @@ function NavContent({ collapsed, onNavigate, onCollapse, onCloseMobile, mobile }
           onClick={handleLogout}
           aria-label={!showText ? t("common.logout") : undefined}
           title={!showText ? t("common.logout") : undefined}
-          className="mt-1 flex min-h-10 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium text-blue-50 transition hover:bg-rose-600 focus:outline-none focus-visible:ring-4 focus-visible:ring-white/30"
+          className={`mt-1 flex min-h-10 w-full items-center gap-3 rounded-lg border-l-4 border-transparent py-2 text-left text-sm font-medium text-blue-50 transition-colors duration-200 hover:bg-rose-600 hover:text-white focus:outline-none focus-visible:ring-4 focus-visible:ring-white/30 ${
+            showText ? "px-3" : "justify-center px-1"
+          }`}
         >
-          <LogOut size={20} aria-hidden="true" />
-          <span className={`truncate ${showText ? "" : "sr-only"}`}>{t("common.logout")}</span>
+          <LogOut size={20} aria-hidden="true" className="shrink-0" />
+          <span
+            className={`overflow-hidden whitespace-nowrap transition-all duration-300 ease-out ${labelClasses}`}
+          >
+            {t("common.logout")}
+          </span>
         </button>
       </div>
     </>
@@ -210,7 +232,7 @@ export default function AdminSidebar({ mobileOpen = false, onCloseMobile }) {
   return (
     <>
       <aside
-        className={`print-hidden hidden shrink-0 flex-col bg-blue-700 text-white transition-[width] duration-200 lg:flex ${
+        className={`print-hidden sticky top-0 hidden h-dvh shrink-0 self-start flex-col bg-blue-700 text-white transition-[width] duration-300 ease-out lg:flex ${
           collapsed ? "w-[4.5rem]" : "w-64"
         }`}
       >
@@ -221,32 +243,41 @@ export default function AdminSidebar({ mobileOpen = false, onCloseMobile }) {
         />
       </aside>
 
-      {mobileOpen ? (
-        <div className="print-hidden fixed inset-0 z-50 lg:hidden">
-          <button
-            type="button"
-            aria-label={t("common.closeMenu")}
-            onClick={onCloseMobile}
-            className="absolute inset-0 h-full w-full bg-slate-900/50"
+      <div
+        className={`print-hidden fixed inset-0 z-50 lg:hidden ${
+          mobileOpen ? "" : "pointer-events-none"
+        }`}
+        aria-hidden={!mobileOpen}
+        inert={!mobileOpen}
+      >
+        <button
+          type="button"
+          tabIndex={mobileOpen ? 0 : -1}
+          aria-label={t("common.closeMenu")}
+          onClick={onCloseMobile}
+          className={`absolute inset-0 h-full w-full bg-slate-900/50 transition-opacity duration-300 ${
+            mobileOpen ? "opacity-100" : "opacity-0"
+          }`}
+        />
+        <aside
+          role="dialog"
+          aria-modal="true"
+          aria-label={t("nav.dashboard")}
+          className={`relative flex h-full w-72 max-w-[85vw] flex-col bg-blue-700 text-white shadow-2xl transition-transform duration-300 ease-out ${
+            mobileOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
+        >
+          <span ref={closeRef} tabIndex={-1} className="sr-only">
+            {t("common.closeMenu")}
+          </span>
+          <NavContent
+            mobile
+            collapsed={false}
+            onNavigate={onCloseMobile}
+            onCloseMobile={onCloseMobile}
           />
-          <aside
-            role="dialog"
-            aria-modal="true"
-            aria-label={t("nav.dashboard")}
-            className="relative flex h-full w-72 max-w-[85vw] flex-col bg-blue-700 text-white shadow-2xl"
-          >
-            <span ref={closeRef} tabIndex={-1} className="sr-only">
-              {t("common.closeMenu")}
-            </span>
-            <NavContent
-              mobile
-              collapsed={false}
-              onNavigate={onCloseMobile}
-              onCloseMobile={onCloseMobile}
-            />
-          </aside>
-        </div>
-      ) : null}
+        </aside>
+      </div>
     </>
   );
 }

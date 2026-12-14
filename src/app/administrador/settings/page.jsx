@@ -54,7 +54,6 @@ export default function PreferencesPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow={t("nav.preferences")}
         icon={Settings2}
         title={t("preferences.title")}
         description={t("preferences.subtitle")}

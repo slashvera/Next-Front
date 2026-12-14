@@ -259,7 +259,6 @@ export default function EnrollmentPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow={t("nav.enrollment")}
         icon={ClipboardList}
         title={t("admin.enrollment.title")}
         description={t("admin.enrollment.subtitle")}

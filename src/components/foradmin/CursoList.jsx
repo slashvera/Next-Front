@@ -109,7 +109,6 @@ export default function CursoList({ onAdd, onEdit, refreshKey = 0 }) {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow={t("nav.courses")}
         icon={BookOpen}
         title={t("admin.courses.title")}
         description={t("admin.courses.subtitle")}

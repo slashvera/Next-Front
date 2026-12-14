@@ -20,7 +20,7 @@ export default function ChartCard({
 
   return (
     <section
-      className={`flex flex-col rounded-xl border border-gray-200 bg-white p-5 shadow-sm ${className}`}
+      className={`flex min-w-0 flex-col rounded-xl border border-gray-200 bg-white p-5 shadow-sm ${className}`}
     >
       <header className="mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
