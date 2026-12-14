@@ -1,34 +1,50 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CalendarDays, GraduationCap, Plus, UserRound, Users } from "lucide-react";
 import {
-  getMatriculas,
-  createMatricula,
-  updateMatricula,
-} from "@/api/matriculas";
+  CalendarDays,
+  ClipboardList,
+  GraduationCap,
+  Plus,
+  Search,
+  UserRound,
+  Users,
+} from "lucide-react";
+import { getMatriculas, createMatricula, updateMatricula } from "@/api/matriculas";
 import { getStudents } from "@/api/students";
 import { getCursos } from "@/api/cursos";
 import { useNotify } from "@/hooks/useNotify";
+import useListQuery from "@/hooks/useListQuery";
+import { useI18n } from "@/i18n";
+import { usePreferences } from "@/preferences";
+import { fullName } from "@/lib/people";
+import Modal from "@/components/Modal";
 import Field from "@/components/ui/Field";
 import Select from "@/components/ui/Select";
 import SearchSelect from "@/components/ui/SearchSelect";
-import { primaryButton, secondaryButton } from "@/components/ui/fieldStyles";
+import PageHeader from "@/components/ui/PageHeader";
+import Button from "@/components/ui/Button";
+import Badge from "@/components/ui/Badge";
+import EmptyState from "@/components/ui/EmptyState";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import TablePagination from "@/components/ui/TablePagination";
 
-const emptyForm = { id_std: "", id_curso: "", semestre: "", estado: "ACTIVA" };
+const emptyForm = { id_std: "", id_curso: "", semestre: "" };
 
 function SummaryCard({ icon, title, lines }) {
   return (
-    <div className="flex gap-3 rounded-xl border border-gray-200 bg-gray-50/70 p-3">
+    <div className="flex gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3">
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-blue-600 shadow-sm">
         {icon}
       </span>
       <div className="min-w-0">
-        <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">{title}</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{title}</p>
         {lines.map((line, index) => (
           <p
             key={index}
-            className={`truncate ${index === 0 ? "text-sm font-medium text-gray-800" : "text-xs text-gray-500"}`}
+            className={`truncate ${
+              index === 0 ? "text-sm font-medium text-slate-800" : "text-xs text-slate-500"
+            }`}
           >
             {line}
           </p>
@@ -40,39 +56,45 @@ function SummaryCard({ icon, title, lines }) {
 
 export default function EnrollmentPage() {
   const notify = useNotify();
+  const { t, formatNumber } = useI18n();
+  const { preferences } = usePreferences();
   const [matriculas, setMatriculas] = useState([]);
   const [students, setStudents] = useState([]);
   const [cursos, setCursos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [busyId, setBusyId] = useState(null);
-  const [estadoFilter, setEstadoFilter] = useState("");
+  const [modalOpen, setModalOpen] = useState(false);
+  const [confirm, setConfirm] = useState(null);
+  const [busy, setBusy] = useState(false);
   const [formData, setFormData] = useState(emptyForm);
+
+  const loadAll = async () => {
+    const [matRes, stdRes, curRes] = await Promise.all([
+      getMatriculas(),
+      getStudents(),
+      getCursos(),
+    ]);
+    setMatriculas(matRes.data || []);
+    setStudents(stdRes.data || []);
+    setCursos(curRes.data || []);
+  };
 
   useEffect(() => {
     let active = true;
 
-    const loadAll = async () => {
+    const load = async () => {
       try {
         setLoading(true);
-        const [matRes, stdRes, curRes] = await Promise.all([
-          getMatriculas(),
-          getStudents(),
-          getCursos(),
-        ]);
-        if (!active) return;
-        setMatriculas(matRes.data || []);
-        setStudents(stdRes.data || []);
-        setCursos(curRes.data || []);
+        await loadAll();
       } catch (error) {
         console.error("Error cargando datos de matrícula:", error.response?.data || error);
-        if (active) notify.error("No se pudieron cargar los datos. Intenta de nuevo.");
+        if (active) notify.error(t("admin.enrollment.loadError"));
       } finally {
         if (active) setLoading(false);
       }
     };
 
-    void loadAll();
+    void load();
     return () => {
       active = false;
     };
@@ -83,13 +105,17 @@ export default function EnrollmentPage() {
     () =>
       students.map((student) => ({
         value: String(student.id_std),
-        label: `${student.first_name} ${student.last_name || ""}`.trim(),
-        hint: [student.correo_std, `ID ${student.id_std}`, student.is_active ? null : "Inactivo"]
+        label: fullName(student),
+        hint: [
+          student.correo_std,
+          `ID ${student.id_std}`,
+          student.is_active ? null : t("status.inactivo"),
+        ]
           .filter(Boolean)
           .join(" · "),
         searchText: `${student.correo_std || ""} ${student.id_std}`,
       })),
-    [students]
+    [students, t]
   );
 
   const cursoOptions = useMemo(
@@ -97,7 +123,7 @@ export default function EnrollmentPage() {
       cursos.map((curso) => {
         const inscritos = matriculas.filter(
           (matricula) =>
-            matricula.id_curso === curso.id_curso &&
+            Number(matricula.id_curso) === Number(curso.id_curso) &&
             String(matricula.estado).toUpperCase() === "ACTIVA"
         ).length;
 
@@ -105,15 +131,25 @@ export default function EnrollmentPage() {
           value: String(curso.id_curso),
           label: `${curso.codigo_curso ? `${curso.codigo_curso} · ` : ""}${curso.nombre_curso}`,
           hint: [
-            `Año ${curso.year_curso} · Semestre ${curso.semestre_curso}`,
-            `${curso.creditos_curso} créditos`,
-            `${inscritos} inscrito(s)`,
+            `${t("common.year")} ${curso.year_curso} · ${t("common.semester")} ${curso.semestre_curso}`,
+            `${curso.creditos_curso} ${t("admin.courses.credits")}`,
+            `${inscritos} ${t("admin.courses.enrolled")}`,
           ].join(" · "),
           searchText: curso.codigo_curso || "",
         };
       }),
-    [cursos, matriculas]
+    [cursos, matriculas, t]
   );
+
+  const list = useListQuery(matriculas, {
+    pageSize: preferences.pageSize,
+    initialStatus: "all",
+    text: (matricula) =>
+      `${matricula.estudiante_nombre || ""} ${matricula.estudiante_apellido || ""} ${
+        matricula.nombre_curso || ""
+      } ${matricula.curso_codigo || ""}`,
+    active: (matricula) => String(matricula.estado).toUpperCase() === "ACTIVA",
+  });
 
   const selectedStudent = students.find(
     (student) => String(student.id_std) === String(formData.id_std)
@@ -138,16 +174,21 @@ export default function EnrollmentPage() {
     ? String(matriculaExistente.estado).toUpperCase() === "ACTIVA"
     : false;
 
+  const abrirModal = () => {
+    setFormData(emptyForm);
+    setModalOpen(true);
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
 
     if (!formData.id_std || !formData.id_curso || !formData.semestre) {
-      notify.warning("Completa el estudiante, el curso y el semestre.");
+      notify.warning(t("admin.enrollment.incomplete"));
       return;
     }
 
     if (estaActiva) {
-      notify.warning("Ese estudiante ya tiene una matrícula activa en este curso y semestre.");
+      notify.warning(t("admin.enrollment.alreadyActive"));
       return;
     }
 
@@ -157,18 +198,18 @@ export default function EnrollmentPage() {
         id_std: Number(formData.id_std),
         id_curso: Number(formData.id_curso),
         semestre: Number(formData.semestre),
-        estado: formData.estado,
+        estado: "ACTIVA",
       });
 
       notify.success(
         response.status === 200
-          ? "La matrícula estaba dada de baja y se reactivó correctamente."
-          : "Matrícula registrada correctamente."
+          ? t("admin.enrollment.reactivated")
+          : t("admin.enrollment.created")
       );
 
+      setModalOpen(false);
       setFormData(emptyForm);
-      const refreshed = await getMatriculas();
-      setMatriculas(refreshed.data || []);
+      await loadAll();
     } catch (error) {
       console.error("Error creando matrícula:", error.response?.data || error);
       const serverErrors = error.response?.data;
@@ -178,306 +219,419 @@ export default function EnrollmentPage() {
         serverErrors?.id_curso?.[0] ||
         serverErrors?.semestre?.[0] ||
         serverErrors?.detail;
-      notify.error(
-        fieldError ? String(fieldError) : "No se pudo registrar la matrícula. Revisa los datos."
-      );
+      notify.error(fieldError ? String(fieldError) : t("admin.enrollment.createError"));
     } finally {
       setSubmitting(false);
     }
   };
 
-  const handleEstado = async (matricula, nuevoEstado) => {
-    const accion = nuevoEstado === "INACTIVA" ? "dar de baja" : "dar de alta";
-    const nombre = `${matricula.estudiante_nombre || ""} ${matricula.estudiante_apellido || ""}`.trim();
-    const ok = window.confirm(
-      `¿${nuevoEstado === "INACTIVA" ? "Dar de baja" : "Dar de alta"} la matrícula de ${nombre} en "${matricula.nombre_curso}"? El registro se conserva.`
-    );
-    if (!ok) return;
+  const handleEstado = async () => {
+    if (!confirm) return;
+    const { matricula, next } = confirm;
 
     try {
-      setBusyId(matricula.id_matricula);
-      await updateMatricula(matricula.id_matricula, { estado: nuevoEstado });
+      setBusy(true);
+      await updateMatricula(matricula.id_matricula, { estado: next });
       notify.success(
-        nuevoEstado === "INACTIVA" ? "Matrícula dada de baja." : "Matrícula dada de alta."
+        next === "INACTIVA" ? t("admin.enrollment.deactivated") : t("admin.enrollment.activated")
       );
-      const refreshed = await getMatriculas();
-      setMatriculas(refreshed.data || []);
+      setConfirm(null);
+      await loadAll();
     } catch (error) {
-      console.error(`Error al ${accion} la matrícula:`, error.response?.data || error);
-      notify.error(error.response?.data?.detail || `No se pudo ${accion} la matrícula.`);
+      console.error("Error actualizando matrícula:", error.response?.data || error);
+      notify.error(error.response?.data?.detail || t("admin.enrollment.updateError"));
     } finally {
-      setBusyId(null);
+      setBusy(false);
     }
   };
-
-  const filteredMatriculas = useMemo(() => {
-    if (!estadoFilter) return matriculas;
-    return matriculas.filter((matricula) => String(matricula.estado).toUpperCase() === estadoFilter);
-  }, [matriculas, estadoFilter]);
 
   const activasCount = matriculas.filter(
     (matricula) => String(matricula.estado).toUpperCase() === "ACTIVA"
   ).length;
 
+  const nombreMatricula = (matricula) =>
+    `${matricula.estudiante_nombre || ""} ${matricula.estudiante_apellido || ""}`.trim() ||
+    t("admin.enrollment.noStudent");
+
+  const filtrando = list.query !== "" || list.status !== "all";
+  const vacio = !loading && list.filtered.length === 0;
+
   return (
-    <div className="space-y-6 p-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Gestión de matrículas</h1>
-          <p className="mt-1 text-sm text-gray-500">
-            Inscribe estudiantes en un curso. Dar de baja conserva el registro y puede reactivarse.
-          </p>
-        </div>
-        <div className="flex gap-2 text-sm">
-          <span className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 font-medium text-emerald-700">
-            {activasCount} activa(s)
-          </span>
-          <span className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 font-medium text-gray-600">
-            {matriculas.length} en total
-          </span>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow={t("nav.enrollment")}
+        icon={ClipboardList}
+        title={t("admin.enrollment.title")}
+        description={t("admin.enrollment.subtitle")}
+        actions={
+          <>
+            <Badge variant="positive" dot>
+              {t("admin.lists.activeCount", { count: formatNumber(activasCount) })}
+            </Badge>
+            <Badge variant="neutral">
+              {t("admin.lists.totalCount", { count: formatNumber(matriculas.length) })}
+            </Badge>
+            <Button onClick={abrirModal} icon={Plus}>
+              {t("admin.enrollment.add")}
+            </Button>
+          </>
+        }
+      />
 
-      <form
-        onSubmit={handleSubmit}
-        className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
-      >
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <Field
-            label="Estudiante"
-            htmlFor="id_std"
-            required
-            hint="Busca por nombre, correo o ID."
-          >
-            <SearchSelect
-              id="id_std"
-              value={formData.id_std}
-              onChange={(value) => setFormData((current) => ({ ...current, id_std: value }))}
-              options={studentOptions}
-              placeholder="Selecciona un estudiante"
-              searchPlaceholder="Nombre, correo o ID..."
-              emptyMessage="No hay estudiantes que coincidan."
+      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="flex flex-col gap-3 border-b border-slate-200 p-4 sm:flex-row sm:items-center">
+          <div className="relative flex-1">
+            <Search
+              size={16}
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              aria-hidden="true"
             />
-          </Field>
-
-          <Field
-            label="Curso"
-            htmlFor="id_curso"
-            required
-            hint="Muestra año, semestre, créditos e inscritos activos."
-          >
-            <SearchSelect
-              id="id_curso"
-              value={formData.id_curso}
-              onChange={(value) =>
-                setFormData((current) => {
-                  const curso = cursos.find((item) => String(item.id_curso) === String(value));
-                  return {
-                    ...current,
-                    id_curso: value,
-                    semestre:
-                      current.semestre || (curso ? String(curso.semestre_curso) : ""),
-                  };
-                })
-              }
-              options={cursoOptions}
-              placeholder="Selecciona un curso"
-              searchPlaceholder="Nombre o código del curso..."
-              emptyMessage="No hay cursos que coincidan."
+            <input
+              type="search"
+              value={list.query}
+              onChange={(event) => list.onSearch(event.target.value)}
+              placeholder={t("admin.enrollment.search")}
+              aria-label={t("admin.enrollment.search")}
+              className="min-h-10 w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10"
             />
-          </Field>
-
-          <Field label="Semestre" htmlFor="semestre" required>
-            <Select
-              id="semestre"
-              value={formData.semestre}
-              onChange={(event) =>
-                setFormData((current) => ({ ...current, semestre: event.target.value }))
-              }
-            >
-              <option value="">Selecciona el semestre</option>
-              <option value="1">1</option>
-              <option value="2">2</option>
-            </Select>
-          </Field>
-
-          <Field label="Estado inicial" htmlFor="estado" required>
-            <Select
-              id="estado"
-              value={formData.estado}
-              onChange={(event) =>
-                setFormData((current) => ({ ...current, estado: event.target.value }))
-              }
-            >
-              <option value="ACTIVA">Activa</option>
-              <option value="INACTIVA">Inactiva</option>
-            </Select>
-          </Field>
-        </div>
-
-        {selectedStudent || selectedCurso ? (
-          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {selectedStudent ? (
-              <SummaryCard
-                icon={<UserRound size={18} aria-hidden="true" />}
-                title="Estudiante"
-                lines={[
-                  `${selectedStudent.first_name} ${selectedStudent.last_name || ""}`.trim(),
-                  selectedStudent.correo_std || "Sin correo registrado",
-                  `ID ${selectedStudent.id_std}`,
-                ]}
-              />
-            ) : null}
-
-            {selectedCurso ? (
-              <SummaryCard
-                icon={<GraduationCap size={18} aria-hidden="true" />}
-                title="Curso"
-                lines={[
-                  selectedCurso.nombre_curso,
-                  `${selectedCurso.codigo_curso || "Sin código"} · Año ${selectedCurso.year_curso}`,
-                  `${selectedCurso.creditos_curso} créditos · Semestre ${selectedCurso.semestre_curso}`,
-                ]}
-              />
-            ) : null}
           </div>
-        ) : null}
 
-        {matriculaExistente ? (
-          <div
-            className={`mt-4 rounded-xl border p-3 text-sm ${
-              estaActiva
-                ? "border-amber-200 bg-amber-50 text-amber-800"
-                : "border-blue-200 bg-blue-50 text-blue-800"
-            }`}
-          >
-            {estaActiva ? (
-              <p className="flex items-start gap-2">
-                <Users size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-                Ya existe una matrícula <strong>activa</strong> para este estudiante, curso y
-                semestre. Para cambiarla, usa el botón &quot;Dar de baja&quot; en la tabla.
-              </p>
-            ) : (
-              <p className="flex items-start gap-2">
-                <CalendarDays size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-                Ya existe una matrícula <strong>inactiva</strong> para este estudiante, curso y
-                semestre. Al registrarla se reactivará ese mismo registro.
-              </p>
-            )}
-          </div>
-        ) : null}
-
-        <div className="mt-5 flex flex-wrap items-center gap-3">
-          <button
-            type="submit"
-            disabled={submitting || estaActiva}
-            className={primaryButton}
-          >
-            <Plus size={16} aria-hidden="true" />
-            {submitting ? "Guardando..." : "Registrar matrícula"}
-          </button>
-          <button
-            type="button"
-            onClick={() => setFormData(emptyForm)}
-            className={secondaryButton}
-          >
-            Limpiar
-          </button>
-        </div>
-      </form>
-
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 px-4 py-3">
-          <div>
-            <h2 className="font-semibold text-gray-800">Matrículas registradas</h2>
-            <p className="text-xs text-gray-500">
-              {filteredMatriculas.length} de {matriculas.length} registro(s)
-            </p>
-          </div>
           <div className="flex items-center gap-2">
-            <label htmlFor="estado-matricula" className="text-sm font-medium text-gray-700">
-              Estado
+            <label htmlFor="enrollment-status" className="sr-only">
+              {t("common.status")}
             </label>
             <Select
-              id="estado-matricula"
-              value={estadoFilter}
-              onChange={(event) => setEstadoFilter(event.target.value)}
+              id="enrollment-status"
+              value={list.status}
+              onChange={(event) => list.onStatus(event.target.value)}
               className="w-auto py-2"
             >
-              <option value="">Todas</option>
-              <option value="ACTIVA">Activas</option>
-              <option value="INACTIVA">Inactivas</option>
+              <option value="all">{t("admin.enrollment.allFilter")}</option>
+              <option value="active">{t("admin.enrollment.activeFilter")}</option>
+              <option value="inactive">{t("admin.enrollment.inactiveFilter")}</option>
             </Select>
+            {filtrando ? (
+              <Button size="sm" variant="ghost" onClick={list.reset}>
+                {t("admin.lists.noResultsAction")}
+              </Button>
+            ) : null}
           </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="min-w-full table-auto border-collapse">
-            <thead className="bg-gray-50">
-              <tr>
-                <th scope="col" className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">ID</th>
-                <th scope="col" className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Estudiante</th>
-                <th scope="col" className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Curso</th>
-                <th scope="col" className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Semestre</th>
-                <th scope="col" className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Estado</th>
-                <th scope="col" className="px-4 py-2.5 text-center text-xs font-semibold uppercase tracking-wide text-gray-500">Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr>
-                  <td colSpan="6" className="px-4 py-6 text-center text-gray-500">
-                    Cargando matrículas...
-                  </td>
-                </tr>
-              ) : filteredMatriculas.length === 0 ? (
-                <tr>
-                  <td colSpan="6" className="px-4 py-6 text-center text-gray-500">
-                    No hay matrículas registradas.
-                  </td>
-                </tr>
+        {loading ? (
+          <p className="px-4 py-10 text-center text-sm text-slate-600">{t("common.loading")}</p>
+        ) : vacio ? (
+          <div className="p-4">
+            <EmptyState
+              icon={matriculas.length === 0 ? ClipboardList : Search}
+              title={
+                matriculas.length === 0
+                  ? t("admin.enrollment.emptyTitle")
+                  : t("admin.lists.emptySearch")
+              }
+              description={
+                matriculas.length === 0
+                  ? t("admin.enrollment.emptyDesc")
+                  : t("admin.lists.emptySearchDesc")
+              }
+              action={
+                matriculas.length === 0 ? (
+                  <Button onClick={abrirModal} icon={Plus}>
+                    {t("admin.enrollment.add")}
+                  </Button>
+                ) : (
+                  <Button variant="secondary" onClick={list.reset}>
+                    {t("admin.lists.noResultsAction")}
+                  </Button>
+                )
+              }
+            />
+          </div>
+        ) : (
+          <>
+            <div className="hidden overflow-x-auto md:block">
+              <table className="data-table min-w-full border-collapse text-sm">
+                <caption className="sr-only">{t("admin.enrollment.records")}</caption>
+                <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-600">
+                  <tr>
+                    <th scope="col" className="px-4 py-3">
+                      {t("admin.enrollment.student")}
+                    </th>
+                    <th scope="col" className="px-4 py-3">
+                      {t("admin.enrollment.course")}
+                    </th>
+                    <th scope="col" className="px-4 py-3 text-center">
+                      {t("admin.enrollment.semester")}
+                    </th>
+                    <th scope="col" className="px-4 py-3">
+                      {t("admin.enrollment.status")}
+                    </th>
+                    <th scope="col" className="px-4 py-3 text-right">
+                      {t("common.actions")}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {list.paged.map((matricula) => {
+                    const activa = String(matricula.estado).toUpperCase() === "ACTIVA";
+                    return (
+                      <tr key={matricula.id_matricula} className="hover:bg-slate-50">
+                        <td className="px-4 py-3 font-medium text-slate-800">
+                          {nombreMatricula(matricula)}
+                        </td>
+                        <td className="px-4 py-3 text-slate-600">
+                          {matricula.curso_codigo ? (
+                            <span className="font-mono text-xs text-slate-500">
+                              {matricula.curso_codigo} ·{" "}
+                            </span>
+                          ) : null}
+                          {matricula.nombre_curso || t("admin.enrollment.noCourse")}
+                        </td>
+                        <td className="px-4 py-3 text-center tabular-nums text-slate-600">
+                          {formatNumber(matricula.semestre)}
+                        </td>
+                        <td className="px-4 py-3">
+                          <Badge variant={activa ? "positive" : "negative"} dot>
+                            {activa ? t("status.activa") : t("status.inactiva")}
+                          </Badge>
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="flex justify-end">
+                            <Button
+                              size="sm"
+                              variant={activa ? "danger" : "success"}
+                              onClick={() =>
+                                setConfirm({
+                                  matricula,
+                                  next: activa ? "INACTIVA" : "ACTIVA",
+                                })
+                              }
+                            >
+                              {activa ? t("admin.enrollment.deactivate") : t("admin.enrollment.activate")}
+                            </Button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="divide-y divide-slate-100 md:hidden">
+              {list.paged.map((matricula) => {
+                const activa = String(matricula.estado).toUpperCase() === "ACTIVA";
+                return (
+                  <article key={matricula.id_matricula} className="data-card space-y-2 p-4">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="font-semibold text-slate-900">
+                          {nombreMatricula(matricula)}
+                        </p>
+                        <p className="text-sm text-slate-600">
+                          {matricula.nombre_curso || t("admin.enrollment.noCourse")}
+                        </p>
+                      </div>
+                      <Badge variant={activa ? "positive" : "negative"} dot>
+                        {activa ? t("status.activa") : t("status.inactiva")}
+                      </Badge>
+                    </div>
+                    <p className="text-xs text-slate-500">
+                      {t("admin.enrollment.semester")} {formatNumber(matricula.semestre)}
+                    </p>
+                    <Button
+                      size="sm"
+                      variant={activa ? "danger" : "success"}
+                      onClick={() =>
+                        setConfirm({ matricula, next: activa ? "INACTIVA" : "ACTIVA" })
+                      }
+                    >
+                      {activa ? t("admin.enrollment.deactivate") : t("admin.enrollment.activate")}
+                    </Button>
+                  </article>
+                );
+              })}
+            </div>
+          </>
+        )}
+
+        <TablePagination
+          page={list.page}
+          totalPages={list.totalPages}
+          total={list.filtered.length}
+          onPage={list.setPage}
+        />
+      </section>
+
+      <Modal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={t("admin.enrollment.modalTitle")}
+        subtitle={t("admin.enrollment.modalSubtitle")}
+        size="lg"
+      >
+        <form onSubmit={handleSubmit} className="flex flex-col">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field
+              label={t("admin.enrollment.student")}
+              htmlFor="enroll-student"
+              required
+              className="sm:col-span-2"
+            >
+              <SearchSelect
+                id="enroll-student"
+                value={formData.id_std}
+                onChange={(value) => setFormData((current) => ({ ...current, id_std: value }))}
+                options={studentOptions}
+                placeholder={t("admin.enrollment.selectStudent")}
+                searchPlaceholder={t("admin.enrollment.searchStudent")}
+                emptyMessage={t("admin.lists.emptySearch")}
+              />
+            </Field>
+
+            <Field
+              label={t("admin.enrollment.course")}
+              htmlFor="enroll-course"
+              required
+              className="sm:col-span-2"
+            >
+              <SearchSelect
+                id="enroll-course"
+                value={formData.id_curso}
+                onChange={(value) =>
+                  setFormData((current) => {
+                    const curso = cursos.find((item) => String(item.id_curso) === String(value));
+                    return {
+                      ...current,
+                      id_curso: value,
+                      semestre: current.semestre || (curso ? String(curso.semestre_curso) : ""),
+                    };
+                  })
+                }
+                options={cursoOptions}
+                placeholder={t("admin.enrollment.selectCourse")}
+                searchPlaceholder={t("admin.enrollment.searchCourse")}
+                emptyMessage={t("admin.lists.emptySearch")}
+              />
+            </Field>
+
+            <Field label={t("admin.enrollment.semester")} htmlFor="enroll-semester" required>
+              <Select
+                id="enroll-semester"
+                value={formData.semestre}
+                onChange={(event) =>
+                  setFormData((current) => ({ ...current, semestre: event.target.value }))
+                }
+              >
+                <option value="">{t("common.select")}</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+              </Select>
+            </Field>
+          </div>
+
+          {selectedStudent || selectedCurso ? (
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {selectedStudent ? (
+                <SummaryCard
+                  icon={<UserRound size={18} aria-hidden="true" />}
+                  title={t("admin.enrollment.summaryStudent")}
+                  lines={[
+                    fullName(selectedStudent),
+                    selectedStudent.correo_std || t("common.noEmail"),
+                    `ID ${selectedStudent.id_std}`,
+                  ]}
+                />
+              ) : null}
+
+              {selectedCurso ? (
+                <SummaryCard
+                  icon={<GraduationCap size={18} aria-hidden="true" />}
+                  title={t("admin.enrollment.summaryCourse")}
+                  lines={[
+                    selectedCurso.nombre_curso,
+                    `${selectedCurso.codigo_curso || t("common.notAvailable")} · ${t(
+                      "common.year"
+                    )} ${selectedCurso.year_curso}`,
+                    `${selectedCurso.creditos_curso} ${t("admin.courses.credits")} · ${t(
+                      "common.semester"
+                    )} ${selectedCurso.semestre_curso}`,
+                  ]}
+                />
+              ) : null}
+            </div>
+          ) : (
+            <p className="mt-4 text-xs text-slate-500">{t("admin.enrollment.chooseHint")}</p>
+          )}
+
+          {matriculaExistente ? (
+            <div
+              className={`mt-4 rounded-xl border p-3 text-sm ${
+                estaActiva
+                  ? "border-amber-200 bg-amber-50 text-amber-800"
+                  : "border-blue-200 bg-blue-50 text-blue-800"
+              }`}
+              role="status"
+            >
+              {estaActiva ? (
+                <p className="flex items-start gap-2">
+                  <Users size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+                  {t("admin.enrollment.alreadyActive")}
+                </p>
               ) : (
-                filteredMatriculas.map((matricula) => {
-                  const activa = String(matricula.estado).toUpperCase() === "ACTIVA";
-                  return (
-                    <tr key={matricula.id_matricula} className="border-t border-gray-100 hover:bg-gray-50">
-                      <td className="px-4 py-2.5 text-gray-700">{matricula.id_matricula}</td>
-                      <td className="px-4 py-2.5 text-gray-700">
-                        {matricula.estudiante_nombre} {matricula.estudiante_apellido}
-                      </td>
-                      <td className="px-4 py-2.5 text-gray-700">{matricula.nombre_curso}</td>
-                      <td className="px-4 py-2.5 text-gray-700">{matricula.semestre}</td>
-                      <td className="px-4 py-2.5">
-                        <span
-                          className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold ${
-                            activa
-                              ? "border-green-200 bg-green-100 text-green-700"
-                              : "border-red-200 bg-red-100 text-red-700"
-                          }`}
-                        >
-                          {activa ? "Activa" : "Inactiva"}
-                        </span>
-                      </td>
-                      <td className="px-4 py-2.5 text-center">
-                        <button
-                          type="button"
-                          onClick={() => handleEstado(matricula, activa ? "INACTIVA" : "ACTIVA")}
-                          disabled={busyId === matricula.id_matricula}
-                          className={`rounded-lg px-3 py-1.5 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-50 ${
-                            activa ? "bg-red-600 hover:bg-red-700" : "bg-green-600 hover:bg-green-700"
-                          }`}
-                        >
-                          {activa ? "Dar de baja" : "Dar de alta"}
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })
+                <p className="flex items-start gap-2">
+                  <CalendarDays size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+                  {t("admin.enrollment.willReactivate")}
+                </p>
               )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+            </div>
+          ) : null}
+
+          <div className="sticky bottom-0 z-10 -mx-6 -mb-5 mt-6 flex flex-wrap items-center justify-end gap-2 border-t border-slate-200 bg-white/95 px-6 py-4 backdrop-blur">
+            <Button variant="secondary" onClick={() => setModalOpen(false)} disabled={submitting}>
+              {t("common.cancel")}
+            </Button>
+            <Button
+              type="submit"
+              icon={Plus}
+              loading={submitting}
+              loadingLabel={t("common.saving")}
+              disabled={estaActiva}
+            >
+              {t("admin.enrollment.register")}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      <ConfirmDialog
+        open={Boolean(confirm)}
+        onClose={() => setConfirm(null)}
+        onConfirm={handleEstado}
+        busy={busy}
+        variant={confirm?.next === "INACTIVA" ? "danger" : "primary"}
+        title={
+          confirm?.next === "INACTIVA"
+            ? t("admin.enrollment.confirmDeactivateTitle")
+            : t("admin.enrollment.confirmActivateTitle")
+        }
+        description={
+          confirm?.next === "INACTIVA"
+            ? t("admin.enrollment.confirmDeactivateBody", {
+                name: nombreMatricula(confirm?.matricula || {}),
+                course: confirm?.matricula?.nombre_curso,
+              })
+            : t("admin.enrollment.confirmActivateBody", {
+                name: nombreMatricula(confirm?.matricula || {}),
+                course: confirm?.matricula?.nombre_curso,
+              })
+        }
+        confirmLabel={
+          confirm?.next === "INACTIVA"
+            ? t("admin.enrollment.deactivate")
+            : t("admin.enrollment.activate")
+        }
+      />
     </div>
   );
 }

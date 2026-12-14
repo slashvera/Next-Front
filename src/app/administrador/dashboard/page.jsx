@@ -4,12 +4,10 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
-  BookOpen,
   ClipboardList,
   GraduationCap,
   LayoutDashboard,
   TrendingUp,
-  UserRound,
   Users,
 } from "lucide-react";
 import { getCursos } from "@/api/cursos";
@@ -21,86 +19,44 @@ import ChartCard from "@/components/charts/ChartCard";
 import BarChartH from "@/components/charts/BarChartH";
 import ColumnChart from "@/components/charts/ColumnChart";
 import DonutChart from "@/components/charts/DonutChart";
-import { buildDashboard } from "@/lib/reports/metrics";
-import { UMBRAL_APROBACION, fmtNota, fmtPromedio } from "@/lib/reports/format";
+import PageHeader from "@/components/ui/PageHeader";
+import Button from "@/components/ui/Button";
+import Badge from "@/components/ui/Badge";
+import { buildDashboard, filtrarMatriculas, yearsDisponibles } from "@/lib/reports/metrics";
+import { UMBRAL_APROBACION, fmtNota } from "@/lib/reports/format";
+import { useI18n } from "@/i18n";
+import { usePreferences } from "@/preferences";
 
-const KPIS = [
-  {
-    key: "estudiantesActivos",
-    label: "Estudiantes activos",
-    icon: Users,
-    tone: "bg-blue-50 text-blue-600",
-    caption: (kpis) => `${kpis.estudiantes} registrados en total`,
-  },
-  {
-    key: "tutoresActivos",
-    label: "Tutores activos",
-    icon: UserRound,
-    tone: "bg-violet-50 text-violet-600",
-    caption: (kpis) => `${kpis.tutores} registrados en total`,
-  },
-  {
-    key: "cursos",
-    label: "Cursos",
-    icon: BookOpen,
-    tone: "bg-indigo-50 text-indigo-600",
-    caption: (kpis) =>
-      `${kpis.cursosConMatriculas} con matrículas activas`,
-  },
-  {
-    key: "matriculasActivas",
-    label: "Matrículas activas",
-    icon: ClipboardList,
-    tone: "bg-emerald-50 text-emerald-600",
-    caption: (kpis) =>
-      `${kpis.matriculasTotal - kpis.matriculasActivas} inactiva(s) conservadas`,
-  },
-  {
-    key: "promedioGeneral",
-    label: "Promedio general",
-    icon: TrendingUp,
-    tone: "bg-amber-50 text-amber-600",
-    caption: (kpis) =>
-      `${kpis.aprobados} aprobado(s) · ${kpis.reprobados} reprobado(s)`,
-    format: (value) => fmtPromedio(value),
-  },
-  {
-    key: "enRiesgo",
-    label: "En riesgo",
-    icon: AlertTriangle,
-    tone: "bg-rose-50 text-rose-600",
-    caption: () => `Promedio menor a ${UMBRAL_APROBACION}`,
-  },
-];
-
-function KpiCard({ kpi, kpis, loading }) {
-  const Icon = kpi.icon;
-  const raw = kpis[kpi.key];
-  const valor = kpi.format ? kpi.format(raw) : raw ?? "—";
-
+function KpiCard({ label, value, caption, icon: Icon, tone, loading }) {
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-            {kpi.label}
-          </p>
-          <p className="mt-2 text-3xl font-bold tabular-nums text-gray-900">
-            {loading ? <span className="inline-block h-8 w-12 animate-pulse rounded bg-gray-200" /> : valor}
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">{label}</p>
+          <p className="mt-2 text-2xl font-bold tabular-nums text-slate-900 sm:text-3xl">
+            {loading ? (
+              <span className="inline-block h-8 w-16 animate-pulse rounded bg-slate-200" />
+            ) : (
+              value
+            )}
           </p>
         </div>
-        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${kpi.tone}`}>
+        <span
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${tone}`}
+        >
           <Icon size={20} aria-hidden="true" />
         </span>
       </div>
-      <p className="mt-2 truncate text-xs text-gray-500">
-        {loading ? "Cargando indicadores..." : kpi.caption(kpis)}
+      <p className="mt-2 truncate text-xs text-slate-600">
+        {loading ? "…" : caption}
       </p>
     </div>
   );
 }
 
 export default function AdminDashboard() {
+  const { t, months, formatNumber } = useI18n();
+  const { preferences, ready } = usePreferences();
   const [data, setData] = useState({
     cursos: [],
     estudiantes: [],
@@ -109,6 +65,16 @@ export default function AdminDashboard() {
     notas: [],
   });
   const [loading, setLoading] = useState(true);
+  const [yearOverride, setYearOverride] = useState(null);
+  const [semestreOverride, setSemestreOverride] = useState(null);
+  const [tab, setTab] = useState("enrollments");
+
+  // Los valores por defecto de Preferencias se aplican como fallback hasta que
+  // el usuario elige un periodo explícitamente (incluido "todos").
+  const year = yearOverride ?? (ready ? preferences.defaultYear : "");
+  const semestre = semestreOverride ?? (ready ? preferences.defaultSemester : "");
+  const setYear = setYearOverride;
+  const setSemestre = setSemestreOverride;
 
   useEffect(() => {
     let active = true;
@@ -123,7 +89,6 @@ export default function AdminDashboard() {
       ]);
       if (!active) return;
 
-      const [cursos, estudiantes, tutores, matriculas, notas] = results;
       const valor = (resultado) =>
         resultado.status === "fulfilled" ? resultado.value.data || [] : [];
 
@@ -133,6 +98,7 @@ export default function AdminDashboard() {
         }
       });
 
+      const [cursos, estudiantes, tutores, matriculas, notas] = results;
       setData({
         cursos: valor(cursos),
         estudiantes: valor(estudiantes),
@@ -149,175 +115,372 @@ export default function AdminDashboard() {
     };
   }, []);
 
-  const dashboard = useMemo(() => buildDashboard(data), [data]);
+  const years = useMemo(
+    () => yearsDisponibles(data.cursos, data.matriculas),
+    [data.cursos, data.matriculas]
+  );
+
+  const filteredMatriculas = useMemo(
+    () => filtrarMatriculas(data.matriculas, { year, semestre }),
+    [data.matriculas, year, semestre]
+  );
+
+  const filteredNotas = useMemo(() => {
+    const ids = new Set(filteredMatriculas.map((matricula) => Number(matricula.id_matricula)));
+    return data.notas.filter((nota) => ids.has(Number(nota.id_matricula)));
+  }, [data.notas, filteredMatriculas]);
+
+  const filteredCursos = useMemo(
+    () =>
+      data.cursos.filter(
+        (curso) =>
+          (!year || String(curso.year_curso) === String(year)) &&
+          (!semestre || String(curso.semestre_curso) === String(semestre))
+      ),
+    [data.cursos, year, semestre]
+  );
+
+  const dashboard = useMemo(
+    () =>
+      buildDashboard(
+        {
+          ...data,
+          cursos: filteredCursos,
+          matriculas: filteredMatriculas,
+          notas: filteredNotas,
+        },
+        {
+          status: {
+            activa: t("status.activa"),
+            inactiva: t("status.inactiva"),
+            aprobado: t("status.aprobado"),
+            reprobado: t("status.reprobado"),
+            sinNota: t("status.sinNota"),
+          },
+          genderLabel: (key) => t(`gender.${key}`),
+          months,
+        }
+      ),
+    [data, filteredCursos, filteredMatriculas, filteredNotas, t, months]
+  );
+
   const { kpis } = dashboard;
+  const hasPeriodFilter = Boolean(year || semestre);
+  const noPeriodData = hasPeriodFilter && filteredMatriculas.length === 0;
+
+  const tabs = [
+    { id: "enrollments", label: t("admin.dashboard.tabs.enrollments") },
+    { id: "performance", label: t("admin.dashboard.tabs.performance") },
+  ];
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-blue-600">
-            <LayoutDashboard size={14} aria-hidden="true" />
-            Panel del administrador
-          </p>
-          <h1 className="mt-1 text-2xl font-bold text-gray-900">Resumen académico</h1>
-          <p className="mt-1 text-sm text-gray-500">
-            Indicadores del periodo actual. Para documentos oficiales, visita{" "}
-            <Link
-              href="/administrador/reports"
-              className="font-medium text-blue-600 underline-offset-2 hover:underline"
-            >
-              Reportes
-            </Link>
-            .
-          </p>
+      <PageHeader
+        eyebrow={t("admin.dashboard.eyebrow")}
+        icon={LayoutDashboard}
+        title={t("admin.dashboard.title")}
+        description={t("admin.dashboard.description")}
+        actions={
+          <Link
+            href="/administrador/reports"
+            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/25"
+          >
+            <GraduationCap size={16} aria-hidden="true" />
+            {t("admin.dashboard.goDocuments")}
+          </Link>
+        }
+      />
+
+      <section
+        aria-label={t("admin.dashboard.period")}
+        className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+      >
+        <div className="min-w-40">
+          <label htmlFor="dash-year" className="mb-1 block text-xs font-medium text-slate-600">
+            {t("common.year")}
+          </label>
+          <select
+            id="dash-year"
+            value={year}
+            onChange={(event) => setYear(event.target.value)}
+            className="min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10"
+          >
+            <option value="">{t("common.allYears")}</option>
+            {years.map((value) => (
+              <option key={value} value={value}>
+                {value}
+              </option>
+            ))}
+          </select>
         </div>
 
-        <Link
-          href="/administrador/reports"
-          className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/20"
+        <div className="min-w-40">
+          <label
+            htmlFor="dash-semester"
+            className="mb-1 block text-xs font-medium text-slate-600"
+          >
+            {t("common.semester")}
+          </label>
+          <select
+            id="dash-semester"
+            value={semestre}
+            onChange={(event) => setSemestre(event.target.value)}
+            className="min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10"
+          >
+            <option value="">{t("common.allSemesters")}</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+          </select>
+        </div>
+
+        {hasPeriodFilter ? (
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setYear("");
+              setSemestre("");
+            }}
+          >
+            {t("common.clear")}
+          </Button>
+        ) : null}
+
+        <p className="ml-auto text-xs text-slate-500" aria-live="polite">
+          {t("common.showing", {
+            count: formatNumber(filteredMatriculas.length),
+            total: formatNumber(data.matriculas.length),
+          })}
+        </p>
+      </section>
+
+      {noPeriodData ? (
+        <p
+          role="status"
+          className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800"
         >
-          <GraduationCap size={16} aria-hidden="true" />
-          Ir a documentos
-        </Link>
+          {t("admin.dashboard.noPeriodData")}
+        </p>
+      ) : null}
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <KpiCard
+          label={t("admin.dashboard.kpi.students")}
+          value={formatNumber(kpis.estudiantesActivos)}
+          caption={t("admin.dashboard.kpi.studentsCaption", {
+            count: formatNumber(kpis.estudiantes),
+          })}
+          icon={Users}
+          tone="bg-blue-50 text-blue-700"
+          loading={loading}
+        />
+        <KpiCard
+          label={t("admin.dashboard.kpi.enrollments")}
+          value={formatNumber(kpis.matriculasActivas)}
+          caption={t("admin.dashboard.kpi.enrollmentsCaption", {
+            count: formatNumber(Math.max(kpis.matriculasTotal - kpis.matriculasActivas, 0)),
+          })}
+          icon={ClipboardList}
+          tone="bg-emerald-50 text-emerald-700"
+          loading={loading}
+        />
+        <KpiCard
+          label={t("admin.dashboard.kpi.average")}
+          value={fmtNota(kpis.promedioGeneral)}
+          caption={t("admin.dashboard.kpi.averageCaption", {
+            count: formatNumber(kpis.evaluadas),
+          })}
+          icon={TrendingUp}
+          tone="bg-amber-50 text-amber-700"
+          loading={loading}
+        />
+        <KpiCard
+          label={t("admin.dashboard.kpi.risk")}
+          value={formatNumber(kpis.enRiesgo)}
+          caption={t("admin.dashboard.kpi.riskCaption", { umbral: UMBRAL_APROBACION })}
+          icon={AlertTriangle}
+          tone="bg-rose-50 text-rose-700"
+          loading={loading}
+        />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {KPIS.map((kpi) => (
-          <KpiCard key={kpi.key} kpi={kpi} kpis={kpis} loading={loading} />
-        ))}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div role="tablist" aria-label={t("admin.dashboard.title")} className="inline-flex rounded-lg border border-slate-200 bg-white p-1 shadow-sm">
+          {tabs.map((item) => {
+            const active = tab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                id={`tab-${item.id}`}
+                aria-selected={active}
+                aria-controls={`panel-${item.id}`}
+                onClick={() => setTab(item.id)}
+                className={`rounded-md px-3 py-1.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20 ${
+                  active ? "bg-blue-600 text-white" : "text-slate-600 hover:bg-slate-100"
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <ChartCard
-          title="Matrículas por curso"
-          description="Cursos con más estudiantes activos."
-          loading={loading}
-          empty={!loading && dashboard.matriculaPorCurso.length === 0}
-          emptyMessage="Aún no hay matrículas activas registradas."
-          className="lg:col-span-2"
+      {tab === "enrollments" ? (
+        <div
+          role="tabpanel"
+          id="panel-enrollments"
+          aria-labelledby="tab-enrollments"
+          className="grid grid-cols-1 gap-4 lg:grid-cols-3"
         >
-          <BarChartH data={dashboard.matriculaPorCurso} valueFormatter={(value) => value} />
-        </ChartCard>
+          <ChartCard
+            title={t("admin.dashboard.charts.byCourse")}
+            description={t("admin.dashboard.charts.byCourseDesc")}
+            loading={loading}
+            empty={!loading && dashboard.matriculaPorCurso.length === 0}
+            emptyMessage={t("admin.dashboard.charts.byCourseEmpty")}
+            className="lg:col-span-2"
+          >
+            <BarChartH data={dashboard.matriculaPorCurso} valueFormatter={(value) => value} />
+          </ChartCard>
 
-        <ChartCard
-          title="Estado de matrículas"
-          description="Activas vs. inactivas (las bajas se conservan)."
-          loading={loading}
-          empty={!loading && kpis.matriculasTotal === 0}
-          emptyMessage="Sin matrículas registradas."
+          <ChartCard
+            title={t("admin.dashboard.charts.status")}
+            description={t("admin.dashboard.charts.statusDesc")}
+            loading={loading}
+            empty={!loading && kpis.matriculasTotal === 0}
+            emptyMessage={t("admin.dashboard.charts.statusEmpty")}
+          >
+            <DonutChart
+              data={dashboard.estadoMatriculas}
+              centerLabel={t("admin.dashboard.charts.enrollmentsCenter")}
+              valueFormatter={(value) => value}
+            />
+          </ChartCard>
+
+          <ChartCard
+            title={t("admin.dashboard.charts.byMonth")}
+            description={t("admin.dashboard.charts.byMonthDesc")}
+            loading={loading}
+            empty={!loading && dashboard.matriculaPorMes.length === 0}
+            emptyMessage={t("admin.dashboard.charts.byMonthEmpty")}
+            className="lg:col-span-3"
+          >
+            <ColumnChart data={dashboard.matriculaPorMes} valueFormatter={(value) => value} />
+          </ChartCard>
+        </div>
+      ) : (
+        <div
+          role="tabpanel"
+          id="panel-performance"
+          aria-labelledby="tab-performance"
+          className="grid grid-cols-1 gap-4 lg:grid-cols-2"
         >
-          <DonutChart
-            data={dashboard.estadoMatriculas}
-            centerLabel="Matrículas"
-            valueFormatter={(value) => value}
-          />
-        </ChartCard>
+          <ChartCard
+            title={t("admin.dashboard.charts.approval")}
+            description={t("admin.dashboard.charts.approvalDesc", { umbral: UMBRAL_APROBACION })}
+            loading={loading}
+            empty={!loading && kpis.evaluadas === 0 && kpis.sinNota === 0}
+            emptyMessage={t("admin.dashboard.charts.approvalEmpty")}
+          >
+            <DonutChart
+              data={dashboard.aprobacion}
+              centerLabel={t("admin.dashboard.charts.evaluatedCenter")}
+              valueFormatter={(value) => value}
+            />
+          </ChartCard>
 
-        <ChartCard
-          title="Matrículas por mes"
-          description="Últimos periodos con movimientos."
-          loading={loading}
-          empty={!loading && dashboard.matriculaPorMes.length === 0}
-          emptyMessage="Sin fechas de matrícula para agrupar."
-        >
-          <ColumnChart data={dashboard.matriculaPorMes} valueFormatter={(value) => value} />
-        </ChartCard>
+          <ChartCard
+            title={t("admin.dashboard.charts.gender")}
+            description={t("admin.dashboard.charts.genderDesc")}
+            loading={loading}
+            empty={!loading && dashboard.genero.length === 0}
+            emptyMessage={t("admin.dashboard.charts.genderEmpty")}
+          >
+            <DonutChart
+              data={dashboard.genero}
+              centerLabel={t("admin.dashboard.charts.studentsCenter")}
+              valueFormatter={(value) => value}
+            />
+          </ChartCard>
 
-        <ChartCard
-          title="Aprobación"
-          description={`Umbral de aprobación: ${UMBRAL_APROBACION} puntos.`}
-          loading={loading}
-          empty={!loading && kpis.evaluadas === 0 && kpis.sinNota === 0}
-          emptyMessage="Aún no hay notas registradas."
-        >
-          <DonutChart
-            data={dashboard.aprobacion}
-            centerLabel="Evaluadas"
-            valueFormatter={(value) => value}
-          />
-        </ChartCard>
+          <ChartCard
+            title={t("admin.dashboard.charts.avgByCourse")}
+            description={t("admin.dashboard.charts.avgByCourseDesc")}
+            loading={loading}
+            empty={!loading && dashboard.promediosPorCurso.length === 0}
+            emptyMessage={t("admin.dashboard.charts.avgByCourseEmpty")}
+            className="lg:col-span-2"
+          >
+            <BarChartH
+              data={dashboard.promediosPorCurso}
+              valueFormatter={(value) => fmtNota(value)}
+            />
+          </ChartCard>
+        </div>
+      )}
 
-        <ChartCard
-          title="Estudiantes por género"
-          description="Distribución del padrón de estudiantes."
-          loading={loading}
-          empty={!loading && dashboard.genero.length === 0}
-          emptyMessage="Sin estudiantes registrados."
-        >
-          <DonutChart
-            data={dashboard.genero}
-            centerLabel="Estudiantes"
-            valueFormatter={(value) => value}
-          />
-        </ChartCard>
-
-        <ChartCard
-          title="Promedio por curso"
-          description="Cursos evaluados, ordenados de mayor a menor."
-          loading={loading}
-          empty={!loading && dashboard.promediosPorCurso.length === 0}
-          emptyMessage="Sin promedios calculados todavía."
-          className="lg:col-span-3"
-        >
-          <BarChartH
-            data={dashboard.promediosPorCurso}
-            valueFormatter={(value) => fmtNota(value)}
-          />
-        </ChartCard>
-      </div>
-
-      <section className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 px-5 py-4">
+      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
           <div>
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-gray-800">
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
               <AlertTriangle size={16} className="text-rose-500" aria-hidden="true" />
-              Estudiantes en riesgo
+              {t("admin.dashboard.risk.title")}
             </h2>
-            <p className="mt-0.5 text-xs text-gray-500">
-              Matrículas activas con promedio menor a {UMBRAL_APROBACION}.
+            <p className="mt-0.5 text-xs text-slate-600">
+              {t("admin.dashboard.risk.description", { umbral: UMBRAL_APROBACION })}
             </p>
           </div>
           <Link
             href="/administrador/reports"
-            className="text-sm font-semibold text-blue-600 hover:underline"
+            className="text-sm font-semibold text-blue-700 hover:underline"
           >
-            Ver rendimiento
+            {t("admin.dashboard.risk.view")}
           </Link>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="min-w-full table-auto border-collapse text-sm">
-            <thead className="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
+          <table className="data-table min-w-full table-auto border-collapse text-sm">
+            <caption className="sr-only">{t("admin.dashboard.risk.title")}</caption>
+            <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-600">
               <tr>
-                <th scope="col" className="px-5 py-3">Estudiante</th>
-                <th scope="col" className="px-5 py-3">Curso</th>
-                <th scope="col" className="px-5 py-3 text-right">Promedio</th>
+                <th scope="col" className="px-5 py-3">
+                  {t("admin.dashboard.risk.student")}
+                </th>
+                <th scope="col" className="px-5 py-3">
+                  {t("admin.dashboard.risk.course")}
+                </th>
+                <th scope="col" className="px-5 py-3 text-right">
+                  {t("admin.dashboard.risk.average")}
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-slate-100">
               {loading ? (
                 <tr>
-                  <td colSpan="3" className="px-5 py-6 text-center text-gray-500">
-                    Cargando estudiantes...
+                  <td colSpan="3" className="px-5 py-6 text-center text-slate-600">
+                    {t("admin.dashboard.risk.loading")}
                   </td>
                 </tr>
               ) : dashboard.enRiesgo.length === 0 ? (
                 <tr>
-                  <td colSpan="3" className="px-5 py-6 text-center text-gray-500">
-                    Ningún estudiante activo está por debajo del umbral. 🎉
+                  <td colSpan="3" className="px-5 py-6 text-center text-slate-600">
+                    {t("admin.dashboard.risk.empty")}
                   </td>
                 </tr>
               ) : (
                 dashboard.enRiesgo.slice(0, 8).map((fila) => (
-                  <tr key={fila.id_matricula} className="hover:bg-gray-50">
-                    <td className="px-5 py-3 font-medium text-gray-800">{fila.estudiante}</td>
-                    <td className="px-5 py-3 text-gray-600">
+                  <tr key={fila.id_matricula} className="hover:bg-slate-50">
+                    <td className="px-5 py-3 font-medium text-slate-800">{fila.estudiante}</td>
+                    <td className="px-5 py-3 text-slate-600">
                       {fila.codigo ? `${fila.codigo} · ` : ""}
                       {fila.curso}
                     </td>
-                    <td className="px-5 py-3 text-right font-semibold tabular-nums text-rose-600">
-                      {fmtNota(fila.promedio)}
+                    <td className="px-5 py-3 text-right font-semibold tabular-nums text-rose-700">
+                      <Badge variant="negative" print>
+                        {fmtNota(fila.promedio)}
+                      </Badge>
                     </td>
                   </tr>
                 ))

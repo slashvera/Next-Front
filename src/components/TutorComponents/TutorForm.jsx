@@ -17,8 +17,8 @@ import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import CheckboxCard from "@/components/ui/CheckboxCard";
 import SearchSelect from "@/components/ui/SearchSelect";
+import { useI18n } from "@/i18n";
 
-const STEPS = ["Datos personales", "Contacto y cuenta"];
 const STEP_FIELDS = {
   1: ["first_name", "last_name", "gender"],
   2: ["correo_tutor", "user"],
@@ -26,11 +26,14 @@ const STEP_FIELDS = {
 
 export default function TutorForm({ tutorId, onClose, onSuccess }) {
   const notify = useNotify();
+  const { t } = useI18n();
   const [step, setStep] = useState(1);
   const [formError, setFormError] = useState(null);
   const [users, setUsers] = useState([]);
   const [takenUserIds, setTakenUserIds] = useState(new Set());
   const [currentUser, setCurrentUser] = useState(null);
+
+  const steps = useMemo(() => t("admin.forms.tutor.steps"), [t]);
 
   const {
     register,
@@ -107,12 +110,12 @@ export default function TutorForm({ tutorId, onClose, onSuccess }) {
         setCurrentUser(response.data.user ?? null);
       } catch (error) {
         console.error("Error cargando tutor", error);
-        notify.error("No se pudo cargar el tutor.");
+        notify.error(t("admin.forms.tutor.loadError"));
       }
     };
 
     loadTutor();
-  }, [tutorId, reset, notify]);
+  }, [tutorId, reset, notify, t]);
 
   const userOptions = useMemo(() => {
     const taken = new Set(takenUserIds);
@@ -123,21 +126,26 @@ export default function TutorForm({ tutorId, onClose, onSuccess }) {
       return {
         value: String(user.id),
         label: user.username,
-        hint: [user.email, isTaken ? "Ya vinculada a otro perfil" : "Disponible"]
+        hint: [
+          user.email,
+          isTaken
+            ? t("admin.forms.validation.accountTaken")
+            : t("admin.forms.validation.available"),
+        ]
           .filter(Boolean)
           .join(" · "),
         searchText: user.email || "",
         disabled: isTaken,
       };
     });
-  }, [users, takenUserIds, currentUser]);
+  }, [users, takenUserIds, currentUser, t]);
 
   const nextStep = async () => {
     setFormError(null);
     const fields = STEP_FIELDS[step];
     const valid = await trigger(fields);
     if (valid) {
-      setStep((current) => Math.min(current + 1, STEPS.length));
+      setStep((current) => Math.min(current + 1, steps.length));
       return;
     }
     const firstInvalid = fields.find((name) => getFieldState(name).invalid);
@@ -156,10 +164,10 @@ export default function TutorForm({ tutorId, onClose, onSuccess }) {
     try {
       if (tutorId) {
         await updateTutor(tutorId, payload);
-        notify.success("Tutor actualizado correctamente.");
+        notify.success(t("admin.forms.tutor.updated"));
       } else {
         await createTutor(payload);
-        notify.success("Tutor registrado correctamente.");
+        notify.success(t("admin.forms.tutor.created"));
       }
       onSuccess?.();
       onClose?.();
@@ -167,17 +175,17 @@ export default function TutorForm({ tutorId, onClose, onSuccess }) {
       const { message, fieldKeys } = applyServerErrors(
         error,
         setError,
-        "No se pudo guardar el tutor. Revisa los datos."
+        t("admin.forms.tutor.saveError")
       );
       setFormError(message);
-      if (fieldKeys.some((key) => STEP_FIELDS[1].includes(key))) setStep(1);
+      if (fieldKeys.some((key) => STEP_FIELDS[2].includes(key))) setStep(2);
     }
   };
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col">
       <FormStepper
-        steps={STEPS}
+        steps={steps}
         currentStep={step}
         onStepClick={(target) => {
           setFormError(null);
@@ -189,43 +197,47 @@ export default function TutorForm({ tutorId, onClose, onSuccess }) {
 
       {step === 1 ? (
         <FormSection
-          title="Identidad del tutor"
-          description="Datos visibles en cursos, actas y reportes."
+          title={t("admin.forms.tutor.section1")}
+          description={t("admin.forms.tutor.section1Hint")}
           className="mt-4"
         >
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field
-              label="Nombre"
+              label={t("admin.forms.tutor.firstName")}
               htmlFor="first_name"
               required
               error={errors.first_name?.message}
             >
               <Input
                 id="first_name"
-                placeholder="Ej. María"
+                placeholder={t("admin.forms.tutor.firstNamePlaceholder")}
                 autoComplete="given-name"
                 invalid={Boolean(errors.first_name)}
-                {...register("first_name", { required: "El nombre es obligatorio" })}
+                {...register("first_name", {
+                  required: t("admin.forms.validation.nameRequired"),
+                })}
               />
             </Field>
 
             <Field
-              label="Apellido"
+              label={t("admin.forms.tutor.lastName")}
               htmlFor="last_name"
               required
               error={errors.last_name?.message}
             >
               <Input
                 id="last_name"
-                placeholder="Ej. López"
+                placeholder={t("admin.forms.tutor.lastNamePlaceholder")}
                 autoComplete="family-name"
                 invalid={Boolean(errors.last_name)}
-                {...register("last_name", { required: "El apellido es obligatorio" })}
+                {...register("last_name", {
+                  required: t("admin.forms.validation.lastNameRequired"),
+                })}
               />
             </Field>
 
             <Field
-              label="Género"
+              label={t("admin.forms.tutor.gender")}
               htmlFor="gender"
               required
               error={errors.gender?.message}
@@ -234,25 +246,27 @@ export default function TutorForm({ tutorId, onClose, onSuccess }) {
               <Select
                 id="gender"
                 invalid={Boolean(errors.gender)}
-                {...register("gender", { required: "Selecciona un género" })}
+                {...register("gender", {
+                  required: t("admin.forms.validation.genderRequired"),
+                })}
               >
-                <option value="">Selecciona una opción</option>
-                <option value="M">Masculino</option>
-                <option value="F">Femenino</option>
-                <option value="O">Otro</option>
+                <option value="">{t("common.select")}</option>
+                <option value="M">{t("gender.Male")}</option>
+                <option value="F">{t("gender.Female")}</option>
+                <option value="O">{t("gender.Other")}</option>
               </Select>
             </Field>
           </div>
         </FormSection>
       ) : (
         <FormSection
-          title="Contacto y acceso"
-          description="Correo de contacto y cuenta con la que el tutor inicia sesión."
+          title={t("admin.forms.tutor.section2")}
+          description={t("admin.forms.tutor.section2Hint")}
           className="mt-4"
         >
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field
-              label="Correo electrónico"
+              label={t("admin.forms.tutor.email")}
               htmlFor="correo_tutor"
               required
               error={errors.correo_tutor?.message}
@@ -261,29 +275,29 @@ export default function TutorForm({ tutorId, onClose, onSuccess }) {
                 id="correo_tutor"
                 type="email"
                 autoComplete="email"
-                placeholder="maria.lopez@correo.com"
+                placeholder={t("admin.forms.tutor.emailPlaceholder")}
                 invalid={Boolean(errors.correo_tutor)}
                 {...register("correo_tutor", {
-                  required: "El correo es obligatorio",
+                  required: t("admin.forms.validation.emailRequired"),
                   pattern: {
                     value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                    message: "Ingresa un correo válido",
+                    message: t("admin.forms.validation.emailInvalid"),
                   },
                 })}
               />
             </Field>
 
             <Field
-              label="Cuenta vinculada"
+              label={t("admin.forms.tutor.account")}
               htmlFor="user"
               required
-              hint="Las cuentas ya vinculadas aparecen bloqueadas."
+              hint={t("admin.forms.tutor.accountHint")}
               error={errors.user?.message}
             >
               <Controller
                 control={control}
                 name="user"
-                rules={{ required: "Selecciona un usuario" }}
+                rules={{ required: t("admin.forms.validation.accountRequired") }}
                 render={({ field }) => (
                   <SearchSelect
                     id="user"
@@ -291,9 +305,9 @@ export default function TutorForm({ tutorId, onClose, onSuccess }) {
                     onChange={(value) => field.onChange(value === "" ? "" : Number(value))}
                     onBlur={field.onBlur}
                     options={userOptions}
-                    placeholder="Selecciona la cuenta de acceso"
-                    searchPlaceholder="Buscar por usuario o correo..."
-                    emptyMessage="No hay cuentas disponibles. Crea una en Usuarios."
+                    placeholder={t("admin.forms.tutor.accountPlaceholder")}
+                    searchPlaceholder={t("admin.enrollment.searchStudent")}
+                    emptyMessage={t("admin.forms.validation.accountEmpty")}
                     invalid={Boolean(errors.user)}
                   />
                 )}
@@ -304,8 +318,8 @@ export default function TutorForm({ tutorId, onClose, onSuccess }) {
           <div className="mt-4">
             <CheckboxCard
               id="is_active"
-              label="Tutor activo"
-              hint="Desactívalo si ya no debe aparecer como tutor vigente."
+              label={t("admin.forms.tutor.active")}
+              hint={t("admin.forms.tutor.activeHint")}
               checked={isActive}
               {...register("is_active")}
             />
@@ -317,9 +331,9 @@ export default function TutorForm({ tutorId, onClose, onSuccess }) {
         onCancel={handleClose}
         onBack={step > 1 ? () => setStep((current) => current - 1) : undefined}
         onNext={nextStep}
-        isLast={step === STEPS.length}
+        isLast={step === steps.length}
         isSubmitting={isSubmitting}
-        submitLabel={tutorId ? "Guardar cambios" : "Crear tutor"}
+        submitLabel={tutorId ? t("common.saveChanges") : t("admin.forms.tutor.create")}
       />
     </form>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { KeyRound } from "lucide-react";
 import { getUser, updateUser } from "@/api/users";
@@ -14,27 +14,32 @@ import CheckboxCard from "@/components/ui/CheckboxCard";
 import PasswordInput from "@/components/ui/PasswordInput";
 import FormActions from "@/components/ui/FormActions";
 import FormAlert from "@/components/ui/FormAlert";
+import { useI18n } from "@/i18n";
 
-const STEPS = ["Cuenta", "Seguridad"];
 const STEP_FIELDS = {
   1: ["username", "email"],
   2: ["password", "confirm_password"],
 };
 
-const passwordRules = {
-  required: "La contraseña es obligatoria",
-  minLength: { value: 8, message: "Mínimo 8 caracteres" },
-  pattern: {
-    value: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])/,
-    message: "Debe incluir mayúscula, minúscula, número y un carácter especial",
-  },
-};
-
 export default function UserForm({ userId, onClose, onSuccess }) {
   const notify = useNotify();
+  const { t } = useI18n();
   const [step, setStep] = useState(1);
   const [formError, setFormError] = useState(null);
   const [changePassword, setChangePassword] = useState(false);
+
+  const steps = useMemo(() => t("admin.forms.user.steps"), [t]);
+  const passwordRules = useMemo(
+    () => ({
+      required: t("admin.forms.validation.passwordRequired"),
+      minLength: { value: 8, message: t("admin.forms.validation.passwordMin") },
+      pattern: {
+        value: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])/,
+        message: t("admin.forms.validation.passwordPattern"),
+      },
+    }),
+    [t]
+  );
 
   const {
     register,
@@ -76,19 +81,19 @@ export default function UserForm({ userId, onClose, onSuccess }) {
         });
       } catch (error) {
         console.error("Error cargando el usuario", error);
-        notify.error("No se pudo cargar el usuario.");
+        notify.error(t("admin.forms.user.loadError"));
       }
     };
 
     loadUser();
-  }, [userId, reset, notify]);
+  }, [userId, reset, notify, t]);
 
   const nextStep = async () => {
     setFormError(null);
     const fields = STEP_FIELDS[step];
     const valid = await trigger(fields);
     if (valid) {
-      setStep((current) => Math.min(current + 1, STEPS.length));
+      setStep((current) => Math.min(current + 1, steps.length));
       return;
     }
     const firstInvalid = fields.find((name) => getFieldState(name).invalid);
@@ -110,14 +115,14 @@ export default function UserForm({ userId, onClose, onSuccess }) {
 
     try {
       await updateUser(userId, payload);
-      notify.success("Usuario actualizado correctamente.");
+      notify.success(t("admin.forms.user.updated"));
       onSuccess?.();
       onClose?.();
     } catch (error) {
       const { message } = applyServerErrors(
         error,
         setError,
-        "No se pudo guardar el usuario. Revisa los datos."
+        t("admin.forms.user.saveErrorEdit")
       );
       setFormError(message);
       if (error.response?.data?.username || error.response?.data?.email) setStep(1);
@@ -134,42 +139,46 @@ export default function UserForm({ userId, onClose, onSuccess }) {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col">
-      <FormStepper steps={STEPS} currentStep={step} onStepClick={goToStep} />
+      <FormStepper steps={steps} currentStep={step} onStepClick={goToStep} />
 
       <FormAlert message={formError} />
 
       {step === 1 ? (
         <div className="mt-4 space-y-4">
           <Field
-            label="Nombre de usuario"
+            label={t("admin.forms.user.username")}
             htmlFor="username"
             required
             error={errors.username?.message}
-            hint="Identificador de acceso del usuario."
+            hint={t("admin.forms.user.usernameHintEdit")}
           >
             <Input
               id="username"
               autoComplete="off"
-              placeholder="juan.perez"
+              placeholder={t("admin.forms.user.usernamePlaceholder")}
               invalid={Boolean(errors.username)}
               {...register("username", {
-                required: "El nombre de usuario es obligatorio",
-                minLength: { value: 3, message: "Mínimo 3 caracteres" },
+                required: t("admin.forms.validation.usernameRequired"),
+                minLength: { value: 3, message: t("admin.forms.validation.usernameMin") },
               })}
             />
           </Field>
 
-          <Field label="Correo electrónico" htmlFor="email" error={errors.email?.message}>
+          <Field
+            label={t("admin.forms.user.email")}
+            htmlFor="email"
+            error={errors.email?.message}
+          >
             <Input
               id="email"
               type="email"
               autoComplete="email"
-              placeholder="juan.perez@correo.com"
+              placeholder={t("admin.forms.user.emailPlaceholder")}
               invalid={Boolean(errors.email)}
               {...register("email", {
                 pattern: {
                   value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                  message: "Ingresa un correo válido",
+                  message: t("admin.forms.validation.emailInvalid"),
                 },
               })}
             />
@@ -177,25 +186,27 @@ export default function UserForm({ userId, onClose, onSuccess }) {
 
           <CheckboxCard
             id="is_active"
-            label="Cuenta activa"
-            hint="Si está inactiva, el usuario no podrá iniciar sesión."
+            label={t("admin.forms.user.active")}
+            hint={t("admin.forms.user.activeHint")}
             checked={isActive}
             {...register("is_active")}
           />
         </div>
       ) : (
         <div className="mt-4 space-y-4">
-          <div className="flex items-start justify-between gap-3 rounded-xl border border-gray-200 bg-gray-50/70 p-4">
+          <div className="flex items-start justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
             <div className="flex gap-3">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-blue-600 shadow-sm">
                 <KeyRound size={18} aria-hidden="true" />
               </span>
               <div>
-                <p className="text-sm font-medium text-gray-800">Contraseña</p>
-                <p className="mt-0.5 text-xs text-gray-500">
+                <p className="text-sm font-medium text-slate-800">
+                  {t("admin.forms.user.changePassword")}
+                </p>
+                <p className="mt-0.5 text-xs text-slate-500">
                   {changePassword
-                    ? "Define una nueva contraseña para la cuenta."
-                    : "Déjala como está si no quieres cambiarla."}
+                    ? t("admin.forms.user.changePasswordHint")
+                    : t("admin.forms.user.keepPasswordHint")}
                 </p>
               </div>
             </div>
@@ -204,14 +215,14 @@ export default function UserForm({ userId, onClose, onSuccess }) {
               onClick={() => setChangePassword((current) => !current)}
               className="shrink-0 rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-50"
             >
-              {changePassword ? "No cambiar" : "Cambiar"}
+              {changePassword ? t("admin.forms.user.keep") : t("admin.forms.user.change")}
             </button>
           </div>
 
           {changePassword ? (
             <>
               <Field
-                label="Nueva contraseña"
+                label={t("admin.forms.user.newPassword")}
                 htmlFor="password"
                 required
                 error={errors.password?.message}
@@ -220,14 +231,14 @@ export default function UserForm({ userId, onClose, onSuccess }) {
                   id="password"
                   autoComplete="new-password"
                   showStrength
-                  placeholder="Ej. Segura123!"
+                  placeholder={t("admin.forms.user.passwordPlaceholder")}
                   invalid={Boolean(errors.password)}
                   {...register("password", passwordRules)}
                 />
               </Field>
 
               <Field
-                label="Confirmar nueva contraseña"
+                label={t("admin.forms.user.confirmNewPassword")}
                 htmlFor="confirm_password"
                 required
                 error={errors.confirm_password?.message}
@@ -235,12 +246,12 @@ export default function UserForm({ userId, onClose, onSuccess }) {
                 <PasswordInput
                   id="confirm_password"
                   autoComplete="new-password"
-                  placeholder="Repite la contraseña"
+                  placeholder={t("admin.forms.user.confirmRepeat")}
                   invalid={Boolean(errors.confirm_password)}
                   {...register("confirm_password", {
-                    required: "Confirma la contraseña",
+                    required: t("admin.forms.validation.confirmRequired"),
                     validate: (value) =>
-                      value === password || "Las contraseñas no coinciden",
+                      value === password || t("admin.forms.validation.passwordsMismatch"),
                   })}
                 />
               </Field>
@@ -253,9 +264,9 @@ export default function UserForm({ userId, onClose, onSuccess }) {
         onCancel={handleClose}
         onBack={step > 1 ? () => setStep((current) => current - 1) : undefined}
         onNext={nextStep}
-        isLast={step === STEPS.length}
+        isLast={step === steps.length}
         isSubmitting={isSubmitting}
-        submitLabel="Guardar cambios"
+        submitLabel={t("common.saveChanges")}
       />
     </form>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { getCurso, updateCurso, createCurso } from "@/api/cursos";
 import { getTutors } from "@/api/tutors";
@@ -14,8 +14,8 @@ import FormAlert from "@/components/ui/FormAlert";
 import Field from "@/components/ui/Field";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
+import { useI18n } from "@/i18n";
 
-const STEPS = ["Identificación", "Detalles y costos"];
 const STEP_FIELDS = {
   1: ["codigo_curso", "nombre_curso", "id_tutor"],
   2: ["year_curso", "semestre_curso", "creditos_curso", "book_precio", "examen_costo"],
@@ -26,9 +26,12 @@ const toNumberOrNull = (value) =>
 
 export default function CursoForm({ cursoId, onClose, onSuccess }) {
   const notify = useNotify();
+  const { t } = useI18n();
   const [step, setStep] = useState(1);
   const [formError, setFormError] = useState(null);
   const [tutors, setTutors] = useState([]);
+
+  const steps = useMemo(() => t("admin.forms.course.steps"), [t]);
 
   const {
     register,
@@ -93,19 +96,19 @@ export default function CursoForm({ cursoId, onClose, onSuccess }) {
         });
       } catch (error) {
         console.error("Error cargando curso", error);
-        notify.error("No se pudo cargar el curso.");
+        notify.error(t("admin.forms.course.loadError"));
       }
     };
 
     loadCurso();
-  }, [cursoId, reset, notify]);
+  }, [cursoId, reset, notify, t]);
 
   const nextStep = async () => {
     setFormError(null);
     const fields = STEP_FIELDS[step];
     const valid = await trigger(fields);
     if (valid) {
-      setStep((current) => Math.min(current + 1, STEPS.length));
+      setStep((current) => Math.min(current + 1, steps.length));
       return;
     }
     const firstInvalid = fields.find((name) => getFieldState(name).invalid);
@@ -127,10 +130,10 @@ export default function CursoForm({ cursoId, onClose, onSuccess }) {
     try {
       if (cursoId) {
         await updateCurso(cursoId, payload);
-        notify.success("Curso actualizado correctamente.");
+        notify.success(t("admin.forms.course.updated"));
       } else {
         await createCurso(payload);
-        notify.success("Curso creado correctamente.");
+        notify.success(t("admin.forms.course.created"));
       }
       onSuccess?.();
       onClose?.();
@@ -138,17 +141,17 @@ export default function CursoForm({ cursoId, onClose, onSuccess }) {
       const { message, fieldKeys } = applyServerErrors(
         error,
         setError,
-        "No se pudo guardar el curso. Revisa los datos."
+        t("admin.forms.course.saveError")
       );
       setFormError(message);
-      if (fieldKeys.some((key) => STEP_FIELDS[1].includes(key))) setStep(1);
+      if (fieldKeys.some((key) => STEP_FIELDS[2].includes(key))) setStep(2);
     }
   };
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col">
       <FormStepper
-        steps={STEPS}
+        steps={steps}
         currentStep={step}
         onStepClick={(target) => {
           setFormError(null);
@@ -160,69 +163,71 @@ export default function CursoForm({ cursoId, onClose, onSuccess }) {
 
       {step === 1 ? (
         <FormSection
-          title="Identificación del curso"
-          description="Código y nombre con los que aparecerá en matrículas y actas."
+          title={t("admin.forms.course.section1")}
+          description={t("admin.forms.course.section1Hint")}
           className="mt-4"
         >
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field
-              label="Código del curso"
+              label={t("admin.forms.course.code")}
               htmlFor="codigo_curso"
               required
               error={errors.codigo_curso?.message}
-              hint={codigo ? `Se guardará como "${codigo.trim().toUpperCase()}"` : undefined}
+              hint={
+                codigo
+                  ? t("admin.forms.course.codeHint", { code: codigo.trim().toUpperCase() })
+                  : undefined
+              }
             >
               <Input
                 id="codigo_curso"
-                placeholder="Ej. MAT-101"
+                placeholder={t("admin.forms.course.codePlaceholder")}
                 className="uppercase"
                 invalid={Boolean(errors.codigo_curso)}
                 {...register("codigo_curso", {
-                  required: "El código es obligatorio",
-                  maxLength: { value: 20, message: "Máximo 20 caracteres" },
+                  required: t("admin.forms.validation.codeRequired"),
+                  maxLength: { value: 20, message: t("admin.forms.validation.codeMax") },
                 })}
               />
             </Field>
 
             <Field
-              label="Nombre del curso"
+              label={t("admin.forms.course.name")}
               htmlFor="nombre_curso"
               required
               error={errors.nombre_curso?.message}
             >
               <Input
                 id="nombre_curso"
-                placeholder="Ej. Matemática básica"
+                placeholder={t("admin.forms.course.namePlaceholder")}
                 invalid={Boolean(errors.nombre_curso)}
                 {...register("nombre_curso", {
-                  required: "El nombre es obligatorio",
-                  maxLength: { value: 100, message: "Máximo 100 caracteres" },
+                  required: t("admin.forms.validation.nameCourseRequired"),
+                  maxLength: { value: 100, message: t("admin.forms.validation.nameCourseMax") },
                 })}
               />
             </Field>
 
             <Field
-              label="Tutor asignado"
+              label={t("admin.forms.course.tutor")}
               htmlFor="id_tutor"
               required
               className="sm:col-span-2"
-              hint="Los tutores inactivos no se pueden asignar."
+              hint={t("admin.forms.course.tutorHint")}
               error={errors.id_tutor?.message}
             >
               <Select
                 id="id_tutor"
                 invalid={Boolean(errors.id_tutor)}
-                {...register("id_tutor", { required: "Selecciona un tutor" })}
+                {...register("id_tutor", {
+                  required: t("admin.forms.validation.tutorRequired"),
+                })}
               >
-                <option value="">Selecciona un tutor</option>
+                <option value="">{t("admin.forms.course.tutor")}</option>
                 {tutors.map((tutor) => (
-                  <option
-                    key={tutor.id_tutor}
-                    value={tutor.id_tutor}
-                    disabled={!tutor.is_active}
-                  >
+                  <option key={tutor.id_tutor} value={tutor.id_tutor} disabled={!tutor.is_active}>
                     {tutor.first_name} {tutor.last_name || ""}
-                    {tutor.is_active ? "" : " (inactivo)"}
+                    {tutor.is_active ? "" : ` (${t("status.inactivo")})`}
                   </option>
                 ))}
               </Select>
@@ -231,13 +236,13 @@ export default function CursoForm({ cursoId, onClose, onSuccess }) {
         </FormSection>
       ) : (
         <FormSection
-          title="Detalles académicos y costos"
-          description="Periodo, carga académica y costos asociados al curso."
+          title={t("admin.forms.course.section2")}
+          description={t("admin.forms.course.section2Hint")}
           className="mt-4"
         >
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <Field
-              label="Año académico"
+              label={t("admin.forms.course.year")}
               htmlFor="year_curso"
               required
               error={errors.year_curso?.message}
@@ -251,15 +256,15 @@ export default function CursoForm({ cursoId, onClose, onSuccess }) {
                 placeholder="2026"
                 invalid={Boolean(errors.year_curso)}
                 {...register("year_curso", {
-                  required: "El año académico es obligatorio",
-                  min: { value: 2000, message: "El año debe ser 2000 o mayor" },
-                  max: { value: 2100, message: "El año debe ser 2100 o menor" },
+                  required: t("admin.forms.validation.yearRequired"),
+                  min: { value: 2000, message: t("admin.forms.validation.yearMin") },
+                  max: { value: 2100, message: t("admin.forms.validation.yearMax") },
                 })}
               />
             </Field>
 
             <Field
-              label="Semestre"
+              label={t("admin.forms.course.semester")}
               htmlFor="semestre_curso"
               required
               error={errors.semestre_curso?.message}
@@ -267,16 +272,18 @@ export default function CursoForm({ cursoId, onClose, onSuccess }) {
               <Select
                 id="semestre_curso"
                 invalid={Boolean(errors.semestre_curso)}
-                {...register("semestre_curso", { required: "Selecciona un semestre" })}
+                {...register("semestre_curso", {
+                  required: t("admin.forms.validation.semesterRequired"),
+                })}
               >
-                <option value="">Selecciona</option>
+                <option value="">{t("common.select")}</option>
                 <option value={1}>1</option>
                 <option value={2}>2</option>
               </Select>
             </Field>
 
             <Field
-              label="Créditos"
+              label={t("admin.forms.course.credits")}
               htmlFor="creditos_curso"
               required
               error={errors.creditos_curso?.message}
@@ -286,19 +293,19 @@ export default function CursoForm({ cursoId, onClose, onSuccess }) {
                 type="number"
                 min={1}
                 step={1}
-                placeholder="Ej. 4"
+                placeholder={t("admin.forms.course.creditsPlaceholder")}
                 invalid={Boolean(errors.creditos_curso)}
                 {...register("creditos_curso", {
-                  required: "Los créditos son obligatorios",
-                  min: { value: 1, message: "Debe ser mayor que cero" },
+                  required: t("admin.forms.validation.creditsRequired"),
+                  min: { value: 1, message: t("admin.forms.validation.creditsMin") },
                 })}
               />
             </Field>
 
             <Field
-              label="Precio del libro (C$)"
+              label={t("admin.forms.course.bookPrice")}
               htmlFor="book_precio"
-              hint="Opcional."
+              hint={t("common.optional")}
               error={errors.book_precio?.message}
             >
               <Input
@@ -309,15 +316,15 @@ export default function CursoForm({ cursoId, onClose, onSuccess }) {
                 placeholder="0.00"
                 invalid={Boolean(errors.book_precio)}
                 {...register("book_precio", {
-                  min: { value: 0, message: "No puede ser negativo" },
+                  min: { value: 0, message: t("admin.forms.validation.nonNegative") },
                 })}
               />
             </Field>
 
             <Field
-              label="Costo del examen (C$)"
+              label={t("admin.forms.course.examCost")}
               htmlFor="examen_costo"
-              hint="Opcional."
+              hint={t("common.optional")}
               error={errors.examen_costo?.message}
             >
               <Input
@@ -328,7 +335,7 @@ export default function CursoForm({ cursoId, onClose, onSuccess }) {
                 placeholder="0.00"
                 invalid={Boolean(errors.examen_costo)}
                 {...register("examen_costo", {
-                  min: { value: 0, message: "No puede ser negativo" },
+                  min: { value: 0, message: t("admin.forms.validation.nonNegative") },
                 })}
               />
             </Field>
@@ -340,9 +347,9 @@ export default function CursoForm({ cursoId, onClose, onSuccess }) {
         onCancel={handleClose}
         onBack={step > 1 ? () => setStep((current) => current - 1) : undefined}
         onNext={nextStep}
-        isLast={step === STEPS.length}
+        isLast={step === steps.length}
         isSubmitting={isSubmitting}
-        submitLabel={cursoId ? "Guardar cambios" : "Crear curso"}
+        submitLabel={cursoId ? t("common.saveChanges") : t("admin.forms.course.create")}
       />
     </form>
   );

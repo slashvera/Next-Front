@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { createUser } from "@/api/users";
 import { useNotify } from "@/hooks/useNotify";
@@ -13,26 +13,31 @@ import CheckboxCard from "@/components/ui/CheckboxCard";
 import PasswordInput from "@/components/ui/PasswordInput";
 import FormActions from "@/components/ui/FormActions";
 import FormAlert from "@/components/ui/FormAlert";
+import { useI18n } from "@/i18n";
 
-const STEPS = ["Cuenta", "Seguridad"];
 const STEP_FIELDS = {
   1: ["username", "email"],
   2: ["password", "confirm_password"],
 };
 
-const passwordRules = {
-  required: "La contraseña es obligatoria",
-  minLength: { value: 8, message: "Mínimo 8 caracteres" },
-  pattern: {
-    value: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])/,
-    message: "Debe incluir mayúscula, minúscula, número y un carácter especial",
-  },
-};
-
 export default function UserCreateForm({ onClose, onSuccess }) {
   const notify = useNotify();
+  const { t } = useI18n();
   const [step, setStep] = useState(1);
   const [formError, setFormError] = useState(null);
+
+  const steps = useMemo(() => t("admin.forms.user.steps"), [t]);
+  const passwordRules = useMemo(
+    () => ({
+      required: t("admin.forms.validation.passwordRequired"),
+      minLength: { value: 8, message: t("admin.forms.validation.passwordMin") },
+      pattern: {
+        value: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])/,
+        message: t("admin.forms.validation.passwordPattern"),
+      },
+    }),
+    [t]
+  );
 
   const {
     register,
@@ -63,7 +68,7 @@ export default function UserCreateForm({ onClose, onSuccess }) {
     const fields = STEP_FIELDS[step];
     const valid = await trigger(fields);
     if (valid) {
-      setStep((current) => Math.min(current + 1, STEPS.length));
+      setStep((current) => Math.min(current + 1, steps.length));
       return;
     }
     const firstInvalid = fields.find((name) => getFieldState(name).invalid);
@@ -74,14 +79,14 @@ export default function UserCreateForm({ onClose, onSuccess }) {
     setFormError(null);
     try {
       await createUser(data);
-      notify.success("Usuario creado correctamente.");
+      notify.success(t("admin.forms.user.created"));
       onSuccess?.();
       onClose?.();
     } catch (error) {
       const { message } = applyServerErrors(
         error,
         setError,
-        "No se pudo crear el usuario. Revisa los datos."
+        t("admin.forms.user.saveError")
       );
       setFormError(message);
       if (error.response?.data?.username || error.response?.data?.email) setStep(1);
@@ -91,7 +96,7 @@ export default function UserCreateForm({ onClose, onSuccess }) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col">
       <FormStepper
-        steps={STEPS}
+        steps={steps}
         currentStep={step}
         onStepClick={(target) => {
           setFormError(null);
@@ -104,41 +109,41 @@ export default function UserCreateForm({ onClose, onSuccess }) {
       {step === 1 ? (
         <div className="mt-4 space-y-4">
           <Field
-            label="Nombre de usuario"
+            label={t("admin.forms.user.username")}
             htmlFor="username"
             required
             error={errors.username?.message}
-            hint="Se usa para iniciar sesión. Ej. juan.perez"
+            hint={t("admin.forms.user.usernameHint")}
           >
             <Input
               id="username"
               autoComplete="off"
-              placeholder="juan.perez"
+              placeholder={t("admin.forms.user.usernamePlaceholder")}
               invalid={Boolean(errors.username)}
               aria-describedby={errors.username ? "username-error" : "username-hint"}
               {...register("username", {
-                required: "El nombre de usuario es obligatorio",
-                minLength: { value: 3, message: "Mínimo 3 caracteres" },
+                required: t("admin.forms.validation.usernameRequired"),
+                minLength: { value: 3, message: t("admin.forms.validation.usernameMin") },
               })}
             />
           </Field>
 
           <Field
-            label="Correo electrónico"
+            label={t("admin.forms.user.email")}
             htmlFor="email"
             error={errors.email?.message}
-            hint="Opcional, pero recomendado para recuperar la cuenta."
+            hint={t("admin.forms.user.emailHint")}
           >
             <Input
               id="email"
               type="email"
               autoComplete="email"
-              placeholder="juan.perez@correo.com"
+              placeholder={t("admin.forms.user.emailPlaceholder")}
               invalid={Boolean(errors.email)}
               {...register("email", {
                 pattern: {
                   value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                  message: "Ingresa un correo válido",
+                  message: t("admin.forms.validation.emailInvalid"),
                 },
               })}
             />
@@ -146,8 +151,8 @@ export default function UserCreateForm({ onClose, onSuccess }) {
 
           <CheckboxCard
             id="is_active"
-            label="Cuenta activa"
-            hint="Si está inactiva, el usuario no podrá iniciar sesión."
+            label={t("admin.forms.user.active")}
+            hint={t("admin.forms.user.activeHint")}
             checked={isActive}
             {...register("is_active")}
           />
@@ -155,24 +160,24 @@ export default function UserCreateForm({ onClose, onSuccess }) {
       ) : (
         <div className="mt-4 space-y-4">
           <Field
-            label="Contraseña"
+            label={t("admin.forms.user.password")}
             htmlFor="password"
             required
             error={errors.password?.message}
-            hint="Mínimo 8 caracteres, con mayúscula, minúscula, número y símbolo."
+            hint={t("admin.forms.user.passwordHint")}
           >
             <PasswordInput
               id="password"
               autoComplete="new-password"
               showStrength
-              placeholder="Ej. Segura123!"
+              placeholder={t("admin.forms.user.passwordPlaceholder")}
               invalid={Boolean(errors.password)}
               {...register("password", passwordRules)}
             />
           </Field>
 
           <Field
-            label="Confirmar contraseña"
+            label={t("admin.forms.user.confirmPassword")}
             htmlFor="confirm_password"
             required
             error={errors.confirm_password?.message}
@@ -180,11 +185,12 @@ export default function UserCreateForm({ onClose, onSuccess }) {
             <PasswordInput
               id="confirm_password"
               autoComplete="new-password"
-              placeholder="Repite la contraseña"
+              placeholder={t("admin.forms.user.confirmRepeat")}
               invalid={Boolean(errors.confirm_password)}
               {...register("confirm_password", {
-                required: "Confirma la contraseña",
-                validate: (value) => value === password || "Las contraseñas no coinciden",
+                required: t("admin.forms.validation.confirmRequired"),
+                validate: (value) =>
+                  value === password || t("admin.forms.validation.passwordsMismatch"),
               })}
             />
           </Field>
@@ -195,9 +201,9 @@ export default function UserCreateForm({ onClose, onSuccess }) {
         onCancel={handleClose}
         onBack={step > 1 ? () => setStep((current) => current - 1) : undefined}
         onNext={nextStep}
-        isLast={step === STEPS.length}
+        isLast={step === steps.length}
         isSubmitting={isSubmitting}
-        submitLabel="Crear usuario"
+        submitLabel={t("admin.forms.user.create")}
       />
     </form>
   );
