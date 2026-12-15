@@ -9,10 +9,10 @@ import { useI18n } from "@/i18n";
 
 function StatCard({ title, value, hint }) {
   return (
-    <div className="bg-white rounded-xl shadow p-5">
-      <p className="text-sm text-gray-500">{title}</p>
-      <p className="text-3xl font-bold text-gray-800 mt-2">{value}</p>
-      {hint ? <p className="text-xs text-slate-500 mt-2">{hint}</p> : null}
+    <div className="bg-surface rounded-xl shadow p-5">
+      <p className="text-sm text-fg-subtle">{title}</p>
+      <p className="text-3xl font-bold text-fg mt-2">{value}</p>
+      {hint ? <p className="text-xs text-fg-subtle mt-2">{hint}</p> : null}
     </div>
   );
 }
@@ -56,7 +56,7 @@ export default function TeacherDashboard() {
     <div className="p-6 space-y-6">
       <div>
         <h1 className="text-2xl font-bold">{t("tutor.dashboard.title")}</h1>
-        <p className="text-sm text-gray-500 mt-1">{t("tutor.dashboard.subtitle")}</p>
+        <p className="text-sm text-fg-subtle mt-1">{t("tutor.dashboard.subtitle")}</p>
       </div>
 
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -82,16 +82,16 @@ export default function TeacherDashboard() {
         />
       </section>
 
-      <section className="bg-white p-6 rounded-xl shadow">
+      <section className="bg-surface p-6 rounded-xl shadow">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold">{t("tutor.dashboard.myCourses")}</h2>
           <Link href="/tutor/cursos" className="text-sm text-purple-700 hover:underline">{t("common.viewAll")}</Link>
         </div>
-        {loading ? <p className="text-gray-500">{t("common.loading")}</p> : cursosResumen.length === 0 ? <p className="text-gray-500">{t("tutor.dashboard.noCourses")}</p> : (
+        {loading ? <p className="text-fg-subtle">{t("common.loading")}</p> : cursosResumen.length === 0 ? <p className="text-fg-subtle">{t("tutor.dashboard.noCourses")}</p> : (
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm">
               <caption className="sr-only">{t("tutor.dashboard.myCourses")}</caption>
-              <thead className="bg-gray-50 text-gray-700">
+              <thead className="bg-surface-muted text-fg-muted">
                 <tr>
                   <th scope="col" className="text-left px-4 py-3">{t("tutor.dashboard.course")}</th>
                   <th scope="col" className="text-left px-4 py-3">{t("tutor.dashboard.year")}</th>
@@ -104,7 +104,7 @@ export default function TeacherDashboard() {
               <tbody>
                 {cursosResumen.map((c) => (
                   <tr key={c.id_curso} className="border-t">
-                    <td className="px-4 py-3 font-medium text-gray-800">{c.nombre_curso}</td>
+                    <td className="px-4 py-3 font-medium text-fg">{c.nombre_curso}</td>
                     <td className="px-4 py-3">{c.year_curso}</td>
                     <td className="px-4 py-3">{c.semestre_curso}</td>
                     <td className="px-4 py-3">{formatNumber(c.estudiantes)}</td>
@@ -122,18 +122,18 @@ export default function TeacherDashboard() {
         )}
       </section>
 
-      <section className="bg-white p-6 rounded-xl shadow">
+      <section className="bg-surface p-6 rounded-xl shadow">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold">{t("tutor.dashboard.pendingTitle")}</h2>
           <Link href="/tutor/notas" className="text-sm text-purple-700 hover:underline">{t("tutor.dashboard.goGrades")}</Link>
         </div>
-        {loading ? <p className="text-gray-500">{t("common.loading")}</p> : pendientes.length === 0 ? <p className="text-gray-500">{t("tutor.dashboard.noPending")}</p> : (
+        {loading ? <p className="text-fg-subtle">{t("common.loading")}</p> : pendientes.length === 0 ? <p className="text-fg-subtle">{t("tutor.dashboard.noPending")}</p> : (
           <ul className="divide-y">
             {pendientes.slice(0, 6).map((m) => (
               <li key={m.id_matricula} className="py-3 flex items-center justify-between gap-4">
                 <div>
-                  <p className="font-medium text-gray-800">{m.estudiante_nombre} {m.estudiante_apellido}</p>
-                  <p className="text-sm text-gray-500">
+                  <p className="font-medium text-fg">{m.estudiante_nombre} {m.estudiante_apellido}</p>
+                  <p className="text-sm text-fg-subtle">
                     {m.nombre_curso} · {t("tutor.dashboard.semesterLabel")} {m.semestre}
                   </p>
                 </div>

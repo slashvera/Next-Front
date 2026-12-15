@@ -3,7 +3,7 @@ import StudentHeader from "@/components/StudentComponents/StudentHeader";
 
 export default function StudentLayout({ children }) {
   return (
-    <div className="flex h-screen w-full bg-gray-50 overflow-hidden">
+    <div className="flex h-screen w-full bg-[var(--bg)] overflow-hidden">
       {/* Sidebar */}
       <StudentSidebar />
 

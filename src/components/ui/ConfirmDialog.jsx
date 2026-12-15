@@ -23,12 +23,12 @@ export default function ConfirmDialog({
       <div className="flex gap-3">
         <span
           className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
-            variant === "danger" ? "bg-rose-50 text-rose-600" : "bg-blue-50 text-blue-600"
+            variant === "danger" ? "bg-rose-500/10 text-rose-600" : "bg-accent-soft text-blue-600"
           }`}
         >
           <AlertTriangle size={20} aria-hidden="true" />
         </span>
-        <p className="pt-1 text-sm leading-relaxed text-slate-700">{description}</p>
+        <p className="pt-1 text-sm leading-relaxed text-fg-muted">{description}</p>
       </div>
 
       <div className="mt-6 flex flex-wrap justify-end gap-2">

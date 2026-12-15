@@ -36,17 +36,17 @@ export default function BarChartH({
           <li key={item.id ?? item.label}>
             <div className="mb-1 flex items-baseline justify-between gap-3">
               <span
-                className={`truncate text-sm text-gray-700 ${labelWidthClass}`}
+                className={`truncate text-sm text-fg-muted ${labelWidthClass}`}
                 title={item.label}
               >
                 {item.label}
               </span>
-              <span className="shrink-0 text-sm font-semibold tabular-nums text-gray-900">
+              <span className="shrink-0 text-sm font-semibold tabular-nums text-fg">
                 {valueFormatter(value, item)}
               </span>
             </div>
             <div
-              className={`w-full overflow-hidden rounded-full bg-gray-100 ${maxBarHeightClass}`}
+              className={`w-full overflow-hidden rounded-full bg-surface-muted ${maxBarHeightClass}`}
               role="img"
               aria-label={`${item.label}: ${valueFormatter(value, item)}`}
             >

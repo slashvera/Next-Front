@@ -74,12 +74,12 @@ export default function MisDatosPage() {
   };
 
   return (
-    <div className="flex min-h-screen justify-center items-start bg-gray-100 p-6">
-      <main className="w-full max-w-3xl bg-white shadow-md rounded-lg p-8">
+    <div className="flex min-h-screen justify-center items-start bg-surface-muted p-6">
+      <main className="w-full max-w-3xl bg-surface shadow-md rounded-lg p-8">
         <div className="flex justify-between items-center mb-6">
           <div>
             <h1 className="text-2xl font-bold">{t("tutor.data.title")}</h1>
-            <p className="text-sm text-gray-500 mt-1">{t("tutor.data.subtitle")}</p>
+            <p className="text-sm text-fg-subtle mt-1">{t("tutor.data.subtitle")}</p>
           </div>
           <div className="flex gap-2">
             {editable ? (
@@ -95,7 +95,7 @@ export default function MisDatosPage() {
                 <button
                   type="button"
                   onClick={onCancel}
-                  className="px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 duration-300"
+                  className="px-4 py-2 bg-gray-200 text-fg-muted rounded-md hover:bg-gray-300 duration-300"
                 >
                   {t("common.cancel")}
                 </button>
@@ -114,37 +114,37 @@ export default function MisDatosPage() {
         </div>
 
         {loading ? (
-          <p className="text-gray-500 text-center py-10">{t("common.loading")}</p>
+          <p className="text-fg-subtle text-center py-10">{t("common.loading")}</p>
         ) : !tutor ? (
-          <p className="text-gray-600 text-center py-10">{t("tutor.data.notFound")}</p>
+          <p className="text-fg-muted text-center py-10">{t("tutor.data.notFound")}</p>
         ) : (
           <form className="grid grid-cols-1 md:grid-cols-2 gap-6" onSubmit={handleSubmit(onSubmit)}>
             <div>
-              <label htmlFor="tutor-first-name" className="block text-sm font-semibold text-gray-700 mb-1">{t("tutor.data.name")}</label>
+              <label htmlFor="tutor-first-name" className="block text-sm font-semibold text-fg-muted mb-1">{t("tutor.data.name")}</label>
               <input
                 id="tutor-first-name"
                 type="text"
                 {...register("first_name", { required: t("tutor.data.nameRequired") })}
                 readOnly={!editable}
-                className={`block w-full rounded-md border border-gray-300 shadow-sm p-2 ${editable ? "bg-white" : "bg-gray-100"}`}
+                className={`block w-full rounded-md border border-line-strong shadow-sm p-2 ${editable ? "bg-surface" : "bg-surface-muted"}`}
               />
               {errors.first_name && <p className="mt-1 text-sm text-red-500">{errors.first_name.message}</p>}
             </div>
 
             <div>
-              <label htmlFor="tutor-last-name" className="block text-sm font-semibold text-gray-700 mb-1">{t("tutor.data.lastName")}</label>
+              <label htmlFor="tutor-last-name" className="block text-sm font-semibold text-fg-muted mb-1">{t("tutor.data.lastName")}</label>
               <input
                 id="tutor-last-name"
                 type="text"
                 {...register("last_name", { required: t("tutor.data.lastNameRequired") })}
                 readOnly={!editable}
-                className={`block w-full rounded-md border border-gray-300 shadow-sm p-2 ${editable ? "bg-white" : "bg-gray-100"}`}
+                className={`block w-full rounded-md border border-line-strong shadow-sm p-2 ${editable ? "bg-surface" : "bg-surface-muted"}`}
               />
               {errors.last_name && <p className="mt-1 text-sm text-red-500">{errors.last_name.message}</p>}
             </div>
 
             <div>
-              <label htmlFor="tutor-email" className="block text-sm font-semibold text-gray-700 mb-1">{t("tutor.data.email")}</label>
+              <label htmlFor="tutor-email" className="block text-sm font-semibold text-fg-muted mb-1">{t("tutor.data.email")}</label>
               <input
                 id="tutor-email"
                 type="email"
@@ -153,18 +153,18 @@ export default function MisDatosPage() {
                 })}
                 readOnly={!editable}
                 placeholder={t("tutor.data.emailPlaceholder")}
-                className={`block w-full rounded-md border border-gray-300 shadow-sm p-2 ${editable ? "bg-white" : "bg-gray-100"}`}
+                className={`block w-full rounded-md border border-line-strong shadow-sm p-2 ${editable ? "bg-surface" : "bg-surface-muted"}`}
               />
               {errors.correo_tutor && <p className="mt-1 text-sm text-red-500">{errors.correo_tutor.message}</p>}
             </div>
 
             <div>
-              <label htmlFor="tutor-gender" className="block text-sm font-semibold text-gray-700 mb-1">{t("tutor.data.gender")}</label>
+              <label htmlFor="tutor-gender" className="block text-sm font-semibold text-fg-muted mb-1">{t("tutor.data.gender")}</label>
               <select
                 id="tutor-gender"
                 {...register("gender")}
                 disabled={!editable}
-                className={`block w-full rounded-md border border-gray-300 shadow-sm p-2 ${editable ? "bg-white" : "bg-gray-100"}`}
+                className={`block w-full rounded-md border border-line-strong shadow-sm p-2 ${editable ? "bg-surface" : "bg-surface-muted"}`}
               >
                 <option value="M">{t("gender.Male")}</option>
                 <option value="F">{t("gender.Female")}</option>
@@ -173,36 +173,36 @@ export default function MisDatosPage() {
             </div>
 
             <div>
-              <label htmlFor="tutor-account-user" className="block text-sm font-semibold text-gray-700 mb-1">{t("tutor.data.accountUser")}</label>
+              <label htmlFor="tutor-account-user" className="block text-sm font-semibold text-fg-muted mb-1">{t("tutor.data.accountUser")}</label>
               <input
                 id="tutor-account-user"
                 type="text"
                 value={tutor.username || ""}
                 readOnly
-                className="block w-full rounded-md border border-gray-300 shadow-sm p-2 bg-gray-100"
+                className="block w-full rounded-md border border-line-strong shadow-sm p-2 bg-surface-muted"
               />
-              <p className="mt-1 text-xs text-slate-600">{t("tutor.data.managed")}</p>
+              <p className="mt-1 text-xs text-fg-muted">{t("tutor.data.managed")}</p>
             </div>
 
             <div>
-              <label htmlFor="tutor-account-email" className="block text-sm font-semibold text-gray-700 mb-1">{t("tutor.data.accountEmail")}</label>
+              <label htmlFor="tutor-account-email" className="block text-sm font-semibold text-fg-muted mb-1">{t("tutor.data.accountEmail")}</label>
               <input
                 id="tutor-account-email"
                 type="text"
                 value={tutor.user_email || ""}
                 readOnly
-                className="block w-full rounded-md border border-gray-300 shadow-sm p-2 bg-gray-100"
+                className="block w-full rounded-md border border-line-strong shadow-sm p-2 bg-surface-muted"
               />
             </div>
 
             <div>
-              <label htmlFor="tutor-status" className="block text-sm font-semibold text-gray-700 mb-1">{t("tutor.data.status")}</label>
+              <label htmlFor="tutor-status" className="block text-sm font-semibold text-fg-muted mb-1">{t("tutor.data.status")}</label>
               <input
                 id="tutor-status"
                 type="text"
                 value={tutor.is_active ? t("status.activo") : t("status.inactivo")}
                 readOnly
-                className="block w-full rounded-md border border-gray-300 shadow-sm p-2 bg-gray-100"
+                className="block w-full rounded-md border border-line-strong shadow-sm p-2 bg-surface-muted"
               />
             </div>
           </form>

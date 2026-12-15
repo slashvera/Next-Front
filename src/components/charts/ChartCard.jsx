@@ -20,13 +20,13 @@ export default function ChartCard({
 
   return (
     <section
-      className={`flex min-w-0 flex-col rounded-xl border border-gray-200 bg-white p-5 shadow-sm ${className}`}
+      className={`flex min-w-0 flex-col rounded-xl border border-line bg-surface p-5 shadow-sm ${className}`}
     >
       <header className="mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-sm font-semibold text-gray-800">{title}</h2>
+          <h2 className="text-sm font-semibold text-fg">{title}</h2>
           {description ? (
-            <p className="mt-0.5 text-xs text-gray-500">{description}</p>
+            <p className="mt-0.5 text-xs text-fg-subtle">{description}</p>
           ) : null}
         </div>
         {action ? <div className="shrink-0">{action}</div> : null}
@@ -36,8 +36,8 @@ export default function ChartCard({
         {loading ? (
           <ChartSkeleton />
         ) : empty ? (
-          <div className="flex h-32 items-center justify-center rounded-lg border border-dashed border-gray-200 bg-gray-50/60 px-4 text-center">
-            <p className="text-sm text-gray-500">
+          <div className="flex h-32 items-center justify-center rounded-lg border border-dashed border-line bg-surface-muted/60 px-4 text-center">
+            <p className="text-sm text-fg-subtle">
               {emptyMessage || t("admin.dashboard.emptyMessage")}
             </p>
           </div>
@@ -55,12 +55,12 @@ function ChartSkeleton() {
       {[80, 60, 70, 45].map((width, index) => (
         <div key={index} className="space-y-1.5">
           <div className="flex justify-between gap-3">
-            <span className="h-3 w-1/3 animate-pulse rounded bg-gray-200" />
-            <span className="h-3 w-8 animate-pulse rounded bg-gray-200" />
+            <span className="h-3 w-1/3 animate-pulse rounded bg-[var(--line-strong)]" />
+            <span className="h-3 w-8 animate-pulse rounded bg-[var(--line-strong)]" />
           </div>
-          <div className="h-2.5 w-full overflow-hidden rounded-full bg-gray-100">
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-surface-muted">
             <div
-              className="h-full animate-pulse rounded-full bg-gray-200"
+              className="h-full animate-pulse rounded-full bg-[var(--line-strong)]"
               style={{ width: `${width}%` }}
             />
           </div>

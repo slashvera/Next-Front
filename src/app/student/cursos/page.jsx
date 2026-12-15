@@ -135,32 +135,32 @@ export default function CursosPage() {
     <div className="p-6 space-y-4">
       <div>
         <h1 className="text-2xl font-bold">{t("student.courses.title")}</h1>
-        <p className="text-sm text-slate-600 mt-1">{t("student.courses.subtitle")}</p>
+        <p className="text-sm text-fg-muted mt-1">{t("student.courses.subtitle")}</p>
       </div>
 
       <div className="flex gap-2">
-        <button type="button" onClick={() => setTab("mis")} className={`px-4 py-2 rounded-lg text-sm font-medium ${tab === "mis" ? "bg-green-600 text-white" : "bg-white border text-gray-700"}`}>{t("student.courses.mine")}</button>
-        <button type="button" onClick={() => setTab("catalogo")} className={`px-4 py-2 rounded-lg text-sm font-medium ${tab === "catalogo" ? "bg-green-600 text-white" : "bg-white border text-gray-700"}`}>{t("student.courses.catalog")}</button>
+        <button type="button" onClick={() => setTab("mis")} className={`px-4 py-2 rounded-lg text-sm font-medium ${tab === "mis" ? "bg-green-600 text-white" : "bg-surface border text-fg-muted"}`}>{t("student.courses.mine")}</button>
+        <button type="button" onClick={() => setTab("catalogo")} className={`px-4 py-2 rounded-lg text-sm font-medium ${tab === "catalogo" ? "bg-green-600 text-white" : "bg-surface border text-fg-muted"}`}>{t("student.courses.catalog")}</button>
       </div>
 
       {tab === "mis" ? (
         <>
-          <div className="bg-white rounded-xl shadow p-4 flex flex-col md:flex-row gap-3 md:items-end">
+          <div className="bg-surface rounded-xl shadow p-4 flex flex-col md:flex-row gap-3 md:items-end">
             <div className="flex-1">
-              <label htmlFor="student-courses-search" className="block text-sm font-medium text-gray-700 mb-1">{t("student.courses.search")}</label>
-              <input id="student-courses-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("student.courses.searchMine")} className="w-full rounded-lg border border-gray-300 px-3 py-2" />
+              <label htmlFor="student-courses-search" className="block text-sm font-medium text-fg-muted mb-1">{t("student.courses.search")}</label>
+              <input id="student-courses-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("student.courses.searchMine")} className="w-full rounded-lg border border-line-strong px-3 py-2" />
             </div>
             <div className="w-full md:w-44">
-              <label htmlFor="student-courses-status" className="block text-sm font-medium text-gray-700 mb-1">{t("student.courses.status")}</label>
-              <select id="student-courses-status" value={estadoFilter} onChange={(e) => setEstadoFilter(e.target.value)} className="w-full rounded-lg border border-gray-300 px-3 py-2 bg-white">
+              <label htmlFor="student-courses-status" className="block text-sm font-medium text-fg-muted mb-1">{t("student.courses.status")}</label>
+              <select id="student-courses-status" value={estadoFilter} onChange={(e) => setEstadoFilter(e.target.value)} className="w-full rounded-lg border border-line-strong px-3 py-2 bg-surface">
                 <option value="">{t("common.all")}</option>
                 <option value="ACTIVA">{t("status.activa")}</option>
                 <option value="INACTIVA">{t("status.inactiva")}</option>
               </select>
             </div>
             <div className="w-full md:w-36">
-              <label htmlFor="student-courses-semester" className="block text-sm font-medium text-gray-700 mb-1">{t("student.courses.semester")}</label>
-              <select id="student-courses-semester" value={semFilter} onChange={(e) => setSemFilter(e.target.value)} className="w-full rounded-lg border border-gray-300 px-3 py-2 bg-white">
+              <label htmlFor="student-courses-semester" className="block text-sm font-medium text-fg-muted mb-1">{t("student.courses.semester")}</label>
+              <select id="student-courses-semester" value={semFilter} onChange={(e) => setSemFilter(e.target.value)} className="w-full rounded-lg border border-line-strong px-3 py-2 bg-surface">
                 <option value="">{t("common.all")}</option>
                 <option value="1">1</option>
                 <option value="2">2</option>
@@ -168,11 +168,11 @@ export default function CursosPage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-xl shadow overflow-x-auto">
-            {loading ? <p className="p-6 text-slate-600">{t("common.loading")}</p> : misCursos.length === 0 ? <p className="p-6 text-slate-600">{t("student.courses.noCourses")}</p> : (
+          <div className="bg-surface rounded-xl shadow overflow-x-auto">
+            {loading ? <p className="p-6 text-fg-muted">{t("common.loading")}</p> : misCursos.length === 0 ? <p className="p-6 text-fg-muted">{t("student.courses.noCourses")}</p> : (
               <table className="min-w-full text-sm">
                 <caption className="sr-only">{t("student.courses.mine")}</caption>
-                <thead className="bg-gray-50 text-gray-700">
+                <thead className="bg-surface-muted text-fg-muted">
                   <tr>
                     <th scope="col" className="text-left px-4 py-3">{t("student.courses.code")}</th>
                     <th scope="col" className="text-left px-4 py-3">{t("student.courses.course")}</th>
@@ -187,7 +187,7 @@ export default function CursosPage() {
                 <tbody>
                   {misCursos.map((m) => (
                     <tr key={m.id_matricula} className="border-t">
-                      <td className="px-4 py-3 font-medium text-gray-800">{m.curso_codigo || t("common.notAvailable")}</td>
+                      <td className="px-4 py-3 font-medium text-fg">{m.curso_codigo || t("common.notAvailable")}</td>
                       <td className="px-4 py-3">{m.nombre_curso}</td>
                       <td className="px-4 py-3">{m.profesor_nombre || t("student.dashboard.noTeacher")}</td>
                       <td className="px-4 py-3">{m.curso_year === null || m.curso_year === undefined ? t("common.notAvailable") : formatNumber(m.curso_year)}</td>
@@ -212,21 +212,21 @@ export default function CursosPage() {
         </>
       ) : (
         <>
-          <div className="bg-white rounded-xl shadow p-4 flex flex-col md:flex-row gap-3 md:items-end">
+          <div className="bg-surface rounded-xl shadow p-4 flex flex-col md:flex-row gap-3 md:items-end">
             <div className="flex-1">
-              <label htmlFor="student-catalog-search" className="block text-sm font-medium text-gray-700 mb-1">{t("student.courses.search")}</label>
-              <input id="student-catalog-search" value={catalogSearch} onChange={(e) => setCatalogSearch(e.target.value)} placeholder={t("student.courses.searchCatalog")} className="w-full rounded-lg border border-gray-300 px-3 py-2" />
+              <label htmlFor="student-catalog-search" className="block text-sm font-medium text-fg-muted mb-1">{t("student.courses.search")}</label>
+              <input id="student-catalog-search" value={catalogSearch} onChange={(e) => setCatalogSearch(e.target.value)} placeholder={t("student.courses.searchCatalog")} className="w-full rounded-lg border border-line-strong px-3 py-2" />
             </div>
             <div className="w-full md:w-44">
-              <label htmlFor="student-catalog-year" className="block text-sm font-medium text-gray-700 mb-1">{t("student.courses.year")}</label>
-              <select id="student-catalog-year" value={catalogYear} onChange={(e) => setCatalogYear(e.target.value)} className="w-full rounded-lg border border-gray-300 px-3 py-2 bg-white">
+              <label htmlFor="student-catalog-year" className="block text-sm font-medium text-fg-muted mb-1">{t("student.courses.year")}</label>
+              <select id="student-catalog-year" value={catalogYear} onChange={(e) => setCatalogYear(e.target.value)} className="w-full rounded-lg border border-line-strong px-3 py-2 bg-surface">
                 <option value="">{t("common.all")}</option>
                 {years.map((y) => <option key={y} value={y}>{y}</option>)}
               </select>
             </div>
             <div className="w-full md:w-36">
-              <label htmlFor="student-catalog-semester" className="block text-sm font-medium text-gray-700 mb-1">{t("student.courses.semester")}</label>
-              <select id="student-catalog-semester" value={catalogSem} onChange={(e) => setCatalogSem(e.target.value)} className="w-full rounded-lg border border-gray-300 px-3 py-2 bg-white">
+              <label htmlFor="student-catalog-semester" className="block text-sm font-medium text-fg-muted mb-1">{t("student.courses.semester")}</label>
+              <select id="student-catalog-semester" value={catalogSem} onChange={(e) => setCatalogSem(e.target.value)} className="w-full rounded-lg border border-line-strong px-3 py-2 bg-surface">
                 <option value="">{t("common.all")}</option>
                 <option value="1">1</option>
                 <option value="2">2</option>
@@ -234,11 +234,11 @@ export default function CursosPage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-xl shadow overflow-x-auto">
-            {loading ? <p className="p-6 text-slate-600">{t("common.loading")}</p> : catalogo.length === 0 ? <p className="p-6 text-slate-600">{t("student.courses.noCatalog")}</p> : (
+          <div className="bg-surface rounded-xl shadow overflow-x-auto">
+            {loading ? <p className="p-6 text-fg-muted">{t("common.loading")}</p> : catalogo.length === 0 ? <p className="p-6 text-fg-muted">{t("student.courses.noCatalog")}</p> : (
               <table className="min-w-full text-sm">
                 <caption className="sr-only">{t("student.courses.catalog")}</caption>
-                <thead className="bg-gray-50 text-gray-700">
+                <thead className="bg-surface-muted text-fg-muted">
                   <tr>
                     <th scope="col" className="text-left px-4 py-3">{t("student.courses.code")}</th>
                     <th scope="col" className="text-left px-4 py-3">{t("student.courses.course")}</th>
@@ -251,7 +251,7 @@ export default function CursosPage() {
                 <tbody>
                   {catalogo.map((c) => (
                     <tr key={c.id_curso} className="border-t">
-                      <td className="px-4 py-3 font-medium text-gray-800">{c.codigo_curso || t("common.notAvailable")}</td>
+                      <td className="px-4 py-3 font-medium text-fg">{c.codigo_curso || t("common.notAvailable")}</td>
                       <td className="px-4 py-3">{c.nombre_curso}</td>
                       <td className="px-4 py-3">{formatNumber(c.year_curso)}</td>
                       <td className="px-4 py-3">{formatNumber(c.semestre_curso)}</td>

@@ -11,7 +11,7 @@ export default function Field({
     <div className={className}>
       <label
         htmlFor={htmlFor}
-        className="mb-1.5 flex items-center gap-1 text-sm font-medium text-gray-700"
+        className="mb-1.5 flex items-center gap-1 text-sm font-medium text-fg-muted"
       >
         {label}
         {required ? (
@@ -28,7 +28,7 @@ export default function Field({
           {error}
         </p>
       ) : hint ? (
-        <p id={`${htmlFor}-hint`} className="mt-1.5 text-xs text-gray-500">
+        <p id={`${htmlFor}-hint`} className="mt-1.5 text-xs text-fg-subtle">
           {hint}
         </p>
       ) : null}

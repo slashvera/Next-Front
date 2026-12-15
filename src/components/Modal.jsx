@@ -65,20 +65,20 @@ export default function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={typeof title === "string" ? title : undefined}
-        className={`flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl ${
+        className={`flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl bg-surface shadow-2xl sm:rounded-2xl ${
           SIZES[size] || SIZES.lg
         }`}
       >
-        <header className="flex items-start justify-between gap-4 border-b border-gray-200 px-6 py-4">
+        <header className="flex items-start justify-between gap-4 border-b border-line px-6 py-4">
           <div className="min-w-0">
-            <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
-            {subtitle ? <p className="mt-0.5 text-sm text-gray-500">{subtitle}</p> : null}
+            <h2 className="text-lg font-semibold text-fg">{title}</h2>
+            {subtitle ? <p className="mt-0.5 text-sm text-fg-subtle">{subtitle}</p> : null}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label={t("common.close")}
-            className="rounded-lg p-1.5 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200"
+            className="rounded-lg p-1.5 text-fg-subtle transition hover:bg-surface-muted hover:text-fg-muted focus:outline-none focus:ring-4 focus:ring-gray-200"
           >
             <X size={20} />
           </button>

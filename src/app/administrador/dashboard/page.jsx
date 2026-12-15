@@ -29,13 +29,13 @@ import { usePreferences } from "@/preferences";
 
 function KpiCard({ label, value, caption, icon: Icon, tone, loading }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+    <div className="rounded-xl border border-line bg-surface p-4 shadow-sm sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">{label}</p>
-          <p className="mt-2 text-2xl font-bold tabular-nums text-slate-900 sm:text-3xl">
+          <p className="text-xs font-semibold uppercase tracking-wide text-fg-muted">{label}</p>
+          <p className="mt-2 text-2xl font-bold tabular-nums text-fg sm:text-3xl">
             {loading ? (
-              <span className="inline-block h-8 w-16 animate-pulse rounded bg-slate-200" />
+              <span className="inline-block h-8 w-16 animate-pulse rounded bg-[var(--line-strong)]" />
             ) : (
               value
             )}
@@ -47,7 +47,7 @@ function KpiCard({ label, value, caption, icon: Icon, tone, loading }) {
           <Icon size={20} aria-hidden="true" />
         </span>
       </div>
-      <p className="mt-2 truncate text-xs text-slate-600">
+      <p className="mt-2 truncate text-xs text-fg-muted">
         {loading ? "…" : caption}
       </p>
     </div>
@@ -182,7 +182,7 @@ export default function AdminDashboard() {
         actions={
           <Link
             href="/administrador/reports"
-            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/25"
+            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-accent-hover focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--ring)]"
           >
             <GraduationCap size={16} aria-hidden="true" />
             {t("admin.dashboard.goDocuments")}
@@ -192,17 +192,17 @@ export default function AdminDashboard() {
 
       <section
         aria-label={t("admin.dashboard.period")}
-        className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+        className="flex flex-wrap items-end gap-3 rounded-xl border border-line bg-surface p-4 shadow-sm"
       >
         <div className="min-w-40">
-          <label htmlFor="dash-year" className="mb-1 block text-xs font-medium text-slate-600">
+          <label htmlFor="dash-year" className="mb-1 block text-xs font-medium text-fg-muted">
             {t("common.year")}
           </label>
           <select
             id="dash-year"
             value={year}
             onChange={(event) => setYear(event.target.value)}
-            className="min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10"
+            className="min-h-10 w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-fg shadow-sm focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-[var(--accent)]/10"
           >
             <option value="">{t("common.allYears")}</option>
             {years.map((value) => (
@@ -216,7 +216,7 @@ export default function AdminDashboard() {
         <div className="min-w-40">
           <label
             htmlFor="dash-semester"
-            className="mb-1 block text-xs font-medium text-slate-600"
+            className="mb-1 block text-xs font-medium text-fg-muted"
           >
             {t("common.semester")}
           </label>
@@ -224,7 +224,7 @@ export default function AdminDashboard() {
             id="dash-semester"
             value={semestre}
             onChange={(event) => setSemestre(event.target.value)}
-            className="min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10"
+            className="min-h-10 w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-fg shadow-sm focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-[var(--accent)]/10"
           >
             <option value="">{t("common.allSemesters")}</option>
             <option value="1">1</option>
@@ -244,7 +244,7 @@ export default function AdminDashboard() {
           </Button>
         ) : null}
 
-        <p className="ml-auto text-xs text-slate-500" aria-live="polite">
+        <p className="ml-auto text-xs text-fg-subtle" aria-live="polite">
           {t("common.showing", {
             count: formatNumber(filteredMatriculas.length),
             total: formatNumber(data.matriculas.length),
@@ -255,7 +255,7 @@ export default function AdminDashboard() {
       {noPeriodData ? (
         <p
           role="status"
-          className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800"
+          className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-200"
         >
           {t("admin.dashboard.noPeriodData")}
         </p>
@@ -269,7 +269,7 @@ export default function AdminDashboard() {
             count: formatNumber(kpis.estudiantes),
           })}
           icon={Users}
-          tone="bg-blue-50 text-blue-700"
+          tone="bg-accent-soft text-accent"
           loading={loading}
         />
         <KpiCard
@@ -289,7 +289,7 @@ export default function AdminDashboard() {
             count: formatNumber(kpis.evaluadas),
           })}
           icon={TrendingUp}
-          tone="bg-amber-50 text-amber-700"
+          tone="bg-amber-500/10 text-amber-700 dark:text-amber-300"
           loading={loading}
         />
         <KpiCard
@@ -297,13 +297,13 @@ export default function AdminDashboard() {
           value={formatNumber(kpis.enRiesgo)}
           caption={t("admin.dashboard.kpi.riskCaption", { umbral: UMBRAL_APROBACION })}
           icon={AlertTriangle}
-          tone="bg-rose-50 text-rose-700"
+          tone="bg-rose-500/10 text-rose-700 dark:text-rose-300"
           loading={loading}
         />
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="tablist" aria-label={t("admin.dashboard.title")} className="inline-flex rounded-lg border border-slate-200 bg-white p-1 shadow-sm">
+        <div role="tablist" aria-label={t("admin.dashboard.title")} className="inline-flex rounded-lg border border-line bg-surface p-1 shadow-sm">
           {tabs.map((item) => {
             const active = tab === item.id;
             return (
@@ -315,8 +315,8 @@ export default function AdminDashboard() {
                 aria-selected={active}
                 aria-controls={`panel-${item.id}`}
                 onClick={() => setTab(item.id)}
-                className={`rounded-md px-3 py-1.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20 ${
-                  active ? "bg-blue-600 text-white" : "text-slate-600 hover:bg-slate-100"
+                className={`rounded-md px-3 py-1.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--ring)] ${
+                  active ? "bg-blue-600 text-white" : "text-fg-muted hover:bg-surface-muted"
                 }`}
               >
                 {item.label}
@@ -420,20 +420,20 @@ export default function AdminDashboard() {
         </div>
       )}
 
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+      <section className="overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
           <div>
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-fg">
               <AlertTriangle size={16} className="text-rose-500" aria-hidden="true" />
               {t("admin.dashboard.risk.title")}
             </h2>
-            <p className="mt-0.5 text-xs text-slate-600">
+            <p className="mt-0.5 text-xs text-fg-muted">
               {t("admin.dashboard.risk.description", { umbral: UMBRAL_APROBACION })}
             </p>
           </div>
           <Link
             href="/administrador/reports"
-            className="text-sm font-semibold text-blue-700 hover:underline"
+            className="text-sm font-semibold text-accent hover:underline"
           >
             {t("admin.dashboard.risk.view")}
           </Link>
@@ -442,7 +442,7 @@ export default function AdminDashboard() {
         <div className="overflow-x-auto">
           <table className="data-table min-w-full table-auto border-collapse text-sm">
             <caption className="sr-only">{t("admin.dashboard.risk.title")}</caption>
-            <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-600">
+            <thead className="bg-surface-muted text-left text-xs uppercase tracking-wide text-fg-muted">
               <tr>
                 <th scope="col" className="px-5 py-3">
                   {t("admin.dashboard.risk.student")}
@@ -455,24 +455,24 @@ export default function AdminDashboard() {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line">
               {loading ? (
                 <tr>
-                  <td colSpan="3" className="px-5 py-6 text-center text-slate-600">
+                  <td colSpan="3" className="px-5 py-6 text-center text-fg-muted">
                     {t("admin.dashboard.risk.loading")}
                   </td>
                 </tr>
               ) : dashboard.enRiesgo.length === 0 ? (
                 <tr>
-                  <td colSpan="3" className="px-5 py-6 text-center text-slate-600">
+                  <td colSpan="3" className="px-5 py-6 text-center text-fg-muted">
                     {t("admin.dashboard.risk.empty")}
                   </td>
                 </tr>
               ) : (
                 dashboard.enRiesgo.slice(0, 8).map((fila) => (
-                  <tr key={fila.id_matricula} className="hover:bg-slate-50">
-                    <td className="px-5 py-3 font-medium text-slate-800">{fila.estudiante}</td>
-                    <td className="px-5 py-3 text-slate-600">
+                  <tr key={fila.id_matricula} className="hover:bg-surface-muted">
+                    <td className="px-5 py-3 font-medium text-fg">{fila.estudiante}</td>
+                    <td className="px-5 py-3 text-fg-muted">
                       {fila.codigo ? `${fila.codigo} · ` : ""}
                       {fila.curso}
                     </td>

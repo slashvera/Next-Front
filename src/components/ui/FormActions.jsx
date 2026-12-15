@@ -17,7 +17,7 @@ export default function FormActions({
   const { t } = useI18n();
 
   return (
-    <div className="sticky bottom-0 z-10 -mx-6 -mb-5 mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-white/95 px-6 py-4 backdrop-blur">
+    <div className="sticky bottom-0 z-10 -mx-6 -mb-5 mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface/95 px-6 py-4 backdrop-blur">
       <Button type="button" variant="secondary" onClick={onCancel}>
         {t("common.cancel")}
       </Button>

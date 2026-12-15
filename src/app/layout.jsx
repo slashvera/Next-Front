@@ -1,4 +1,4 @@
-import "./globals.css";
+﻿import "./globals.css";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/noto-sans-kr";
 import { cookies } from "next/headers";
@@ -6,6 +6,8 @@ import { Toaster } from "react-hot-toast";
 import Providers from "./providers";
 import { LOCALE_COOKIE, resolveLocale } from "@/i18n/config";
 import { translate } from "@/i18n/messages";
+import { THEME_COOKIE, resolveTheme } from "@/theme/config";
+import { getThemeInitScript } from "@/theme/script";
 
 export async function generateMetadata() {
   const cookieStore = await cookies();
@@ -15,8 +17,8 @@ export async function generateMetadata() {
 
   return {
     title: {
-      default: `${appName} · ${platform}`,
-      template: `%s · ${appName}`,
+      default: `${appName} — ${platform}`,
+      template: `%s — ${appName}`,
     },
     description: translate(locale, "common.metaDescription"),
   };
@@ -25,11 +27,15 @@ export async function generateMetadata() {
 export default async function RootLayout({ children }) {
   const cookieStore = await cookies();
   const locale = resolveLocale(cookieStore.get(LOCALE_COOKIE)?.value);
+  const theme = resolveTheme(cookieStore.get(THEME_COOKIE)?.value);
 
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html lang={locale} data-theme="light" data-theme-pref={theme} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: getThemeInitScript() }} />
+      </head>
       <body className="font-sans antialiased">
-        <Providers initialLocale={locale}>{children}</Providers>
+        <Providers initialLocale={locale} initialTheme={theme}>{children}</Providers>
         <Toaster
           position="top-right"
           toastOptions={{

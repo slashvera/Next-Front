@@ -47,7 +47,7 @@ export default function ColumnChart({
               className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end"
               title={`${item.label}: ${valueFormatter(value, item)}`}
             >
-              <span className="mb-1 text-[11px] font-semibold tabular-nums text-gray-700">
+              <span className="mb-1 text-[11px] font-semibold tabular-nums text-fg-muted">
                 {valueFormatter(value, item)}
               </span>
               <div className="flex w-full flex-1 items-end justify-center">
@@ -61,11 +61,11 @@ export default function ColumnChart({
         })}
       </div>
 
-      <div className="mt-2 flex gap-2 border-t border-gray-100 pt-2">
+      <div className="mt-2 flex gap-2 border-t border-line pt-2">
         {data.map((item) => (
           <span
             key={`${item.id ?? item.label}-label`}
-            className="min-w-0 flex-1 truncate text-center text-[11px] text-gray-500"
+            className="min-w-0 flex-1 truncate text-center text-[11px] text-fg-subtle"
             title={item.label}
           >
             {item.label}

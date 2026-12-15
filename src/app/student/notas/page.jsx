@@ -71,11 +71,11 @@ export default function StudentNotasPage() {
       <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">{t("student.grades.title")}</h1>
-          <p className="text-sm text-slate-600 mt-1">{t("student.grades.subtitle", { umbral: PASSING_AVERAGE })}</p>
+          <p className="text-sm text-fg-muted mt-1">{t("student.grades.subtitle", { umbral: PASSING_AVERAGE })}</p>
         </div>
-        <div className="bg-white rounded-xl shadow px-4 py-3">
-          <p className="text-xs text-slate-500">{t("student.grades.average")}</p>
-          <p className="text-2xl font-bold text-gray-800">
+        <div className="bg-surface rounded-xl shadow px-4 py-3">
+          <p className="text-xs text-fg-subtle">{t("student.grades.average")}</p>
+          <p className="text-2xl font-bold text-fg">
             {promedioGeneral === null
               ? t("common.notAvailable")
               : formatNumber(promedioGeneral, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -83,14 +83,14 @@ export default function StudentNotasPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl shadow p-4 flex flex-col md:flex-row gap-3 md:items-end">
+      <div className="bg-surface rounded-xl shadow p-4 flex flex-col md:flex-row gap-3 md:items-end">
         <div className="flex-1">
-          <label htmlFor="student-grades-search" className="block text-sm font-medium text-gray-700 mb-1">{t("student.grades.search")}</label>
-          <input id="student-grades-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("student.grades.searchPlaceholder")} className="w-full rounded-lg border border-gray-300 px-3 py-2" />
+          <label htmlFor="student-grades-search" className="block text-sm font-medium text-fg-muted mb-1">{t("student.grades.search")}</label>
+          <input id="student-grades-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("student.grades.searchPlaceholder")} className="w-full rounded-lg border border-line-strong px-3 py-2" />
         </div>
         <div className="w-full md:w-44">
-          <label htmlFor="student-grades-semester" className="block text-sm font-medium text-gray-700 mb-1">{t("student.grades.semester")}</label>
-          <select id="student-grades-semester" value={semFilter} onChange={(e) => setSemFilter(e.target.value)} className="w-full rounded-lg border border-gray-300 px-3 py-2 bg-white">
+          <label htmlFor="student-grades-semester" className="block text-sm font-medium text-fg-muted mb-1">{t("student.grades.semester")}</label>
+          <select id="student-grades-semester" value={semFilter} onChange={(e) => setSemFilter(e.target.value)} className="w-full rounded-lg border border-line-strong px-3 py-2 bg-surface">
             <option value="">{t("common.all")}</option>
             <option value="1">1</option>
             <option value="2">2</option>
@@ -98,11 +98,11 @@ export default function StudentNotasPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl shadow overflow-x-auto">
-        {loading ? <p className="p-6 text-slate-600">{t("common.loading")}</p> : rows.length === 0 ? <p className="p-6 text-slate-600">{t("student.grades.noData")}</p> : (
+      <div className="bg-surface rounded-xl shadow overflow-x-auto">
+        {loading ? <p className="p-6 text-fg-muted">{t("common.loading")}</p> : rows.length === 0 ? <p className="p-6 text-fg-muted">{t("student.grades.noData")}</p> : (
           <table className="min-w-full text-sm">
             <caption className="sr-only">{t("student.grades.title")}</caption>
-            <thead className="bg-gray-50 text-gray-700">
+            <thead className="bg-surface-muted text-fg-muted">
               <tr>
                 <th scope="col" className="text-left px-4 py-3">{t("student.courses.code")}</th>
                 <th scope="col" className="text-left px-4 py-3">{t("student.grades.course")}</th>
@@ -117,7 +117,7 @@ export default function StudentNotasPage() {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id_matricula} className="border-t">
-                  <td className="px-4 py-3 font-medium text-gray-800">{r.curso_codigo || t("common.notAvailable")}</td>
+                  <td className="px-4 py-3 font-medium text-fg">{r.curso_codigo || t("common.notAvailable")}</td>
                   <td className="px-4 py-3">{r.nombre_curso}</td>
                   <td className="px-4 py-3">{formatNumber(r.semestre)}</td>
                   <td className="px-4 py-3">{r.nota?.parcial_1 ?? t("common.notAvailable")}</td>

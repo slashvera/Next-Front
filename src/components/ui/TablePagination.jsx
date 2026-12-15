@@ -12,9 +12,9 @@ export default function TablePagination({ page, totalPages, total, onPage }) {
   return (
     <nav
       aria-label={t("common.page")}
-      className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-4 py-3"
+      className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3"
     >
-      <p className="text-xs text-slate-600" aria-live="polite">
+      <p className="text-xs text-fg-muted" aria-live="polite">
         {t("admin.lists.totalCount", { count: formatNumber(total) })}
       </p>
       <div className="flex items-center gap-2">
@@ -28,7 +28,7 @@ export default function TablePagination({ page, totalPages, total, onPage }) {
         >
           <span className="hidden sm:inline">{t("common.previous")}</span>
         </Button>
-        <span className="text-xs font-medium text-slate-600">
+        <span className="text-xs font-medium text-fg-muted">
           {t("common.page")} {formatNumber(page)} {t("common.of")} {formatNumber(totalPages)}
         </span>
         <Button

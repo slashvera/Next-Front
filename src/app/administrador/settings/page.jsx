@@ -15,12 +15,12 @@ import { useNotify } from "@/hooks/useNotify";
 function SectionTitle({ icon: Icon, title, hint }) {
   return (
     <div className="mb-4 flex items-start gap-2">
-      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
+      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
         <Icon size={16} aria-hidden="true" />
       </span>
       <div>
-        <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
-        {hint ? <p className="mt-0.5 text-xs text-slate-500">{hint}</p> : null}
+        <h2 className="text-sm font-semibold text-fg">{title}</h2>
+        {hint ? <p className="mt-0.5 text-xs text-fg-subtle">{hint}</p> : null}
       </div>
     </div>
   );
@@ -59,7 +59,7 @@ export default function PreferencesPage() {
         description={t("preferences.subtitle")}
       />
 
-      <p className="text-xs text-slate-500">{t("preferences.autoSave")}</p>
+      <p className="text-xs text-fg-subtle">{t("preferences.autoSave")}</p>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Card>
@@ -77,15 +77,15 @@ export default function PreferencesPage() {
                   type="button"
                   onClick={() => changeLanguage(option)}
                   aria-pressed={active}
-                  className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-left text-sm font-medium transition focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20 ${
+                  className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-left text-sm font-medium transition focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--ring)] ${
                     active
-                      ? "border-blue-400 bg-blue-50 text-blue-800"
-                      : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                      ? "border-blue-400 bg-accent-soft text-accent-fg"
+                      : "border-line-strong bg-surface text-fg-muted hover:bg-surface-muted"
                   }`}
                 >
                   <span className="min-w-0">
                     <span className="block truncate">{LOCALE_META[option].label}</span>
-                    <span className="block text-[11px] font-normal text-slate-500">
+                    <span className="block text-[11px] font-normal text-fg-subtle">
                       {LOCALE_META[option].short}
                     </span>
                   </span>
@@ -102,22 +102,22 @@ export default function PreferencesPage() {
             title={t("preferences.profile")}
             hint={t("preferences.profileHint")}
           />
-          <dl className="divide-y divide-slate-100 text-sm">
+          <dl className="divide-y divide-line text-sm">
             <div className="flex justify-between gap-4 py-2">
-              <dt className="text-slate-500">{t("preferences.name")}</dt>
-              <dd className="font-medium text-slate-800">{username}</dd>
+              <dt className="text-fg-subtle">{t("preferences.name")}</dt>
+              <dd className="font-medium text-fg">{username}</dd>
             </div>
             <div className="flex justify-between gap-4 py-2">
-              <dt className="text-slate-500">{t("preferences.username")}</dt>
-              <dd className="font-medium text-slate-800">{username}</dd>
+              <dt className="text-fg-subtle">{t("preferences.username")}</dt>
+              <dd className="font-medium text-fg">{username}</dd>
             </div>
             <div className="flex justify-between gap-4 py-2">
-              <dt className="text-slate-500">{t("preferences.role")}</dt>
-              <dd className="font-medium text-slate-800">{t(`roles.${roleKey}`)}</dd>
+              <dt className="text-fg-subtle">{t("preferences.role")}</dt>
+              <dd className="font-medium text-fg">{t(`roles.${roleKey}`)}</dd>
             </div>
             {session?.user?.is_superuser ? (
               <div className="flex justify-between gap-4 py-2">
-                <dt className="text-slate-500">{t("preferences.superuser")}</dt>
+                <dt className="text-fg-subtle">{t("preferences.superuser")}</dt>
                 <dd className="font-medium text-emerald-700">{t("common.yes")}</dd>
               </div>
             ) : null}
@@ -127,8 +127,34 @@ export default function PreferencesPage() {
         <Card>
           <SectionTitle icon={LayoutList} title={t("preferences.appearance")} />
           <div className="space-y-5">
+            <div>
+              <p className="mb-1.5 block text-sm font-medium text-fg-muted">{t("preferences.theme")}</p>
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { value: "light", key: "preferences.themeLight" },
+                  { value: "dark", key: "preferences.themeDark" },
+                  { value: "system", key: "preferences.themeSystem" },
+                ].map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    aria-pressed={preferences.theme === option.value}
+                    onClick={() => setPreference("theme", option.value)}
+                    className={`rounded-lg border px-3 py-2 text-sm font-medium transition focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--ring)] ${
+                      preferences.theme === option.value
+                        ? "border-[var(--accent)] bg-accent-soft text-accent-fg"
+                        : "border-line-strong bg-surface text-fg-muted hover:bg-surface-muted"
+                    }`}
+                  >
+                    {t(option.key)}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-1.5 text-xs text-fg-subtle">{t("preferences.themeHint")}</p>
+            </div>
+
             <fieldset>
-              <legend className="mb-1.5 block text-sm font-medium text-slate-700">
+              <legend className="mb-1.5 block text-sm font-medium text-fg-muted">
                 {t("preferences.density")}
               </legend>
               <div className="flex flex-wrap gap-2">
@@ -141,10 +167,10 @@ export default function PreferencesPage() {
                     type="button"
                     aria-pressed={preferences.density === option.value}
                     onClick={() => setPreference("density", option.value)}
-                    className={`rounded-lg border px-3 py-2 text-sm font-medium transition focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20 ${
+                    className={`rounded-lg border px-3 py-2 text-sm font-medium transition focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--ring)] ${
                       preferences.density === option.value
-                        ? "border-blue-400 bg-blue-50 text-blue-800"
-                        : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                        ? "border-blue-400 bg-accent-soft text-accent-fg"
+                        : "border-line-strong bg-surface text-fg-muted hover:bg-surface-muted"
                     }`}
                   >
                     {t(option.key)}
@@ -154,7 +180,7 @@ export default function PreferencesPage() {
             </fieldset>
 
             <div>
-              <label htmlFor="page-size" className="mb-1.5 block text-sm font-medium text-slate-700">
+              <label htmlFor="page-size" className="mb-1.5 block text-sm font-medium text-fg-muted">
                 {t("preferences.pageSize")}
               </label>
               <Select
@@ -177,20 +203,20 @@ export default function PreferencesPage() {
           <div className="space-y-4">
             <label
               htmlFor="pref-signatures"
-              className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 bg-slate-50/60 p-3"
+              className="flex cursor-pointer items-start gap-3 rounded-lg border border-line bg-surface-muted/60 p-3"
             >
               <input
                 id="pref-signatures"
                 type="checkbox"
                 checked={preferences.signatures}
                 onChange={(event) => setPreference("signatures", event.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                className="mt-0.5 h-4 w-4 rounded border-line-strong text-blue-600 focus:ring-[var(--accent)]"
               />
               <span>
-                <span className="block text-sm font-medium text-slate-800">
+                <span className="block text-sm font-medium text-fg">
                   {t("preferences.signatures")}
                 </span>
-                <span className="block text-xs text-slate-500">
+                <span className="block text-xs text-fg-subtle">
                   {t("preferences.signaturesHint")}
                 </span>
               </span>
@@ -198,7 +224,7 @@ export default function PreferencesPage() {
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label htmlFor="pref-place" className="mb-1.5 block text-sm font-medium text-slate-700">
+                <label htmlFor="pref-place" className="mb-1.5 block text-sm font-medium text-fg-muted">
                   {t("preferences.place")}
                 </label>
                 <Input
@@ -210,7 +236,7 @@ export default function PreferencesPage() {
               <div>
                 <label
                   htmlFor="pref-coordination"
-                  className="mb-1.5 block text-sm font-medium text-slate-700"
+                  className="mb-1.5 block text-sm font-medium text-fg-muted"
                 >
                   {t("preferences.coordination")}
                 </label>
@@ -223,12 +249,12 @@ export default function PreferencesPage() {
             </div>
 
             <fieldset>
-              <legend className="mb-1.5 block text-sm font-medium text-slate-700">
+              <legend className="mb-1.5 block text-sm font-medium text-fg-muted">
                 {t("preferences.defaultPeriod")}
               </legend>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="pref-year" className="mb-1 block text-xs text-slate-500">
+                  <label htmlFor="pref-year" className="mb-1 block text-xs text-fg-subtle">
                     {t("preferences.year")}
                   </label>
                   <Input
@@ -242,7 +268,7 @@ export default function PreferencesPage() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="pref-semester" className="mb-1 block text-xs text-slate-500">
+                  <label htmlFor="pref-semester" className="mb-1 block text-xs text-fg-subtle">
                     {t("preferences.semester")}
                   </label>
                   <Select
@@ -261,8 +287,8 @@ export default function PreferencesPage() {
         </Card>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
-        <p className="text-xs text-slate-500">{t("preferences.resetHint")}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+        <p className="text-xs text-fg-subtle">{t("preferences.resetHint")}</p>
         <Button variant="secondary" icon={RotateCcw} onClick={reset}>
           {t("preferences.reset")}
         </Button>

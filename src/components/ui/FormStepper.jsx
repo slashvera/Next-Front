@@ -25,8 +25,8 @@ export default function FormStepper({ steps, currentStep, onStepClick }) {
                 isDone
                   ? "border-emerald-500 bg-emerald-500 text-white"
                   : isActive
-                    ? "border-blue-600 bg-blue-600 text-white shadow-md shadow-blue-600/20"
-                    : "border-slate-300 bg-white text-slate-500"
+                    ? "border-blue-600 bg-[var(--accent)] text-white shadow-md shadow-blue-600/20"
+                    : "border-line-strong bg-surface text-fg-subtle"
               }`}
               aria-hidden="true"
             >
@@ -40,11 +40,11 @@ export default function FormStepper({ steps, currentStep, onStepClick }) {
                 <button
                   type="button"
                   onClick={() => onStepClick(stepNumber)}
-                  className="flex items-center gap-2 rounded-lg transition hover:opacity-80 focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20"
+                  className="flex items-center gap-2 rounded-lg transition hover:opacity-80 focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--ring)]"
                   aria-label={t("admin.forms.backToStep", { step: stepNumber, label })}
                 >
                   {circle}
-                  <span className="hidden text-xs font-medium text-slate-600 sm:block">
+                  <span className="hidden text-xs font-medium text-fg-muted sm:block">
                     {label}
                   </span>
                 </button>
@@ -56,7 +56,7 @@ export default function FormStepper({ steps, currentStep, onStepClick }) {
                   {circle}
                   <span
                     className={`hidden text-xs font-medium sm:block ${
-                      isActive ? "text-blue-700" : isDone ? "text-emerald-700" : "text-slate-500"
+                      isActive ? "text-accent" : isDone ? "text-emerald-600 dark:text-emerald-300" : "text-fg-subtle"
                     }`}
                   >
                     {label}
@@ -68,7 +68,7 @@ export default function FormStepper({ steps, currentStep, onStepClick }) {
                 <span
                   aria-hidden="true"
                   className={`h-1 flex-1 rounded-full transition ${
-                    isDone ? "bg-emerald-400" : "bg-slate-200"
+                    isDone ? "bg-emerald-400" : "bg-[var(--line-strong)]"
                   }`}
                 />
               ) : null}
@@ -77,7 +77,7 @@ export default function FormStepper({ steps, currentStep, onStepClick }) {
         })}
       </ol>
 
-      <p className="mt-3 text-xs text-slate-500" aria-live="polite">
+      <p className="mt-3 text-xs text-fg-subtle" aria-live="polite">
         {t("admin.forms.formProgress", { current: currentStep, total: list.length })} ·{" "}
         {list[currentStep - 1]}
       </p>

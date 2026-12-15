@@ -4,10 +4,10 @@ import { Loader2 } from "lucide-react";
 
 const VARIANTS = {
   primary:
-    "bg-blue-600 text-white shadow-sm hover:bg-blue-700 focus-visible:ring-blue-500/25",
+    "bg-blue-600 text-white shadow-sm hover:bg-accent-hover focus-visible:ring-[var(--ring)]",
   secondary:
-    "border border-slate-300 bg-white text-slate-700 shadow-sm hover:bg-slate-50 focus-visible:ring-slate-400/25",
-  ghost: "text-slate-700 hover:bg-slate-100 focus-visible:ring-slate-400/25",
+    "border border-line-strong bg-surface text-fg-muted shadow-sm hover:bg-surface-muted focus-visible:ring-[var(--ring)]",
+  ghost: "text-fg-muted hover:bg-surface-muted focus-visible:ring-[var(--ring)]",
   danger:
     "bg-rose-600 text-white shadow-sm hover:bg-rose-700 focus-visible:ring-rose-500/25",
   success:

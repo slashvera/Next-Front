@@ -1,8 +1,9 @@
-"use client";
+﻿"use client";
 
 import { FaRegUserCircle } from "react-icons/fa";
 import { useSession } from "next-auth/react";
 import { useI18n } from "@/i18n";
+import ThemeToggle from "@/components/ui/ThemeToggle";
 
 export default function StudentHeader() {
   const { data: session } = useSession();
@@ -11,14 +12,17 @@ export default function StudentHeader() {
   const name = session?.user?.username || t("roles.student");
 
   return (
-    <header className="bg-white flex justify-between items-center p-4 shadow-sm border-b border-gray-100 h-20">
-      <span className="text-sm font-semibold text-slate-500 sm:text-base">
+    <header className="flex h-20 items-center justify-between border-b border-[var(--line)] bg-[var(--surface)] p-4 shadow-sm">
+      <span className="text-sm font-semibold text-[var(--fg-subtle)] sm:text-base">
         {t("nav.studentPanel")}
       </span>
-      <div className="flex items-center gap-4">
-        <span className="text-sm text-slate-600">{t("auth.welcome")}, {name}</span>
-        <div className="bg-green-600 w-10 h-10 rounded-full flex items-center justify-center text-white font-bold">
-          <FaRegUserCircle className="text-white text-xl" aria-hidden="true" />
+      <div className="flex items-center gap-3">
+        <ThemeToggle compact />
+        <span className="hidden text-sm text-[var(--fg-muted)] sm:inline">
+          {t("auth.welcome")}, {name}
+        </span>
+        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-600 text-white font-bold">
+          <FaRegUserCircle className="text-xl text-white" aria-hidden="true" />
         </div>
       </div>
     </header>

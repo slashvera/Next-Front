@@ -5,10 +5,10 @@ import { FaRegUserCircle } from "react-icons/fa";
 export default function Header(){
     const [darkMode, setDarkMode] = useState(false);
     return( 
-        <header className='bg-white flex justify-between items-center p-4 shadow-sm border-b border-gray-100 h-20'>
+        <header className='bg-surface flex justify-between items-center p-4 shadow-sm border-b border-line h-20'>
             <h1 className='text-2xl font-bold'>Dashboard</h1>
             <div className='flex items-center gap-4'>
-                <span className='text-sm text-gray-500'>Hey There!, Admin</span>
+                <span className='text-sm text-fg-subtle'>Hey There!, Admin</span>
                 
                 <div className='bg-blue-500 w-10 h-10 rounded-full flex items-center justify-center text-white font-bold'>
                     <FaRegUserCircle className='text-white text-xl' />

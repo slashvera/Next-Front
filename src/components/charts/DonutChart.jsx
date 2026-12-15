@@ -3,12 +3,12 @@
 import { useI18n } from "@/i18n";
 
 const DEFAULT_COLORS = [
-  "#2563eb",
-  "#10b981",
-  "#f59e0b",
-  "#8b5cf6",
-  "#f43f5e",
-  "#06b6d4",
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+  "var(--chart-6)",
 ];
 
 const SIZE = 132;
@@ -63,7 +63,7 @@ export default function DonutChart({
             cy={SIZE / 2}
             r={RADIUS}
             fill="none"
-            stroke="#f1f5f9"
+            stroke="var(--chart-grid)"
             strokeWidth={STROKE}
           />
           <g transform={`rotate(-90 ${SIZE / 2} ${SIZE / 2})`}>
@@ -88,10 +88,10 @@ export default function DonutChart({
         </svg>
 
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-          <span className="text-xl font-bold tabular-nums text-gray-900">
+          <span className="text-xl font-bold tabular-nums text-fg">
             {valueFormatter(total)}
           </span>
-          <span className="px-6 text-[11px] font-medium uppercase tracking-wide text-gray-500">
+          <span className="px-6 text-[11px] font-medium uppercase tracking-wide text-fg-subtle">
             {centerLabel || t("charts.total")}
           </span>
         </div>
@@ -109,13 +109,13 @@ export default function DonutChart({
                   className="h-2.5 w-2.5 shrink-0 rounded-full"
                   style={{ backgroundColor: item.color || colors[index % colors.length] }}
                 />
-                <span className="min-w-0 flex-1 truncate text-gray-600" title={item.label}>
+                <span className="min-w-0 flex-1 truncate text-fg-muted" title={item.label}>
                   {item.label}
                 </span>
-                <span className="shrink-0 font-semibold tabular-nums text-gray-900">
+                <span className="shrink-0 font-semibold tabular-nums text-fg">
                   {valueFormatter(value, item)}
                 </span>
-                <span className="w-10 shrink-0 text-right text-xs tabular-nums text-gray-400">
+                <span className="w-10 shrink-0 text-right text-xs tabular-nums text-fg-subtle">
                   {percent}%
                 </span>
               </li>

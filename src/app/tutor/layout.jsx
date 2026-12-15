@@ -3,7 +3,7 @@ import TutorHeader from "@/components/TutorComponents/TutorHeader";
 
 export default function TutorLayout({ children }) {
   return (
-    <div className="flex h-screen w-full bg-gray-50 overflow-hidden">
+    <div className="flex h-screen w-full bg-[var(--bg)] overflow-hidden">
       <TutorSidebar />
       <div className="flex-1 flex flex-col">
         <TutorHeader />

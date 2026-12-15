@@ -63,7 +63,7 @@ const FILTROS_INICIALES = {
 function FilterField({ htmlFor, label, children }) {
   return (
     <div>
-      <label htmlFor={htmlFor} className="mb-1 block text-xs font-medium text-slate-600">
+      <label htmlFor={htmlFor} className="mb-1 block text-xs font-medium text-fg-muted">
         {label}
       </label>
       {children}
@@ -416,7 +416,7 @@ export default function AdminReportsPage() {
         actions={
           <Link
             href="/administrador/dashboard"
-            className="text-sm font-semibold text-blue-700 hover:underline"
+            className="text-sm font-semibold text-accent hover:underline"
           >
             ← {t("common.backToPanel")}
           </Link>
@@ -426,8 +426,8 @@ export default function AdminReportsPage() {
       <div className="print:block lg:grid lg:grid-cols-[300px_minmax(0,1fr)] lg:items-start lg:gap-6">
         {/* Catálogo + filtros */}
         <aside className="print-hidden space-y-4">
-          <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+          <section className="rounded-xl border border-line bg-surface p-4 shadow-sm">
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-fg-muted">
               {t("admin.reports.catalog")}
             </h2>
 
@@ -447,7 +447,7 @@ export default function AdminReportsPage() {
                   </option>
                 ))}
               </Select>
-              <p className="mt-2 text-xs leading-snug text-slate-600">
+              <p className="mt-2 text-xs leading-snug text-fg-muted">
                 {descripcionDocumento}
               </p>
             </div>
@@ -464,13 +464,13 @@ export default function AdminReportsPage() {
                       aria-pressed={activo}
                       className={`flex w-full items-start gap-3 rounded-lg border p-3 text-left transition focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/15 ${
                         activo
-                          ? "border-blue-300 bg-blue-50/70"
-                          : "border-transparent hover:border-slate-200 hover:bg-slate-50"
+                          ? "border-blue-300 bg-accent-soft/70"
+                          : "border-transparent hover:border-line hover:bg-surface-muted"
                       }`}
                     >
                       <span
                         className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
-                          activo ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-500"
+                          activo ? "bg-blue-600 text-white" : "bg-surface-muted text-fg-subtle"
                         }`}
                       >
                         <Icon size={16} aria-hidden="true" />
@@ -478,12 +478,12 @@ export default function AdminReportsPage() {
                       <span className="min-w-0">
                         <span
                           className={`block text-sm font-semibold ${
-                            activo ? "text-blue-800" : "text-slate-800"
+                            activo ? "text-accent-fg" : "text-fg"
                           }`}
                         >
                           {t(`reports.docs.${item.id}.title`)}
                         </span>
-                        <span className="mt-0.5 block text-xs leading-snug text-slate-600">
+                        <span className="mt-0.5 block text-xs leading-snug text-fg-muted">
                           {t(`reports.docs.${item.id}.desc`)}
                         </span>
                       </span>
@@ -494,14 +494,14 @@ export default function AdminReportsPage() {
             </ul>
           </section>
 
-          <section className="rounded-xl border border-slate-200 bg-white shadow-sm lg:sticky lg:top-0">
-            <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-4 py-3">
+          <section className="rounded-xl border border-line bg-surface shadow-sm lg:sticky lg:top-0">
+            <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
               <button
                 type="button"
                 onClick={() => setFiltersOpen((open) => !open)}
                 aria-expanded={filtersOpen}
                 aria-controls="reportes-filtros"
-                className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-600 lg:pointer-events-none"
+                className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-fg-muted lg:pointer-events-none"
               >
                 <Filter size={14} aria-hidden="true" />
                 {t("admin.reports.filters")}
@@ -514,7 +514,7 @@ export default function AdminReportsPage() {
               <button
                 type="button"
                 onClick={() => setManualFilters(FILTROS_INICIALES)}
-                className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 transition hover:text-slate-800"
+                className="inline-flex items-center gap-1 text-xs font-medium text-fg-subtle transition hover:text-fg"
               >
                 <RotateCcw size={12} aria-hidden="true" />
                 {t("common.clear")}
@@ -528,7 +528,7 @@ export default function AdminReportsPage() {
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">{renderFiltro()}</div>
 
               {documentoMeta.requiereCurso && data.cursos.length === 0 ? (
-                <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                <p className="mt-3 rounded-lg bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-200">
                   {t("admin.reports.noCoursesHint")}
                 </p>
               ) : null}
@@ -538,7 +538,7 @@ export default function AdminReportsPage() {
 
         {/* Vista previa */}
         <div className="min-w-0 print:block">
-          <div className="print-hidden sticky top-0 z-10 mb-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white/95 px-4 py-3 shadow-sm backdrop-blur">
+          <div className="print-hidden sticky top-0 z-10 mb-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface/95 px-4 py-3 shadow-sm backdrop-blur">
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 onClick={imprimir}
@@ -558,10 +558,10 @@ export default function AdminReportsPage() {
               </Button>
             </div>
             <div className="text-right">
-              <p className="text-xs font-medium text-slate-700" aria-live="polite">
+              <p className="text-xs font-medium text-fg-muted" aria-live="polite">
                 {t("common.rowCount", { count: documento.filas.length })}
               </p>
-              <p className="text-[11px] text-slate-500">{t("admin.reports.printHint")}</p>
+              <p className="text-[11px] text-fg-subtle">{t("admin.reports.printHint")}</p>
             </div>
           </div>
 

@@ -63,27 +63,27 @@ export default function TutorEstudiantesPage() {
     <div className="p-6 space-y-4">
       <div>
         <h1 className="text-2xl font-bold">{t("tutor.students.title")}</h1>
-        <p className="text-sm text-gray-500 mt-1">{t("tutor.students.subtitle")}</p>
+        <p className="text-sm text-fg-subtle mt-1">{t("tutor.students.subtitle")}</p>
       </div>
 
-      <div className="bg-white rounded-xl shadow p-4 flex flex-col md:flex-row gap-3 md:items-end">
+      <div className="bg-surface rounded-xl shadow p-4 flex flex-col md:flex-row gap-3 md:items-end">
         <div className="flex-1">
-          <label htmlFor="tutor-students-search" className="block text-sm font-medium text-gray-700 mb-1">{t("tutor.students.search")}</label>
+          <label htmlFor="tutor-students-search" className="block text-sm font-medium text-fg-muted mb-1">{t("tutor.students.search")}</label>
           <input
             id="tutor-students-search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t("tutor.students.searchPlaceholder")}
-            className="w-full rounded-lg border border-gray-300 px-3 py-2"
+            className="w-full rounded-lg border border-line-strong px-3 py-2"
           />
         </div>
         <div className="w-full md:w-72">
-          <label htmlFor="tutor-students-course" className="block text-sm font-medium text-gray-700 mb-1">{t("tutor.students.course")}</label>
+          <label htmlFor="tutor-students-course" className="block text-sm font-medium text-fg-muted mb-1">{t("tutor.students.course")}</label>
           <select
             id="tutor-students-course"
             value={cursoFilter}
             onChange={(e) => setCursoFilter(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 bg-white"
+            className="w-full rounded-lg border border-line-strong px-3 py-2 bg-surface"
           >
             <option value="">{t("tutor.students.allCourses")}</option>
             {cursos.map((c) => (
@@ -93,11 +93,11 @@ export default function TutorEstudiantesPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl shadow overflow-x-auto">
-        {loading ? <p className="p-6 text-gray-500">{t("common.loading")}</p> : rows.length === 0 ? <p className="p-6 text-gray-500">{t("tutor.students.noData")}</p> : (
+      <div className="bg-surface rounded-xl shadow overflow-x-auto">
+        {loading ? <p className="p-6 text-fg-subtle">{t("common.loading")}</p> : rows.length === 0 ? <p className="p-6 text-fg-subtle">{t("tutor.students.noData")}</p> : (
           <table className="min-w-full text-sm">
             <caption className="sr-only">{t("tutor.students.title")}</caption>
-            <thead className="bg-gray-50 text-gray-700">
+            <thead className="bg-surface-muted text-fg-muted">
               <tr>
                 <th scope="col" className="text-left px-4 py-3">{t("tutor.students.student")}</th>
                 <th scope="col" className="text-left px-4 py-3">{t("tutor.students.email")}</th>
@@ -110,12 +110,12 @@ export default function TutorEstudiantesPage() {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id_matricula} className="border-t">
-                  <td className="px-4 py-3 font-medium text-gray-800">{r.estudiante_nombre} {r.estudiante_apellido}</td>
+                  <td className="px-4 py-3 font-medium text-fg">{r.estudiante_nombre} {r.estudiante_apellido}</td>
                   <td className="px-4 py-3">{r.estudiante_correo || t("common.notAvailable")}</td>
                   <td className="px-4 py-3">{r.nombre_curso}</td>
                   <td className="px-4 py-3">{r.semestre}</td>
                   <td className="px-4 py-3">
-                    <span className={`inline-flex px-2 py-1 rounded-full text-xs ${String(r.estado).toUpperCase() === "ACTIVA" ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-700"}`}>
+                    <span className={`inline-flex px-2 py-1 rounded-full text-xs ${String(r.estado).toUpperCase() === "ACTIVA" ? "bg-green-100 text-green-700" : "bg-surface-muted text-fg-muted"}`}>
                       {estadoLabel(r.estado)}
                     </span>
                   </td>

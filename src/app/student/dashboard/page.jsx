@@ -8,10 +8,10 @@ import { useI18n } from "@/i18n";
 
 function StatCard({ title, value, hint, tone = "bg-green-500" }) {
   return (
-    <div className="bg-white rounded-xl shadow p-5">
-      <p className="text-sm text-slate-600">{title}</p>
-      <p className="text-3xl font-bold text-gray-800 mt-2">{value}</p>
-      {hint ? <p className="text-xs text-slate-500 mt-2">{hint}</p> : null}
+    <div className="bg-surface rounded-xl shadow p-5">
+      <p className="text-sm text-fg-muted">{title}</p>
+      <p className="text-3xl font-bold text-fg mt-2">{value}</p>
+      {hint ? <p className="text-xs text-fg-subtle mt-2">{hint}</p> : null}
       <div className={`mt-3 h-1.5 w-12 rounded-full ${tone}`} />
     </div>
   );
@@ -64,7 +64,7 @@ export default function Home() {
     <div className="p-6 space-y-6">
       <div>
         <h1 className="text-2xl font-bold">{t("student.dashboard.title")}</h1>
-        <p className="text-sm text-slate-600 mt-1">{t("student.dashboard.subtitle")}</p>
+        <p className="text-sm text-fg-muted mt-1">{t("student.dashboard.subtitle")}</p>
       </div>
 
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -84,26 +84,26 @@ export default function Home() {
           title={t("student.dashboard.average")}
           value={loading ? "..." : promedioLabel}
           hint={t("student.dashboard.averageHint")}
-          tone="bg-emerald-500"
+          tone="bg-emerald-500/10"
         />
         <StatCard
           title={t("student.dashboard.pending")}
           value={loading ? "..." : formatNumber(pendientes.length)}
           hint={t("student.dashboard.pendingHint")}
-          tone="bg-amber-500"
+          tone="bg-amber-500/10"
         />
       </section>
 
-      <section className="bg-white p-6 rounded-xl shadow">
+      <section className="bg-surface p-6 rounded-xl shadow">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold">{t("student.dashboard.myCourses")}</h2>
           <Link href="/student/cursos" className="text-sm text-green-700 hover:underline">{t("common.viewAll")}</Link>
         </div>
-        {loading ? <p className="text-slate-600">{t("common.loading")}</p> : rows.length === 0 ? <p className="text-slate-600">{t("student.dashboard.noCourses")}</p> : (
+        {loading ? <p className="text-fg-muted">{t("common.loading")}</p> : rows.length === 0 ? <p className="text-fg-muted">{t("student.dashboard.noCourses")}</p> : (
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm">
               <caption className="sr-only">{t("student.dashboard.myCourses")}</caption>
-              <thead className="bg-gray-50 text-gray-700">
+              <thead className="bg-surface-muted text-fg-muted">
                 <tr>
                   <th scope="col" className="text-left px-4 py-3">{t("student.dashboard.course")}</th>
                   <th scope="col" className="text-left px-4 py-3">{t("student.dashboard.teacher")}</th>
@@ -115,7 +115,7 @@ export default function Home() {
               <tbody>
                 {rows.slice(0, 6).map((r) => (
                   <tr key={r.id_matricula} className="border-t">
-                    <td className="px-4 py-3 font-medium text-gray-800">{r.nombre_curso}</td>
+                    <td className="px-4 py-3 font-medium text-fg">{r.nombre_curso}</td>
                     <td className="px-4 py-3">{r.profesor_nombre || t("student.dashboard.noTeacher")}</td>
                     <td className="px-4 py-3">{formatNumber(r.semestre)}</td>
                     <td className="px-4 py-3">
@@ -136,18 +136,18 @@ export default function Home() {
         )}
       </section>
 
-      <section className="bg-white p-6 rounded-xl shadow">
+      <section className="bg-surface p-6 rounded-xl shadow">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold">{t("student.dashboard.pendingTitle")}</h2>
           <Link href="/student/notas" className="text-sm text-green-700 hover:underline">{t("student.dashboard.viewGrades")}</Link>
         </div>
-        {loading ? <p className="text-slate-600">{t("common.loading")}</p> : pendientes.length === 0 ? <p className="text-slate-600">{t("student.dashboard.noPending")}</p> : (
+        {loading ? <p className="text-fg-muted">{t("common.loading")}</p> : pendientes.length === 0 ? <p className="text-fg-muted">{t("student.dashboard.noPending")}</p> : (
           <ul className="divide-y">
             {pendientes.slice(0, 6).map((r) => (
               <li key={r.id_matricula} className="py-3 flex items-center justify-between gap-4">
                 <div>
-                  <p className="font-medium text-gray-800">{r.nombre_curso}</p>
-                  <p className="text-sm text-slate-600">
+                  <p className="font-medium text-fg">{r.nombre_curso}</p>
+                  <p className="text-sm text-fg-muted">
                     {t("student.dashboard.semester")} {formatNumber(r.semestre)} · {r.profesor_nombre || t("student.dashboard.noTeacher")}
                   </p>
                 </div>

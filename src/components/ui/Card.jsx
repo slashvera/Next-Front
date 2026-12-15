@@ -7,7 +7,7 @@ export default function Card({
 }) {
   return (
     <Tag
-      className={`rounded-xl border border-slate-200 bg-white shadow-sm ${
+      className={`rounded-xl border border-line bg-surface shadow-sm ${
         padded ? "p-5" : ""
       } ${className}`.trim()}
       {...props}

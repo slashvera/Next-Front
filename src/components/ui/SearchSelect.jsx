@@ -84,20 +84,20 @@ export default function SearchSelect({
           "flex items-center justify-between gap-2 text-left"
         )}
       >
-        <span className={`truncate ${selected ? "text-gray-900" : "text-gray-400"}`}>
+        <span className={`truncate ${selected ? "text-fg" : "text-fg-subtle"}`}>
           {selected ? selected.label : placeholderText}
         </span>
         <ChevronDown
           size={16}
           aria-hidden="true"
-          className={`shrink-0 text-gray-400 transition ${open ? "rotate-180" : ""}`}
+          className={`shrink-0 text-fg-subtle transition ${open ? "rotate-180" : ""}`}
         />
       </button>
 
       {open ? (
-        <div className="absolute z-30 mt-1 w-full overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl">
-          <div className="flex items-center gap-2 border-b border-gray-100 px-3 py-2">
-            <Search size={16} className="shrink-0 text-gray-400" aria-hidden="true" />
+        <div className="absolute z-30 mt-1 w-full overflow-hidden rounded-xl border border-line bg-surface shadow-xl">
+          <div className="flex items-center gap-2 border-b border-line px-3 py-2">
+            <Search size={16} className="shrink-0 text-fg-subtle" aria-hidden="true" />
             <input
               ref={inputRef}
               value={query}
@@ -113,13 +113,13 @@ export default function SearchSelect({
                 }
               }}
               placeholder={searchPlaceholderText}
-              className="w-full bg-transparent text-sm text-gray-800 outline-none placeholder:text-gray-400"
+              className="w-full bg-transparent text-sm text-fg outline-none placeholder:text-fg-subtle"
             />
           </div>
 
           <ul role="listbox" aria-label={placeholderText} className="max-h-56 overflow-y-auto py-1">
             {filtered.length === 0 ? (
-              <li className="px-3 py-2 text-sm text-gray-500">{emptyMessageText}</li>
+              <li className="px-3 py-2 text-sm text-fg-subtle">{emptyMessageText}</li>
             ) : (
               filtered.map((option) => {
                 const isSelected = String(option.value) === String(value);
@@ -134,15 +134,15 @@ export default function SearchSelect({
                       className={`flex w-full items-start gap-2 px-3 py-2 text-left text-sm transition ${
                         option.disabled
                           ? "cursor-not-allowed opacity-50"
-                          : "hover:bg-blue-50"
-                      } ${isSelected ? "bg-blue-50/70" : ""}`}
+                          : "hover:bg-accent-soft"
+                      } ${isSelected ? "bg-accent-soft/70" : ""}`}
                     >
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate font-medium text-gray-800">
+                        <span className="block truncate font-medium text-fg">
                           {option.label}
                         </span>
                         {option.hint ? (
-                          <span className="block truncate text-xs text-gray-500">
+                          <span className="block truncate text-xs text-fg-subtle">
                             {option.hint}
                           </span>
                         ) : null}

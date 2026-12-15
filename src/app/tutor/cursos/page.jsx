@@ -55,39 +55,39 @@ export default function TutorCursosPage() {
     <div className="p-6 space-y-4">
       <div>
         <h1 className="text-2xl font-bold">{t("tutor.courses.title")}</h1>
-        <p className="text-sm text-gray-500 mt-1">{t("tutor.courses.subtitle")}</p>
+        <p className="text-sm text-fg-subtle mt-1">{t("tutor.courses.subtitle")}</p>
       </div>
 
-      <div className="bg-white rounded-xl shadow p-4 flex flex-col md:flex-row gap-3 md:items-end">
+      <div className="bg-surface rounded-xl shadow p-4 flex flex-col md:flex-row gap-3 md:items-end">
         <div className="flex-1">
-          <label htmlFor="tutor-courses-search" className="block text-sm font-medium text-gray-700 mb-1">{t("tutor.courses.search")}</label>
+          <label htmlFor="tutor-courses-search" className="block text-sm font-medium text-fg-muted mb-1">{t("tutor.courses.search")}</label>
           <input
             id="tutor-courses-search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t("tutor.courses.searchPlaceholder")}
-            className="w-full rounded-lg border border-gray-300 px-3 py-2"
+            className="w-full rounded-lg border border-line-strong px-3 py-2"
           />
         </div>
         <div className="w-full md:w-44">
-          <label htmlFor="tutor-courses-year" className="block text-sm font-medium text-gray-700 mb-1">{t("tutor.courses.year")}</label>
+          <label htmlFor="tutor-courses-year" className="block text-sm font-medium text-fg-muted mb-1">{t("tutor.courses.year")}</label>
           <select
             id="tutor-courses-year"
             value={yearFilter}
             onChange={(e) => setYearFilter(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 bg-white"
+            className="w-full rounded-lg border border-line-strong px-3 py-2 bg-surface"
           >
             <option value="">{t("common.all")}</option>
             {years.map((y) => <option key={y} value={y}>{y}</option>)}
           </select>
         </div>
         <div className="w-full md:w-44">
-          <label htmlFor="tutor-courses-semester" className="block text-sm font-medium text-gray-700 mb-1">{t("tutor.courses.semester")}</label>
+          <label htmlFor="tutor-courses-semester" className="block text-sm font-medium text-fg-muted mb-1">{t("tutor.courses.semester")}</label>
           <select
             id="tutor-courses-semester"
             value={semFilter}
             onChange={(e) => setSemFilter(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 bg-white"
+            className="w-full rounded-lg border border-line-strong px-3 py-2 bg-surface"
           >
             <option value="">{t("common.all")}</option>
             <option value="1">1</option>
@@ -96,11 +96,11 @@ export default function TutorCursosPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl shadow overflow-x-auto">
-        {loading ? <p className="p-6 text-gray-500">{t("common.loading")}</p> : rows.length === 0 ? <p className="p-6 text-gray-500">{t("tutor.courses.noData")}</p> : (
+      <div className="bg-surface rounded-xl shadow overflow-x-auto">
+        {loading ? <p className="p-6 text-fg-subtle">{t("common.loading")}</p> : rows.length === 0 ? <p className="p-6 text-fg-subtle">{t("tutor.courses.noData")}</p> : (
           <table className="min-w-full text-sm">
             <caption className="sr-only">{t("tutor.courses.title")}</caption>
-            <thead className="bg-gray-50 text-gray-700">
+            <thead className="bg-surface-muted text-fg-muted">
               <tr>
                 <th scope="col" className="text-left px-4 py-3">{t("tutor.courses.code")}</th>
                 <th scope="col" className="text-left px-4 py-3">{t("tutor.courses.course")}</th>
@@ -114,7 +114,7 @@ export default function TutorCursosPage() {
             <tbody>
               {rows.map((c) => (
                 <tr key={c.id_curso} className="border-t">
-                  <td className="px-4 py-3 font-medium text-gray-800">{c.codigo_curso || t("common.notAvailable")}</td>
+                  <td className="px-4 py-3 font-medium text-fg">{c.codigo_curso || t("common.notAvailable")}</td>
                   <td className="px-4 py-3">{c.nombre_curso}</td>
                   <td className="px-4 py-3">{c.year_curso}</td>
                   <td className="px-4 py-3">{c.semestre_curso}</td>

@@ -194,16 +194,16 @@ export default function UserForm({ userId, onClose, onSuccess }) {
         </div>
       ) : (
         <div className="mt-4 space-y-4">
-          <div className="flex items-start justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+          <div className="flex items-start justify-between gap-3 rounded-xl border border-line bg-surface-muted/70 p-4">
             <div className="flex gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-blue-600 shadow-sm">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface text-blue-600 shadow-sm">
                 <KeyRound size={18} aria-hidden="true" />
               </span>
               <div>
-                <p className="text-sm font-medium text-slate-800">
+                <p className="text-sm font-medium text-fg">
                   {t("admin.forms.user.changePassword")}
                 </p>
-                <p className="mt-0.5 text-xs text-slate-500">
+                <p className="mt-0.5 text-xs text-fg-subtle">
                   {changePassword
                     ? t("admin.forms.user.changePasswordHint")
                     : t("admin.forms.user.keepPasswordHint")}
@@ -213,7 +213,7 @@ export default function UserForm({ userId, onClose, onSuccess }) {
             <button
               type="button"
               onClick={() => setChangePassword((current) => !current)}
-              className="shrink-0 rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-50"
+              className="shrink-0 rounded-lg border border-blue-200 bg-surface px-3 py-1.5 text-xs font-semibold text-accent transition hover:bg-accent-soft"
             >
               {changePassword ? t("admin.forms.user.keep") : t("admin.forms.user.change")}
             </button>

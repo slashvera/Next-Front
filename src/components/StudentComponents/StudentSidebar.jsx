@@ -40,7 +40,7 @@ export default function StudentSidebar() {
         <Image
           src={logo}
           alt={t("common.appName")}
-          className={`${open ? "w-10" : "w-0"} bg-white rounded-md duration-500`}
+          className={`${open ? "w-10" : "w-0"} bg-surface rounded-md duration-500`}
         />
         <button
           type="button"
@@ -73,7 +73,7 @@ export default function StudentSidebar() {
                   {hint && open && <p className="text-[10px] text-green-100 leading-none">{hint}</p>}
                 </div>
                 {!open && (
-                  <p className="absolute left-32 shadow-md rounded-md w-0 p-0 text-black bg-white duration-100 overflow-hidden group-hover:w-fit group-hover:p-2 group-hover:left-16 z-50">
+                  <p className="absolute left-32 shadow-md rounded-md w-0 p-0 text-black bg-surface duration-100 overflow-hidden group-hover:w-fit group-hover:p-2 group-hover:left-16 z-50">
                     {label}{hint ? ` (${hint})` : ""}
                   </p>
                 )}
@@ -86,7 +86,7 @@ export default function StudentSidebar() {
       <button
         type="button"
         onClick={handleLogout}
-        className="px-2 py-2 mb-4 hover:bg-red-500 rounded-md flex items-center gap-2 cursor-pointer w-full text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-white/40"
+        className="px-2 py-2 mb-4 hover:bg-rose-600 rounded-md flex items-center gap-2 cursor-pointer w-full text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-white/40"
       >
         <MdOutlineLogout size={22} aria-hidden="true" />
         <span className={`${!open && "w-0 opacity-0"} duration-500 overflow-hidden font-bold text-xs`}>

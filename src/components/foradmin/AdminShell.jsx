@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { usePathname } from "next/navigation";
@@ -15,7 +15,7 @@ export default function AdminShell({ children }) {
   const { t } = useI18n();
 
   return (
-    <div className="admin-shell flex min-h-dvh w-full overflow-x-clip bg-slate-50">
+    <div className="admin-shell flex min-h-dvh w-full overflow-x-clip bg-[var(--bg)]">
       <a href="#admin-main" className="skip-link">
         {t("common.skipToContent")}
       </a>

@@ -77,7 +77,7 @@ function NavContent({ collapsed, onNavigate, onCollapse, onCloseMobile, mobile }
           <Image
             src={logo}
             alt="NYM"
-            className="h-9 w-9 shrink-0 rounded-md bg-white object-contain p-0.5"
+            className="h-9 w-9 shrink-0 rounded-md bg-surface object-contain p-0.5"
           />
           <span
             className={`overflow-hidden whitespace-nowrap text-sm font-semibold tracking-wide text-white transition-all duration-300 ease-out ${labelClasses}`}

@@ -1,9 +1,9 @@
 const VARIANTS = {
-  positive: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  negative: "border-rose-200 bg-rose-50 text-rose-700",
-  neutral: "border-slate-200 bg-slate-50 text-slate-600",
-  warning: "border-amber-200 bg-amber-50 text-amber-800",
-  info: "border-blue-200 bg-blue-50 text-blue-700",
+  positive: "border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+  negative: "border-rose-500/20 bg-rose-500/10 text-rose-700 dark:text-rose-300",
+  neutral: "border-line bg-surface-muted text-fg-muted",
+  warning: "border-amber-500/20 bg-amber-500/10 text-amber-800 dark:text-amber-300",
+  info: "border-blue-500/20 bg-accent-soft text-accent",
 };
 
 export function badgeClass(variant = "neutral", className = "") {

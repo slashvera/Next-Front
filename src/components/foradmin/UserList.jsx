@@ -85,12 +85,12 @@ export default function UserList({ onAdd, onEdit, refreshKey = 0 }) {
         }
       />
 
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-col gap-3 border-b border-slate-200 p-4 sm:flex-row sm:items-center">
+      <section className="overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
+        <div className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center">
           <div className="relative flex-1">
             <Search
               size={16}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-fg-subtle"
               aria-hidden="true"
             />
             <input
@@ -99,7 +99,7 @@ export default function UserList({ onAdd, onEdit, refreshKey = 0 }) {
               onChange={(event) => list.onSearch(event.target.value)}
               placeholder={t("admin.users.search")}
               aria-label={t("admin.users.search")}
-              className="min-h-10 w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10"
+              className="min-h-10 w-full rounded-lg border border-line-strong bg-surface py-2 pl-9 pr-3 text-sm text-fg shadow-sm placeholder:text-fg-subtle focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-[var(--accent)]/10"
             />
           </div>
 
@@ -126,7 +126,7 @@ export default function UserList({ onAdd, onEdit, refreshKey = 0 }) {
         </div>
 
         {loading ? (
-          <p className="px-4 py-10 text-center text-sm text-slate-600">{t("common.loading")}</p>
+          <p className="px-4 py-10 text-center text-sm text-fg-muted">{t("common.loading")}</p>
         ) : vacio ? (
           <div className="p-4">
             <EmptyState
@@ -153,7 +153,7 @@ export default function UserList({ onAdd, onEdit, refreshKey = 0 }) {
             <div className="hidden overflow-x-auto md:block">
               <table className="data-table min-w-full border-collapse text-sm">
                 <caption className="sr-only">{t("admin.users.title")}</caption>
-                <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-600">
+                <thead className="bg-surface-muted text-left text-xs uppercase tracking-wide text-fg-muted">
                   <tr>
                     <th scope="col" className="px-4 py-3">
                       {t("admin.users.username")}
@@ -169,13 +169,13 @@ export default function UserList({ onAdd, onEdit, refreshKey = 0 }) {
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-line">
                   {list.paged.map((user) => (
-                    <tr key={user.id} className="hover:bg-slate-50">
-                      <td className="px-4 py-3 font-medium text-slate-800">{user.username}</td>
-                      <td className="px-4 py-3 text-slate-600">
+                    <tr key={user.id} className="hover:bg-surface-muted">
+                      <td className="px-4 py-3 font-medium text-fg">{user.username}</td>
+                      <td className="px-4 py-3 text-fg-muted">
                         {user.email || (
-                          <span className="italic text-slate-400">{t("common.noEmail")}</span>
+                          <span className="italic text-fg-subtle">{t("common.noEmail")}</span>
                         )}
                       </td>
                       <td className="px-4 py-3">
@@ -210,13 +210,13 @@ export default function UserList({ onAdd, onEdit, refreshKey = 0 }) {
               </table>
             </div>
 
-            <div className="divide-y divide-slate-100 md:hidden">
+            <div className="divide-y divide-line md:hidden">
               {list.paged.map((user) => (
                 <article key={user.id} className="data-card space-y-2 p-4">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="font-semibold text-slate-900">{user.username}</p>
-                      <p className="text-sm text-slate-600">{user.email || t("common.noEmail")}</p>
+                      <p className="font-semibold text-fg">{user.username}</p>
+                      <p className="text-sm text-fg-muted">{user.email || t("common.noEmail")}</p>
                     </div>
                     <Badge variant={user.is_active ? "positive" : "negative"} dot>
                       {user.is_active ? t("status.activo") : t("status.inactivo")}
