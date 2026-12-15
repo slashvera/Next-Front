@@ -75,7 +75,7 @@ export function PreferencesProvider({ children, initialTheme = DEFAULT_THEME }) 
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    // Sincronizaci?n tras montar: evita desajustes de hidrataci?n con el HTML del servidor.
+    // Sincronización tras montar: evita desajustes de hidratación con el HTML del servidor.
     /* eslint-disable react-hooks/set-state-in-effect */
     try {
       const stored = window.localStorage.getItem(STORAGE_KEY);

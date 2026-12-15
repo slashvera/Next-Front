@@ -1,9 +1,8 @@
 "use client";
 import React, { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
-import logo from '@/assets/logo-side.svg';
+import LogoNym from "@/components/ui/LogoNym";
 import { signOut } from "next-auth/react";
 import { useI18n } from "@/i18n";
 
@@ -37,11 +36,9 @@ export default function StudentSidebar() {
       className={`shadow-md h-screen p-2 flex flex-col duration-500 bg-green-600 text-white ${open ? "w-60" : "w-16"}`}
     >
       <div className="px-3 py-2 h-20 flex justify-between items-center">
-        <Image
-          src={logo}
-          alt={t("common.appName")}
-          className={`${open ? "w-10" : "w-0"} bg-surface rounded-md duration-500`}
-        />
+        <span className={`${open ? "flex h-10 w-10" : "h-0 w-0"} shrink-0 items-center justify-center overflow-hidden rounded-md bg-surface p-0.5 text-fg duration-500`} aria-hidden={!open}>
+          <LogoNym className="h-full w-full" />
+        </span>
         <button
           type="button"
           onClick={() => setOpen(!open)}

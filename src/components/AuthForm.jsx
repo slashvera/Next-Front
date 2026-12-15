@@ -70,8 +70,8 @@ export default function LoginPage() {
         >
           {t("auth.username")} <span className="text-red-500" aria-hidden="true">*</span>
         </label>
-        <div className={`flex items-center gap-3 rounded-xl border bg-surface-muted p-3 transition focus-within:ring-2 focus-within:ring-[var(--accent)] ${error ? "border-red-300" : "border-line"}`}>
-          <User size={20} className="shrink-0 text-fg-subtle" aria-hidden="true" />
+        <div className={`group flex items-center gap-3 rounded-xl border bg-surface-muted p-3 shadow-sm transition-colors duration-200 focus-within:bg-surface focus-within:ring-4 ${error ? "border-red-400 focus-within:border-red-500 focus-within:ring-red-500/10" : "border-line focus-within:border-accent focus-within:ring-[var(--accent)]/10"}`}>
+          <User size={20} className="shrink-0 text-fg-subtle transition-colors duration-200 group-focus-within:text-accent" aria-hidden="true" />
           <input
             id="login-username"
             type="text"
@@ -97,14 +97,14 @@ export default function LoginPage() {
         >
           {t("auth.password")} <span className="text-red-500" aria-hidden="true">*</span>
         </label>
-        <div className={`flex items-center gap-3 rounded-xl border bg-surface-muted p-3 transition focus-within:ring-2 focus-within:ring-[var(--accent)] ${error ? "border-red-300" : "border-line"}`}>
-          <Lock size={20} className="shrink-0 text-fg-subtle" aria-hidden="true" />
+        <div className={`group flex items-center gap-3 rounded-xl border bg-surface-muted p-3 shadow-sm transition-colors duration-200 focus-within:bg-surface focus-within:ring-4 ${error ? "border-red-400 focus-within:border-red-500 focus-within:ring-red-500/10" : "border-line focus-within:border-accent focus-within:ring-[var(--accent)]/10"}`}>
+          <Lock size={20} className="shrink-0 text-fg-subtle transition-colors duration-200 group-focus-within:text-accent" aria-hidden="true" />
           <input
             id="login-password"
             type="password"
             name="password"
             autoComplete="current-password"
-            placeholder="••••••••"
+            placeholder="********"
             value={formData.password}
             onChange={handleInput}
             disabled={loading}

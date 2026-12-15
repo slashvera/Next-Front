@@ -2,10 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
-import logo from "@/assets/logo-side.svg";
+import LogoNym from "@/components/ui/LogoNym";
 import { LayoutDashboard, LogOut, SlidersHorizontal, X } from "lucide-react";
 import {
   MdMenuOpen,
@@ -74,11 +73,9 @@ function NavContent({ collapsed, onNavigate, onCollapse, onCloseMobile, mobile }
           }`}
           onClick={onNavigate}
         >
-          <Image
-            src={logo}
-            alt="NYM"
-            className="h-9 w-9 shrink-0 rounded-md bg-surface object-contain p-0.5"
-          />
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-surface p-0.5 text-fg">
+            <LogoNym className="h-full w-full" />
+          </span>
           <span
             className={`overflow-hidden whitespace-nowrap text-sm font-semibold tracking-wide text-white transition-all duration-300 ease-out ${labelClasses}`}
           >
