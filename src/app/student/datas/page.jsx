@@ -113,9 +113,7 @@ export default function MisDatosPage() {
           </div>
         </div>
 
-        {loading ? (
-          <p className="text-fg-muted text-center py-10">{t("common.loading")}</p>
-        ) : !student ? (
+        {loading ? (<div className="space-y-2 p-4" aria-busy="true"><div className="skeleton h-4 w-1/3" /><div className="skeleton h-4 w-2/3" /><div className="skeleton h-4 w-1/2" /></div>) : !student ? (
           <p className="text-fg-muted text-center py-10">{t("student.data.notFound")}</p>
         ) : (
           <form className="grid grid-cols-1 md:grid-cols-2 gap-6" onSubmit={handleSubmit(onSubmit)}>

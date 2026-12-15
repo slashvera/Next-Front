@@ -99,7 +99,7 @@ export default function Home() {
           <h2 className="text-lg font-semibold">{t("student.dashboard.myCourses")}</h2>
           <Link href="/student/cursos" className="text-sm text-green-700 hover:underline">{t("common.viewAll")}</Link>
         </div>
-        {loading ? <p className="text-fg-muted">{t("common.loading")}</p> : rows.length === 0 ? <p className="text-fg-muted">{t("student.dashboard.noCourses")}</p> : (
+        {loading ? <div className="space-y-3" aria-busy="true"><div className="skeleton h-4 w-1/3" /><div className="skeleton h-10 w-full" /><div className="skeleton h-10 w-full" /><div className="skeleton h-10 w-5/6" /></div> : rows.length === 0 ? <p className="text-fg-muted">{t("student.dashboard.noCourses")}</p> : (
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm">
               <caption className="sr-only">{t("student.dashboard.myCourses")}</caption>
@@ -141,7 +141,7 @@ export default function Home() {
           <h2 className="text-lg font-semibold">{t("student.dashboard.pendingTitle")}</h2>
           <Link href="/student/notas" className="text-sm text-green-700 hover:underline">{t("student.dashboard.viewGrades")}</Link>
         </div>
-        {loading ? <p className="text-fg-muted">{t("common.loading")}</p> : pendientes.length === 0 ? <p className="text-fg-muted">{t("student.dashboard.noPending")}</p> : (
+        {loading ? <div className="space-y-3" aria-busy="true"><div className="skeleton h-4 w-2/3" /><div className="skeleton h-4 w-1/2" /><div className="skeleton h-4 w-3/5" /></div> : pendientes.length === 0 ? <p className="text-fg-muted">{t("student.dashboard.noPending")}</p> : (
           <ul className="divide-y">
             {pendientes.slice(0, 6).map((r) => (
               <li key={r.id_matricula} className="py-3 flex items-center justify-between gap-4">

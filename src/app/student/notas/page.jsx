@@ -99,7 +99,7 @@ export default function StudentNotasPage() {
       </div>
 
       <div className="bg-surface rounded-xl shadow overflow-x-auto">
-        {loading ? <p className="p-6 text-fg-muted">{t("common.loading")}</p> : rows.length === 0 ? <p className="p-6 text-fg-muted">{t("student.grades.noData")}</p> : (
+        {loading ? <div className="space-y-3 p-6" aria-busy="true"><div className="skeleton h-4 w-1/3" /><div className="skeleton h-10 w-full" /><div className="skeleton h-10 w-full" /></div> : rows.length === 0 ? <p className="p-6 text-fg-muted">{t("student.grades.noData")}</p> : (
           <table className="min-w-full text-sm">
             <caption className="sr-only">{t("student.grades.title")}</caption>
             <thead className="bg-surface-muted text-fg-muted">

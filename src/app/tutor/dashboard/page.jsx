@@ -87,7 +87,7 @@ export default function TeacherDashboard() {
           <h2 className="text-lg font-semibold">{t("tutor.dashboard.myCourses")}</h2>
           <Link href="/tutor/cursos" className="text-sm text-purple-700 hover:underline">{t("common.viewAll")}</Link>
         </div>
-        {loading ? <p className="text-fg-subtle">{t("common.loading")}</p> : cursosResumen.length === 0 ? <p className="text-fg-subtle">{t("tutor.dashboard.noCourses")}</p> : (
+        {loading ? <div className="space-y-3" aria-busy="true"><div className="skeleton h-4 w-1/3" /><div className="skeleton h-10 w-full" /><div className="skeleton h-10 w-full" /><div className="skeleton h-10 w-5/6" /></div> : cursosResumen.length === 0 ? <p className="text-fg-subtle">{t("tutor.dashboard.noCourses")}</p> : (
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm">
               <caption className="sr-only">{t("tutor.dashboard.myCourses")}</caption>
@@ -127,7 +127,7 @@ export default function TeacherDashboard() {
           <h2 className="text-lg font-semibold">{t("tutor.dashboard.pendingTitle")}</h2>
           <Link href="/tutor/notas" className="text-sm text-purple-700 hover:underline">{t("tutor.dashboard.goGrades")}</Link>
         </div>
-        {loading ? <p className="text-fg-subtle">{t("common.loading")}</p> : pendientes.length === 0 ? <p className="text-fg-subtle">{t("tutor.dashboard.noPending")}</p> : (
+        {loading ? <div className="space-y-3" aria-busy="true"><div className="skeleton h-4 w-2/3" /><div className="skeleton h-4 w-1/2" /><div className="skeleton h-4 w-3/5" /></div> : pendientes.length === 0 ? <p className="text-fg-subtle">{t("tutor.dashboard.noPending")}</p> : (
           <ul className="divide-y">
             {pendientes.slice(0, 6).map((m) => (
               <li key={m.id_matricula} className="py-3 flex items-center justify-between gap-4">

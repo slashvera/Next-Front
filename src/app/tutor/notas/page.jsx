@@ -181,9 +181,7 @@ function TutorNotasContent() {
       </div>
 
       <div className="bg-surface rounded-xl shadow overflow-x-auto">
-        {loading ? (
-          <p className="p-6 text-fg-subtle">{t("common.loading")}</p>
-        ) : rows.length === 0 ? (
+        {loading ? (<div className="space-y-2 p-4" aria-busy="true"><div className="skeleton h-4 w-1/3" /><div className="skeleton h-4 w-2/3" /><div className="skeleton h-4 w-1/2" /></div>) : rows.length === 0 ? (
           <p className="p-6 text-fg-subtle">{t("tutor.grades.noData")}</p>
         ) : (
           <table className="min-w-full text-sm">
@@ -257,7 +255,7 @@ function TutorNotasContent() {
 export default function TutorNotasPage() {
   const { t } = useI18n();
   return (
-    <Suspense fallback={<div className="p-6 text-fg-subtle">{t("common.loading")}</div>}>
+    <Suspense fallback={<div className="p-6"><div className="skeleton h-4 w-1/3 mb-3" /><div className="skeleton h-10 w-full" /></div>}>
       <TutorNotasContent />
     </Suspense>
   );

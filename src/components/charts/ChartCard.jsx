@@ -21,6 +21,7 @@ export default function ChartCard({
   return (
     <section
       className={`flex min-w-0 flex-col rounded-xl border border-line bg-surface p-5 shadow-sm ${className}`}
+      aria-busy={loading}
     >
       <header className="mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -55,14 +56,11 @@ function ChartSkeleton() {
       {[80, 60, 70, 45].map((width, index) => (
         <div key={index} className="space-y-1.5">
           <div className="flex justify-between gap-3">
-            <span className="h-3 w-1/3 animate-pulse rounded bg-[var(--line-strong)]" />
-            <span className="h-3 w-8 animate-pulse rounded bg-[var(--line-strong)]" />
+            <span className="skeleton h-3 w-1/3" />
+            <span className="skeleton h-3 w-8" />
           </div>
           <div className="h-2.5 w-full overflow-hidden rounded-full bg-surface-muted">
-            <div
-              className="h-full animate-pulse rounded-full bg-[var(--line-strong)]"
-              style={{ width: `${width}%` }}
-            />
+            <div className="skeleton h-full rounded-full" style={{ width: `${width}%` }} />
           </div>
         </div>
       ))}

@@ -26,6 +26,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import EmptyState from "@/components/ui/EmptyState";
+import { TableSkeleton } from "@/components/ui/Skeleton";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import TablePagination from "@/components/ui/TablePagination";
 
@@ -318,7 +319,23 @@ export default function EnrollmentPage() {
         </div>
 
         {loading ? (
-          <p className="px-4 py-10 text-center text-sm text-fg-muted">{t("common.loading")}</p>
+          <div className="overflow-x-auto" aria-busy="true">
+            <table className="data-table min-w-full divide-y divide-line text-sm">
+              <thead className="bg-surface-muted">
+                <tr>
+                  <th className="px-4 py-3 text-left font-semibold text-fg-muted">{t("admin.enrollment.student")}</th>
+                  <th className="px-4 py-3 text-left font-semibold text-fg-muted">{t("admin.enrollment.course")}</th>
+                  <th className="px-4 py-3 text-left font-semibold text-fg-muted">{t("admin.enrollment.date")}</th>
+                  <th className="px-4 py-3 text-left font-semibold text-fg-muted">{t("admin.enrollment.grade")}</th>
+                  <th className="px-4 py-3 text-left font-semibold text-fg-muted">{t("common.status")}</th>
+                  <th className="px-4 py-3 text-right font-semibold text-fg-muted">{t("common.actions")}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line bg-surface">
+                <TableSkeleton rows={6} cols={6} />
+              </tbody>
+            </table>
+          </div>
         ) : vacio ? (
           <div className="p-4">
             <EmptyState

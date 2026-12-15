@@ -77,6 +77,8 @@ export default function AdminReportsPage() {
   const { preferences } = usePreferences();
 
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
   const [documentoId, setDocumentoId] = useState(DOCUMENTOS[0].id);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [manualFilters, setManualFilters] = useState(null);
@@ -94,6 +96,7 @@ export default function AdminReportsPage() {
     const cargar = async () => {
       try {
         setLoading(true);
+        setLoadError("");
         const results = await Promise.allSettled([
           getCursos(),
           getStudents(),
@@ -107,11 +110,16 @@ export default function AdminReportsPage() {
           resultado.status === "fulfilled" ? resultado.value.data || [] : [];
         const [cursos, estudiantes, tutores, matriculas, notas] = results;
 
-        results.forEach((resultado, index) => {
-          if (resultado.status === "rejected") {
-            console.error("Error cargando datos del reporte:", index, resultado.reason);
-          }
+        const failed = results.filter((r) => r.status === "rejected");
+        failed.forEach((resultado, index) => {
+          console.error("Error cargando datos del reporte:", index, resultado.reason);
         });
+
+        if (failed.length === results.length) {
+          setLoadError(t("common.loadError"));
+        } else if (failed.length > 0) {
+          notify.error(t("common.loadError"));
+        }
 
         setData({
           cursos: valor(cursos),
@@ -122,7 +130,7 @@ export default function AdminReportsPage() {
         });
       } catch (error) {
         console.error("Error cargando reportes:", error.response?.data || error);
-        if (active) notify.error(t("admin.reports.exportEmpty"));
+        if (active) setLoadError(t("common.loadError"));
       } finally {
         if (active) setLoading(false);
       }
@@ -133,7 +141,7 @@ export default function AdminReportsPage() {
       active = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [reloadKey]);
 
   // El periodo por defecto de Preferencias actúa como fallback hasta que el
   // usuario toca los filtros (incluido "todos").
@@ -538,6 +546,12 @@ export default function AdminReportsPage() {
 
         {/* Vista previa */}
         <div className="min-w-0 print:block">
+          {loadError && !loading ? (
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200" role="alert">
+              <span>{loadError}</span>
+              <Button size="sm" variant="secondary" onClick={() => setReloadKey((k) => k + 1)}>{t("common.retry")}</Button>
+            </div>
+          ) : null}
           <div className="print-hidden sticky top-0 z-10 mb-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface/95 px-4 py-3 shadow-sm backdrop-blur">
             <div className="flex flex-wrap items-center gap-2">
               <Button

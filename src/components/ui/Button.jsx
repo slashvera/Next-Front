@@ -1,10 +1,10 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
+import Spinner from "@/components/ui/Spinner";
 
 const VARIANTS = {
   primary:
-    "bg-blue-600 text-white shadow-sm hover:bg-accent-hover focus-visible:ring-[var(--ring)]",
+    "bg-accent text-white shadow-sm hover:bg-accent-hover focus-visible:ring-[var(--ring)]",
   secondary:
     "border border-line-strong bg-surface text-fg-muted shadow-sm hover:bg-surface-muted focus-visible:ring-[var(--ring)]",
   ghost: "text-fg-muted hover:bg-surface-muted focus-visible:ring-[var(--ring)]",
@@ -41,11 +41,13 @@ export default function Button({
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition focus:outline-none focus-visible:ring-4 disabled:cursor-not-allowed disabled:opacity-60 ${variantClass} ${sizeClass} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition focus:outline-none focus-visible:ring-4 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 ${variantClass} ${sizeClass} ${className}`}
       {...props}
     >
       {loading ? (
-        <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+        <span className="inline-flex w-4 shrink-0 justify-center">
+          <Spinner size="sm" tone="inherit" />
+        </span>
       ) : Icon ? (
         <Icon size={16} aria-hidden="true" />
       ) : null}

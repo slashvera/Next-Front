@@ -1,6 +1,7 @@
 "use client";
 
-import { FileText, Loader2 } from "lucide-react";
+import { FileText } from "lucide-react";
+import Spinner from "@/components/ui/Spinner";
 import { UMBRAL_APROBACION } from "@/lib/reports/format";
 import { DEFAULT_PREFERENCES, usePreferences } from "@/preferences";
 import Badge from "@/components/ui/Badge";
@@ -101,7 +102,7 @@ export default function ReportDocument({
       <div className="mt-5 overflow-x-auto">
         {loading ? (
           <div className="flex items-center justify-center gap-2 rounded-lg border border-dashed border-slate-200 py-12 text-sm text-slate-600">
-            <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+            <Spinner size="sm" />
             {t("admin.reports.generating")}
           </div>
         ) : sinFilas ? (

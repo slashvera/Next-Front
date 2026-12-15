@@ -169,7 +169,7 @@ export default function CursosPage() {
           </div>
 
           <div className="bg-surface rounded-xl shadow overflow-x-auto">
-            {loading ? <p className="p-6 text-fg-muted">{t("common.loading")}</p> : misCursos.length === 0 ? <p className="p-6 text-fg-muted">{t("student.courses.noCourses")}</p> : (
+            {loading ? <div className="space-y-3 p-6" aria-busy="true"><div className="skeleton h-4 w-1/3" /><div className="skeleton h-10 w-full" /><div className="skeleton h-10 w-full" /></div> : misCursos.length === 0 ? <p className="p-6 text-fg-muted">{t("student.courses.noCourses")}</p> : (
               <table className="min-w-full text-sm">
                 <caption className="sr-only">{t("student.courses.mine")}</caption>
                 <thead className="bg-surface-muted text-fg-muted">
@@ -235,7 +235,7 @@ export default function CursosPage() {
           </div>
 
           <div className="bg-surface rounded-xl shadow overflow-x-auto">
-            {loading ? <p className="p-6 text-fg-muted">{t("common.loading")}</p> : catalogo.length === 0 ? <p className="p-6 text-fg-muted">{t("student.courses.noCatalog")}</p> : (
+            {loading ? <div className="space-y-3 p-6" aria-busy="true"><div className="skeleton h-4 w-1/3" /><div className="skeleton h-10 w-full" /><div className="skeleton h-10 w-full" /></div> : catalogo.length === 0 ? <p className="p-6 text-fg-muted">{t("student.courses.noCatalog")}</p> : (
               <table className="min-w-full text-sm">
                 <caption className="sr-only">{t("student.courses.catalog")}</caption>
                 <thead className="bg-surface-muted text-fg-muted">

@@ -35,7 +35,7 @@ function KpiCard({ label, value, caption, icon: Icon, tone, loading }) {
           <p className="text-xs font-semibold uppercase tracking-wide text-fg-muted">{label}</p>
           <p className="mt-2 text-2xl font-bold tabular-nums text-fg sm:text-3xl">
             {loading ? (
-              <span className="inline-block h-8 w-16 animate-pulse rounded bg-[var(--line-strong)]" />
+              <span className="skeleton inline-block h-8 w-16" />
             ) : (
               value
             )}
