@@ -66,11 +66,11 @@ export default function TutorSidebar() {
                 }`}
               >
                 <div>{item.icon}</div>
-                <p className={`${!open && "w-0 translate-x-24"} duration-500 overflow-hidden whitespace-nowrap`}>
+                <p className={`${!open && "w-0 translate-x-24"} duration-500 overflow-hidden whitespace-nowrap text-sm font-medium`}>
                   {label}
                 </p>
                 {!open && (
-                  <p className="absolute left-32 shadow-md rounded-md w-0 p-0 text-fg bg-surface duration-100 overflow-hidden group-hover:w-fit group-hover:p-2 group-hover:left-16 z-50">
+                  <p className="absolute left-32 shadow-md rounded-md w-0 p-0 text-sm font-medium text-fg bg-surface duration-100 overflow-hidden group-hover:w-fit group-hover:p-2 group-hover:left-16 z-50">
                     {label}
                   </p>
                 )}
@@ -92,12 +92,12 @@ export default function TutorSidebar() {
               : "hover:bg-white/10"
           }`}
         >
-          <SlidersHorizontal size={20} aria-hidden="true" className="shrink-0" />
-          <span className={`${!open && "w-0 translate-x-24"} duration-500 overflow-hidden whitespace-nowrap`}>
+          <SlidersHorizontal size={22} aria-hidden="true" className="shrink-0" />
+          <span className={`${!open && "w-0 translate-x-24"} duration-500 overflow-hidden whitespace-nowrap text-sm font-medium`}>
             {t("nav.preferences")}
           </span>
           {!open && (
-            <span className="absolute left-32 shadow-md rounded-md w-0 p-0 text-fg bg-surface duration-100 overflow-hidden group-hover:w-fit group-hover:p-2 group-hover:left-16 z-50">
+            <span className="absolute left-32 shadow-md rounded-md w-0 p-0 text-sm font-medium text-fg bg-surface duration-100 overflow-hidden group-hover:w-fit group-hover:p-2 group-hover:left-16 z-50">
               {t("nav.preferences")}
             </span>
           )}
@@ -109,7 +109,7 @@ export default function TutorSidebar() {
           className="mt-1 px-2 py-2 hover:bg-rose-600 rounded-md flex items-center gap-2 cursor-pointer duration-300 w-full text-left"
         >
           <MdOutlineLogout size={22} />
-          <span className={`${!open && "w-0 opacity-0"} duration-500 overflow-hidden font-bold text-xs`}>
+          <span className={`${!open && "w-0 opacity-0"} duration-500 overflow-hidden whitespace-nowrap text-sm font-medium`}>
             {t("common.logout")}
           </span>
         </button>
