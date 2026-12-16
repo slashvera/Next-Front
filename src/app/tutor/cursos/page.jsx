@@ -5,6 +5,7 @@ import { getCursos } from "@/api/cursos";
 import { getMatriculas } from "@/api/matriculas";
 import { getNotas } from "@/api/notas";
 import { useI18n } from "@/i18n";
+import Badge from "@/components/ui/Badge";
 
 export default function TutorCursosPage() {
   const [loading, setLoading] = useState(true);
@@ -121,9 +122,9 @@ export default function TutorCursosPage() {
                   <td className="px-4 py-3">{formatNumber(c.creditos_curso)}</td>
                   <td className="px-4 py-3">{formatNumber(c.estudiantes)}</td>
                   <td className="px-4 py-3">
-                    <span className={`inline-flex px-2 py-1 rounded-full text-xs ${c.pendientes > 0 ? "bg-amber-100 text-amber-700" : "bg-green-100 text-green-700"}`}>
+                    <Badge variant={c.pendientes > 0 ? "warning" : "positive"}>
                       {formatNumber(c.pendientes)}
-                    </span>
+                    </Badge>
                   </td>
                 </tr>
               ))}

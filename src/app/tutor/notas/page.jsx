@@ -7,6 +7,7 @@ import { getMatriculas } from "@/api/matriculas";
 import { getNotas, createNota, updateNota } from "@/api/notas";
 import { useNotify } from "@/hooks/useNotify";
 import { useI18n } from "@/i18n";
+import Badge from "@/components/ui/Badge";
 
 const emptyDraft = { parcial_1: "", parcial_2: "", examen_final: "" };
 
@@ -227,9 +228,9 @@ function TutorNotasContent() {
                   <td className="px-4 py-3 font-medium">{promedioDraft(row.draft)}</td>
                   <td className="px-4 py-3">
                     {row.nota ? (
-                      <span className="inline-flex px-2 py-1 rounded-full text-xs bg-green-100 text-green-700">{t("tutor.grades.registered")}</span>
+                      <Badge variant="positive">{t("tutor.grades.registered")}</Badge>
                     ) : (
-                      <span className="inline-flex px-2 py-1 rounded-full text-xs bg-amber-100 text-amber-700">{t("tutor.grades.pending")}</span>
+                      <Badge variant="warning">{t("tutor.grades.pending")}</Badge>
                     )}
                   </td>
                   <td className="px-4 py-3">
@@ -237,7 +238,7 @@ function TutorNotasContent() {
                       type="button"
                       onClick={() => saveRow(row)}
                       disabled={savingId === row.key}
-                      className="px-3 py-1.5 rounded bg-purple-600 text-white hover:bg-purple-700 disabled:opacity-60"
+                      className="px-3 py-1.5 rounded bg-role text-white hover:bg-role-strong disabled:opacity-60"
                     >
                       {savingId === row.key ? t("common.saving") : row.nota ? t("tutor.grades.update") : t("tutor.grades.save")}
                     </button>

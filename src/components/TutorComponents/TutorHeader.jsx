@@ -30,7 +30,9 @@ export default function TutorHeader() {
         <span className="hidden text-sm text-[var(--fg-muted)] sm:inline">
           {t("auth.welcome")}, {name}
         </span>
-        <FaRegUserCircle className="text-2xl text-[var(--fg-muted)]" aria-hidden="true" />
+        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-role text-white font-bold">
+          <FaRegUserCircle className="text-xl text-white" aria-hidden="true" />
+        </div>
       </div>
     </header>
   );

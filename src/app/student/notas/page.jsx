@@ -4,16 +4,17 @@ import { useEffect, useMemo, useState } from "react";
 import { getMatriculas } from "@/api/matriculas";
 import { getNotas } from "@/api/notas";
 import { useI18n } from "@/i18n";
+import Badge from "@/components/ui/Badge";
 
 const PASSING_AVERAGE = 60;
 
 function statusFromNota(nota) {
-  if (!nota) return { key: "status.pendiente", cls: "bg-amber-100 text-amber-700" };
+  if (!nota) return { key: "status.pendiente", variant: "warning" };
   const vals = [nota.parcial_1, nota.parcial_2, nota.examen_final].filter((v) => v !== null && v !== undefined);
-  if (vals.length === 0) return { key: "status.pendiente", cls: "bg-amber-100 text-amber-700" };
+  if (vals.length === 0) return { key: "status.pendiente", variant: "warning" };
   const avg = vals.reduce((a, b) => a + Number(b), 0) / vals.length;
-  if (avg >= PASSING_AVERAGE) return { key: "status.aprobado", cls: "bg-green-100 text-green-700" };
-  return { key: "status.reprobado", cls: "bg-red-100 text-red-700" };
+  if (avg >= PASSING_AVERAGE) return { key: "status.aprobado", variant: "positive" };
+  return { key: "status.reprobado", variant: "negative" };
 }
 
 export default function StudentNotasPage() {
@@ -125,7 +126,7 @@ export default function StudentNotasPage() {
                   <td className="px-4 py-3">{r.nota?.examen_final ?? t("common.notAvailable")}</td>
                   <td className="px-4 py-3 font-medium">{r.nota?.promedio ?? t("common.notAvailable")}</td>
                   <td className="px-4 py-3">
-                    <span className={`inline-flex px-2 py-1 rounded-full text-xs ${r.st.cls}`}>{t(r.st.key)}</span>
+                    <Badge variant={r.st.variant}>{t(r.st.key)}</Badge>
                   </td>
                 </tr>
               ))}

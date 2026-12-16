@@ -6,6 +6,7 @@ import { getCursos } from "@/api/cursos";
 import { getMatriculas } from "@/api/matriculas";
 import { getNotas } from "@/api/notas";
 import { useI18n } from "@/i18n";
+import Badge from "@/components/ui/Badge";
 
 function StatCard({ title, value, hint }) {
   return (
@@ -85,7 +86,7 @@ export default function TeacherDashboard() {
       <section className="bg-surface p-6 rounded-xl shadow">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold">{t("tutor.dashboard.myCourses")}</h2>
-          <Link href="/tutor/cursos" className="text-sm text-purple-700 hover:underline">{t("common.viewAll")}</Link>
+          <Link href="/tutor/cursos" className="text-sm text-role-link hover:underline">{t("common.viewAll")}</Link>
         </div>
         {loading ? <div className="space-y-3" aria-busy="true"><div className="skeleton h-4 w-1/3" /><div className="skeleton h-10 w-full" /><div className="skeleton h-10 w-full" /><div className="skeleton h-10 w-5/6" /></div> : cursosResumen.length === 0 ? <p className="text-fg-subtle">{t("tutor.dashboard.noCourses")}</p> : (
           <div className="overflow-x-auto">
@@ -109,10 +110,10 @@ export default function TeacherDashboard() {
                     <td className="px-4 py-3">{c.semestre_curso}</td>
                     <td className="px-4 py-3">{formatNumber(c.estudiantes)}</td>
                     <td className="px-4 py-3">
-                      <span className={`inline-flex px-2 py-1 rounded-full text-xs ${c.pendientes > 0 ? "bg-amber-100 text-amber-700" : "bg-green-100 text-green-700"}`}>{formatNumber(c.pendientes)}</span>
+                      <Badge variant={c.pendientes > 0 ? "warning" : "positive"}>{formatNumber(c.pendientes)}</Badge>
                     </td>
                     <td className="px-4 py-3">
-                      <Link href={`/tutor/notas?curso=${c.id_curso}`} className="text-purple-700 hover:underline">{t("tutor.dashboard.grade")}</Link>
+                      <Link href={`/tutor/notas?curso=${c.id_curso}`} className="text-role-link hover:underline">{t("tutor.dashboard.grade")}</Link>
                     </td>
                   </tr>
                 ))}
@@ -125,7 +126,7 @@ export default function TeacherDashboard() {
       <section className="bg-surface p-6 rounded-xl shadow">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold">{t("tutor.dashboard.pendingTitle")}</h2>
-          <Link href="/tutor/notas" className="text-sm text-purple-700 hover:underline">{t("tutor.dashboard.goGrades")}</Link>
+          <Link href="/tutor/notas" className="text-sm text-role-link hover:underline">{t("tutor.dashboard.goGrades")}</Link>
         </div>
         {loading ? <div className="space-y-3" aria-busy="true"><div className="skeleton h-4 w-2/3" /><div className="skeleton h-4 w-1/2" /><div className="skeleton h-4 w-3/5" /></div> : pendientes.length === 0 ? <p className="text-fg-subtle">{t("tutor.dashboard.noPending")}</p> : (
           <ul className="divide-y">
@@ -137,7 +138,7 @@ export default function TeacherDashboard() {
                     {m.nombre_curso} · {t("tutor.dashboard.semesterLabel")} {m.semestre}
                   </p>
                 </div>
-                <Link href={`/tutor/notas?curso=${m.id_curso}`} className="text-sm text-purple-700 hover:underline">{t("tutor.dashboard.grade")}</Link>
+                <Link href={`/tutor/notas?curso=${m.id_curso}`} className="text-sm text-role-link hover:underline">{t("tutor.dashboard.grade")}</Link>
               </li>
             ))}
           </ul>

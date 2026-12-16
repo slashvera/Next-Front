@@ -88,7 +88,7 @@ export default function MisDatosPage() {
                   type="button"
                   onClick={handleSubmit(onSubmit)}
                   disabled={isSubmitting}
-                  className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 duration-300 disabled:opacity-60"
+                  className="px-4 py-2 bg-role text-white rounded-md hover:bg-role-strong duration-300 disabled:opacity-60"
                 >
                   {isSubmitting ? t("common.saving") : t("tutor.data.save")}
                 </button>
@@ -105,7 +105,7 @@ export default function MisDatosPage() {
                 type="button"
                 onClick={() => setEditable(true)}
                 disabled={loading || !tutor}
-                className="px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 duration-300 disabled:opacity-60"
+                className="px-4 py-2 bg-role text-white rounded-md hover:bg-role-strong duration-300 disabled:opacity-60"
               >
                 {t("tutor.data.edit")}
               </button>

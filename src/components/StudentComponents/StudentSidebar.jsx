@@ -34,7 +34,7 @@ export default function StudentSidebar() {
   return (
     <nav
       aria-label={t("common.platform")}
-      className={`shadow-md h-screen p-2 flex flex-col duration-500 bg-green-600 text-white ${open ? "w-60" : "w-16"}`}
+      className={`shadow-md h-screen p-2 flex flex-col duration-500 bg-role text-white ${open ? "w-60" : "w-16"}`}
     >
       <div className="px-3 py-2 h-20 flex justify-between items-center">
         <span className={`${open ? "flex h-10 w-10" : "h-0 w-0"} shrink-0 items-center justify-center overflow-hidden rounded-md bg-surface p-0.5 text-fg duration-500`} aria-hidden={!open}>
@@ -62,16 +62,16 @@ export default function StudentSidebar() {
                 href={item.path}
                 aria-current={isActive ? "page" : undefined}
                 className={`px-3 py-2 rounded-md duration-300 flex gap-2 items-center relative group ${
-                  isActive ? "bg-green-900 border-l-4 border-white shadow-lg" : "hover:bg-green-700"
+                  isActive ? "bg-role-strong border-l-4 border-white shadow-lg" : "hover:bg-role-strong"
                 }`}
               >
                 <div>{item.icons}</div>
                 <div className={`${!open && "w-0 translate-x-24"} duration-500 overflow-hidden whitespace-nowrap`}>
                   <p>{label}</p>
-                  {hint && open && <p className="text-[10px] text-green-100 leading-none">{hint}</p>}
+                  {hint && open && <p className="text-[10px] text-white/80 leading-none">{hint}</p>}
                 </div>
                 {!open && (
-                  <p className="absolute left-32 shadow-md rounded-md w-0 p-0 text-black bg-surface duration-100 overflow-hidden group-hover:w-fit group-hover:p-2 group-hover:left-16 z-50">
+                  <p className="absolute left-32 shadow-md rounded-md w-0 p-0 text-fg bg-surface duration-100 overflow-hidden group-hover:w-fit group-hover:p-2 group-hover:left-16 z-50">
                     {label}{hint ? ` (${hint})` : ""}
                   </p>
                 )}

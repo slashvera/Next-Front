@@ -31,7 +31,7 @@ export default function StudentHeader() {
         <span className="hidden text-sm text-[var(--fg-muted)] sm:inline">
           {t("auth.welcome")}, {name}
         </span>
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-600 text-white font-bold">
+        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-role text-white font-bold">
           <FaRegUserCircle className="text-xl text-white" aria-hidden="true" />
         </div>
       </div>

@@ -7,6 +7,7 @@ import { getNotas } from "@/api/notas";
 import { getMyStudent } from "@/api/students";
 import { useNotify } from "@/hooks/useNotify";
 import { useI18n } from "@/i18n";
+import Badge from "@/components/ui/Badge";
 
 export default function CursosPage() {
   const notify = useNotify();
@@ -139,8 +140,8 @@ export default function CursosPage() {
       </div>
 
       <div className="flex gap-2">
-        <button type="button" onClick={() => setTab("mis")} className={`px-4 py-2 rounded-lg text-sm font-medium ${tab === "mis" ? "bg-green-600 text-white" : "bg-surface border text-fg-muted"}`}>{t("student.courses.mine")}</button>
-        <button type="button" onClick={() => setTab("catalogo")} className={`px-4 py-2 rounded-lg text-sm font-medium ${tab === "catalogo" ? "bg-green-600 text-white" : "bg-surface border text-fg-muted"}`}>{t("student.courses.catalog")}</button>
+        <button type="button" onClick={() => setTab("mis")} className={`px-4 py-2 rounded-lg text-sm font-medium ${tab === "mis" ? "bg-role text-white" : "bg-surface border text-fg-muted"}`}>{t("student.courses.mine")}</button>
+        <button type="button" onClick={() => setTab("catalogo")} className={`px-4 py-2 rounded-lg text-sm font-medium ${tab === "catalogo" ? "bg-role text-white" : "bg-surface border text-fg-muted"}`}>{t("student.courses.catalog")}</button>
       </div>
 
       {tab === "mis" ? (
@@ -194,13 +195,13 @@ export default function CursosPage() {
                       <td className="px-4 py-3">{formatNumber(m.semestre)}</td>
                       <td className="px-4 py-3">{m.curso_creditos === null || m.curso_creditos === undefined ? t("common.notAvailable") : formatNumber(m.curso_creditos)}</td>
                       <td className="px-4 py-3">
-                        <span className={`inline-flex px-2 py-1 rounded-full text-xs ${String(m.estado).toUpperCase() === "ACTIVA" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>
+                        <Badge variant={String(m.estado).toUpperCase() === "ACTIVA" ? "positive" : "negative"}>
                           {String(m.estado).toUpperCase() === "ACTIVA" ? t("status.activa") : t("status.inactiva")}
-                        </span>
+                        </Badge>
                       </td>
                       <td className="px-4 py-3">
                         {m.promedio === null || m.promedio === undefined
-                          ? <span className="text-amber-600">{t("status.pendiente")}</span>
+                          ? <span className="text-amber-700 dark:text-amber-300">{t("status.pendiente")}</span>
                           : formatNumber(m.promedio)}
                       </td>
                     </tr>
@@ -261,7 +262,7 @@ export default function CursosPage() {
                           type="button"
                           onClick={() => handleEnroll(c)}
                           disabled={enrollingId === c.id_curso}
-                          className="px-3 py-1.5 rounded bg-green-600 text-white hover:bg-green-700 disabled:opacity-60"
+                          className="px-3 py-1.5 rounded bg-role text-white hover:bg-role-strong disabled:opacity-60"
                         >
                           {enrollingId === c.id_curso ? t("student.courses.enrolling") : t("student.courses.enroll")}
                         </button>

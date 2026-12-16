@@ -5,6 +5,7 @@ import { getMatriculas } from "@/api/matriculas";
 import { getNotas } from "@/api/notas";
 import { getCursos } from "@/api/cursos";
 import { useI18n } from "@/i18n";
+import Badge from "@/components/ui/Badge";
 
 export default function TutorEstudiantesPage() {
   const [loading, setLoading] = useState(true);
@@ -115,13 +116,13 @@ export default function TutorEstudiantesPage() {
                   <td className="px-4 py-3">{r.nombre_curso}</td>
                   <td className="px-4 py-3">{r.semestre}</td>
                   <td className="px-4 py-3">
-                    <span className={`inline-flex px-2 py-1 rounded-full text-xs ${String(r.estado).toUpperCase() === "ACTIVA" ? "bg-green-100 text-green-700" : "bg-surface-muted text-fg-muted"}`}>
+                    <Badge variant={String(r.estado).toUpperCase() === "ACTIVA" ? "positive" : "neutral"}>
                       {estadoLabel(r.estado)}
-                    </span>
+                    </Badge>
                   </td>
                   <td className="px-4 py-3">
                     {r.promedio === null || r.promedio === undefined
-                      ? <span className="text-amber-600">{t("tutor.students.noGrade")}</span>
+                      ? <Badge variant="warning">{t("tutor.students.noGrade")}</Badge>
                       : formatNumber(r.promedio, { maximumFractionDigits: 2 })}
                   </td>
                 </tr>

@@ -15,7 +15,7 @@ export default function AdminShell({ children }) {
   const { t } = useI18n();
 
   return (
-    <div className="admin-shell flex min-h-dvh w-full overflow-x-clip bg-[var(--bg)]">
+    <div data-role="admin" className="admin-shell flex min-h-dvh w-full overflow-x-clip bg-[var(--bg)]">
       <a href="#admin-main" className="skip-link">
         {t("common.skipToContent")}
       </a>

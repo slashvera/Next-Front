@@ -102,13 +102,13 @@ export default function MisDatosPage() {
           <div className="flex gap-2">
             {editable ? (
               <>
-                <button type="button" onClick={handleSubmit(onSubmit)} disabled={isSubmitting} className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 duration-300 disabled:opacity-60">
+                <button type="button" onClick={handleSubmit(onSubmit)} disabled={isSubmitting} className="px-4 py-2 bg-role text-white rounded-md hover:bg-role-strong duration-300 disabled:opacity-60">
                   {isSubmitting ? t("common.saving") : t("student.data.save")}
                 </button>
                 <button type="button" onClick={onCancel} className="px-4 py-2 bg-gray-200 text-fg-muted rounded-md hover:bg-gray-300 duration-300">{t("common.cancel")}</button>
               </>
             ) : (
-              <button type="button" onClick={() => setEditable(true)} disabled={loading || !student} className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 duration-300 disabled:opacity-60">{t("student.data.edit")}</button>
+              <button type="button" onClick={() => setEditable(true)} disabled={loading || !student} className="px-4 py-2 bg-role text-white rounded-md hover:bg-role-strong duration-300 disabled:opacity-60">{t("student.data.edit")}</button>
             )}
           </div>
         </div>

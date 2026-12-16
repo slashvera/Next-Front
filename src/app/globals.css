@@ -30,6 +30,54 @@
   --color-overlay: var(--overlay);
   --color-ring: var(--ring);
   --color-chart-grid: var(--chart-grid);
+  --color-role: var(--role);
+  --color-role-strong: var(--role-strong);
+  --color-role-soft: var(--role-soft);
+  --color-role-fg: var(--role-fg);
+  --color-role-link: var(--role-link);
+}
+
+/* ======================= Paleta por rol (familia fría) */
+[data-role="admin"] {
+  --role: #1d4ed8;
+  --role-strong: #1e3a8a;
+  --role-soft: #eff6ff;
+  --role-fg: #1e40af;
+  --role-link: #1d4ed8;
+}
+
+[data-role="student"] {
+  --role: #0f766e;
+  --role-strong: #115e59;
+  --role-soft: #f0fdfa;
+  --role-fg: #115e59;
+  --role-link: #0f766e;
+}
+
+[data-role="tutor"] {
+  --role: #6d28d9;
+  --role-strong: #4c1d95;
+  --role-soft: #f5f3ff;
+  --role-fg: #4c1d95;
+  --role-link: #6d28d9;
+}
+
+html[data-theme="dark"] [data-role="admin"] {
+  --role-soft: #172a4a;
+  --role-fg: #bfdbfe;
+  --role-link: #60a5fa;
+}
+
+html[data-theme="dark"] [data-role="student"] {
+  --role-soft: #0f2e2b;
+  --role-fg: #99f6e4;
+  --role-link: #5eead4;
+}
+
+html[data-theme="dark"] [data-role="tutor"] {
+  --role-soft: #241a3d;
+  --role-fg: #ddd6fe;
+  --role-link: #c4b5fd;
 }
 
 /* ======================= Tema: pizarra / azul marino */

@@ -32,7 +32,7 @@ export default function TutorSidebar() {
 
   return (
     <nav
-      className={`shadow-md h-screen p-2 flex flex-col duration-500 bg-purple-600 text-white ${
+      className={`shadow-md h-screen p-2 flex flex-col duration-500 bg-role text-white ${
         open ? "w-60" : "w-16"
       }`}
     >
@@ -62,7 +62,7 @@ export default function TutorSidebar() {
                 href={item.path}
                 aria-current={isActive ? "page" : undefined}
                 className={`px-3 py-2 rounded-md duration-300 flex gap-2 items-center relative group ${
-                  isActive ? "bg-purple-800 border-l-4 border-white shadow-lg" : "hover:bg-purple-500"
+                  isActive ? "bg-role-strong border-l-4 border-white shadow-lg" : "hover:bg-white/10"
                 }`}
               >
                 <div>{item.icon}</div>
@@ -70,7 +70,7 @@ export default function TutorSidebar() {
                   {label}
                 </p>
                 {!open && (
-                  <p className="absolute left-32 shadow-md rounded-md w-0 p-0 text-black bg-surface duration-100 overflow-hidden group-hover:w-fit group-hover:p-2 group-hover:left-16 z-50">
+                  <p className="absolute left-32 shadow-md rounded-md w-0 p-0 text-fg bg-surface duration-100 overflow-hidden group-hover:w-fit group-hover:p-2 group-hover:left-16 z-50">
                     {label}
                   </p>
                 )}

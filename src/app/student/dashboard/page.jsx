@@ -5,8 +5,9 @@ import Link from "next/link";
 import { getMatriculas } from "@/api/matriculas";
 import { getNotas } from "@/api/notas";
 import { useI18n } from "@/i18n";
+import Badge from "@/components/ui/Badge";
 
-function StatCard({ title, value, hint, tone = "bg-green-500" }) {
+function StatCard({ title, value, hint, tone = "bg-role" }) {
   return (
     <div className="bg-surface rounded-xl shadow p-5">
       <p className="text-sm text-fg-muted">{title}</p>
@@ -72,7 +73,7 @@ export default function Home() {
           title={t("student.dashboard.courses")}
           value={loading ? "..." : formatNumber(activas.length)}
           hint={t("student.dashboard.coursesHint")}
-          tone="bg-green-500"
+          tone="bg-role"
         />
         <StatCard
           title={t("student.dashboard.credits")}
@@ -84,20 +85,20 @@ export default function Home() {
           title={t("student.dashboard.average")}
           value={loading ? "..." : promedioLabel}
           hint={t("student.dashboard.averageHint")}
-          tone="bg-emerald-500/10"
+          tone="bg-emerald-500"
         />
         <StatCard
           title={t("student.dashboard.pending")}
           value={loading ? "..." : formatNumber(pendientes.length)}
           hint={t("student.dashboard.pendingHint")}
-          tone="bg-amber-500/10"
+          tone="bg-amber-500"
         />
       </section>
 
       <section className="bg-surface p-6 rounded-xl shadow">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold">{t("student.dashboard.myCourses")}</h2>
-          <Link href="/student/cursos" className="text-sm text-green-700 hover:underline">{t("common.viewAll")}</Link>
+          <Link href="/student/cursos" className="text-sm text-role-link hover:underline">{t("common.viewAll")}</Link>
         </div>
         {loading ? <div className="space-y-3" aria-busy="true"><div className="skeleton h-4 w-1/3" /><div className="skeleton h-10 w-full" /><div className="skeleton h-10 w-full" /><div className="skeleton h-10 w-5/6" /></div> : rows.length === 0 ? <p className="text-fg-muted">{t("student.dashboard.noCourses")}</p> : (
           <div className="overflow-x-auto">
@@ -119,13 +120,13 @@ export default function Home() {
                     <td className="px-4 py-3">{r.profesor_nombre || t("student.dashboard.noTeacher")}</td>
                     <td className="px-4 py-3">{formatNumber(r.semestre)}</td>
                     <td className="px-4 py-3">
-                      <span className={`inline-flex px-2 py-1 rounded-full text-xs ${String(r.estado).toUpperCase() === "ACTIVA" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>
+                      <Badge variant={String(r.estado).toUpperCase() === "ACTIVA" ? "positive" : "negative"}>
                         {String(r.estado).toUpperCase() === "ACTIVA" ? t("status.activa") : t("status.inactiva")}
-                      </span>
+                      </Badge>
                     </td>
                     <td className="px-4 py-3">
                       {r.avg === null || r.avg === undefined
-                        ? <span className="text-amber-600">{t("status.pendiente")}</span>
+                        ? <Badge variant="warning">{t("status.pendiente")}</Badge>
                         : formatNumber(r.avg)}
                     </td>
                   </tr>
@@ -139,7 +140,7 @@ export default function Home() {
       <section className="bg-surface p-6 rounded-xl shadow">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold">{t("student.dashboard.pendingTitle")}</h2>
-          <Link href="/student/notas" className="text-sm text-green-700 hover:underline">{t("student.dashboard.viewGrades")}</Link>
+          <Link href="/student/notas" className="text-sm text-role-link hover:underline">{t("student.dashboard.viewGrades")}</Link>
         </div>
         {loading ? <div className="space-y-3" aria-busy="true"><div className="skeleton h-4 w-2/3" /><div className="skeleton h-4 w-1/2" /><div className="skeleton h-4 w-3/5" /></div> : pendientes.length === 0 ? <p className="text-fg-muted">{t("student.dashboard.noPending")}</p> : (
           <ul className="divide-y">
@@ -151,7 +152,7 @@ export default function Home() {
                     {t("student.dashboard.semester")} {formatNumber(r.semestre)} · {r.profesor_nombre || t("student.dashboard.noTeacher")}
                   </p>
                 </div>
-                <span className="text-xs px-2 py-1 rounded-full bg-amber-100 text-amber-700">{t("status.pendiente")}</span>
+                <Badge variant="warning">{t("status.pendiente")}</Badge>
               </li>
             ))}
           </ul>
