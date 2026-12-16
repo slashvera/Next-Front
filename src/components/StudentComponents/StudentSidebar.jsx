@@ -6,7 +6,8 @@ import LogoNym from "@/components/ui/LogoNym";
 import { signOut } from "next-auth/react";
 import { useI18n } from "@/i18n";
 
-import { MdMenuOpen, MdOutlineLogout, MdOutlineHome, MdOutlineSettings } from 'react-icons/md';
+import { MdMenuOpen, MdOutlineLogout, MdOutlineHome } from 'react-icons/md';
+import { SlidersHorizontal } from "lucide-react";
 import { LuBookOpenCheck } from "react-icons/lu";
 import { RiCalendarScheduleLine } from "react-icons/ri";
 import { FaRegUser } from "react-icons/fa";
@@ -18,7 +19,6 @@ const menuItems = [
   { icons: <TbReportAnalytics size={22} />, labelKey: "nav.myGrades", path: "/student/notas" },
   { icons: <RiCalendarScheduleLine size={22} />, labelKey: "nav.schedule", path: "/student/schedule", hintKey: "status.pendiente" },
   { icons: <FaRegUser size={22} />, labelKey: "nav.myData", path: "/student/datas" },
-  { icons: <MdOutlineSettings size={22} />, labelKey: "nav.preferences", path: "/student/preferences" },
 ];
 
 export default function StudentSidebar() {
@@ -81,16 +81,40 @@ export default function StudentSidebar() {
         })}
       </ul>
 
-      <button
-        type="button"
-        onClick={handleLogout}
-        className="px-2 py-2 mb-4 hover:bg-rose-600 rounded-md flex items-center gap-2 cursor-pointer w-full text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-white/40"
-      >
-        <MdOutlineLogout size={22} aria-hidden="true" />
-        <span className={`${!open && "w-0 opacity-0"} duration-500 overflow-hidden font-bold text-xs`}>
-          {t("common.logout")}
-        </span>
-      </button>
+      <div className="mt-2 border-t border-white/25 px-2 pb-3 pt-3">
+        <Link
+          href="/student/preferences"
+          aria-current={pathname === "/student/preferences" ? "page" : undefined}
+          aria-label={!open ? t("nav.preferences") : undefined}
+          title={!open ? t("nav.preferences") : undefined}
+          className={`px-3 py-2 rounded-md duration-300 flex gap-2 items-center relative group ${
+            pathname === "/student/preferences"
+              ? "bg-role-strong border-l-4 border-white shadow-lg"
+              : "hover:bg-role-strong"
+          }`}
+        >
+          <SlidersHorizontal size={20} aria-hidden="true" className="shrink-0" />
+          <span className={`${!open && "w-0 translate-x-24"} duration-500 overflow-hidden whitespace-nowrap`}>
+            {t("nav.preferences")}
+          </span>
+          {!open && (
+            <span className="absolute left-32 shadow-md rounded-md w-0 p-0 text-fg bg-surface duration-100 overflow-hidden group-hover:w-fit group-hover:p-2 group-hover:left-16 z-50">
+              {t("nav.preferences")}
+            </span>
+          )}
+        </Link>
+
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="mt-1 px-2 py-2 hover:bg-rose-600 rounded-md flex items-center gap-2 cursor-pointer w-full text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-white/40"
+        >
+          <MdOutlineLogout size={22} aria-hidden="true" />
+          <span className={`${!open && "w-0 opacity-0"} duration-500 overflow-hidden font-bold text-xs`}>
+            {t("common.logout")}
+          </span>
+        </button>
+      </div>
     </nav>
   );
 }
