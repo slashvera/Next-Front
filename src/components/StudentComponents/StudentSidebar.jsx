@@ -6,7 +6,7 @@ import LogoNym from "@/components/ui/LogoNym";
 import { signOut } from "next-auth/react";
 import { useI18n } from "@/i18n";
 
-import { MdMenuOpen, MdOutlineLogout, MdOutlineHome } from 'react-icons/md';
+import { MdMenuOpen, MdOutlineLogout, MdOutlineHome, MdOutlineSettings } from 'react-icons/md';
 import { LuBookOpenCheck } from "react-icons/lu";
 import { RiCalendarScheduleLine } from "react-icons/ri";
 import { FaRegUser } from "react-icons/fa";
@@ -18,6 +18,7 @@ const menuItems = [
   { icons: <TbReportAnalytics size={22} />, labelKey: "nav.myGrades", path: "/student/notas" },
   { icons: <RiCalendarScheduleLine size={22} />, labelKey: "nav.schedule", path: "/student/schedule", hintKey: "status.pendiente" },
   { icons: <FaRegUser size={22} />, labelKey: "nav.myData", path: "/student/datas" },
+  { icons: <MdOutlineSettings size={22} />, labelKey: "nav.preferences", path: "/student/preferences" },
 ];
 
 export default function StudentSidebar() {

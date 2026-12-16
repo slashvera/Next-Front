@@ -139,6 +139,7 @@ const ko = {
   preferences: {
     title: "환경설정",
     subtitle: "언어, 표 밀도 및 문서 옵션.",
+    subtitleUser: "언어, 테마 및 표시 옵션.",
     language: "언어",
     languageHint: "문서를 포함한 전체 플랫폼에 적용됩니다.",
     profile: "프로필",

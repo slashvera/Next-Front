@@ -6,7 +6,7 @@ import LogoNym from "@/components/ui/LogoNym";
 import { signOut } from "next-auth/react";
 import { useI18n } from "@/i18n";
 
-import { MdMenuOpen, MdOutlineLogout, MdOutlineHome } from "react-icons/md";
+import { MdMenuOpen, MdOutlineLogout, MdOutlineHome, MdOutlineSettings } from "react-icons/md";
 import { RiStickyNoteAddLine } from "react-icons/ri";
 import { FaRegUser } from "react-icons/fa";
 import { HiOutlineBookOpen, HiOutlineUserGroup } from "react-icons/hi";
@@ -17,6 +17,7 @@ const menuItems = [
   { icon: <HiOutlineUserGroup size={22} />, labelKey: "nav.students", path: "/tutor/estudiantes" },
   { icon: <RiStickyNoteAddLine size={22} />, labelKey: "nav.grades", path: "/tutor/notas" },
   { icon: <FaRegUser size={22} />, labelKey: "nav.myData", path: "/tutor/datas" },
+  { icon: <MdOutlineSettings size={22} />, labelKey: "nav.preferences", path: "/tutor/preferences" },
 ];
 
 export default function TutorSidebar() {

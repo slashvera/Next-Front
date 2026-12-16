@@ -1,6 +1,8 @@
 ﻿"use client";
 
+import Link from "next/link";
 import { FaRegUserCircle } from "react-icons/fa";
+import { MdOutlineSettings } from "react-icons/md";
 import { useSession } from "next-auth/react";
 import { useI18n } from "@/i18n";
 import ThemeToggle from "@/components/ui/ThemeToggle";
@@ -17,6 +19,14 @@ export default function TutorHeader() {
       </span>
       <div className="flex items-center gap-3">
         <ThemeToggle compact />
+        <Link
+          href="/tutor/preferences"
+          aria-label={t("nav.preferences")}
+          title={t("nav.preferences")}
+          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] text-[var(--fg-muted)] transition hover:bg-[var(--surface-muted)] hover:text-[var(--fg)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--ring)]"
+        >
+          <MdOutlineSettings size={18} aria-hidden="true" />
+        </Link>
         <span className="hidden text-sm text-[var(--fg-muted)] sm:inline">
           {t("auth.welcome")}, {name}
         </span>

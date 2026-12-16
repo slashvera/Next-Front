@@ -139,6 +139,7 @@ const en = {
   preferences: {
     title: "Preferences",
     subtitle: "Language, table density and document options.",
+    subtitleUser: "Language, theme and display options.",
     language: "Language",
     languageHint: "Applies to the whole platform, including documents.",
     profile: "Profile",
